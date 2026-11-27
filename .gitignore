@@ -1,0 +1,11 @@
+# Godot
+.godot/
+*.translation
+export_credentials.cfg
+# Builds
+builds/
+*.exe
+*.pck
+# SO
+.DS_Store
+Thumbs.db

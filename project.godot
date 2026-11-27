@@ -1,0 +1,58 @@
+; Engine configuration file.
+; Santa Claus in Trouble — Reimagined
+
+config_version=5
+
+[application]
+
+config/name="Santa Claus in Trouble — Reimagined"
+config/description="Plataforma 3D natalino com campanha e editor de fases."
+config/version="0.1.0"
+run/main_scene="res://game/main.tscn"
+config/features=PackedStringArray("4.5", "Forward Plus")
+config/icon="res://icon.svg"
+
+[audio]
+
+buses/default_bus_layout="res://audio/default_bus_layout.tres"
+
+[autoload]
+
+Events="*res://systems/core/events.gd"
+GameSettings="*res://systems/settings/game_settings.gd"
+InputConfig="*res://systems/input/input_config.gd"
+ScreenFader="*res://ui/transitions/screen_fader.gd"
+
+[display]
+
+window/size/viewport_width=1920
+window/size/viewport_height=1080
+window/size/window_width_override=1600
+window/size/window_height_override=900
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[input_devices]
+
+pointing/emulate_touch_from_mouse=false
+
+[layer_names]
+
+3d_physics/layer_1="world"
+3d_physics/layer_2="player"
+3d_physics/layer_3="enemies"
+3d_physics/layer_4="collectibles"
+3d_physics/layer_5="hazards"
+3d_physics/layer_6="triggers"
+
+[physics]
+
+3d/physics_engine="Jolt Physics"
+common/physics_ticks_per_second=60
+common/physics_interpolation=true
+
+[rendering]
+
+anti_aliasing/quality/msaa_3d=1
+lights_and_shadows/directional_shadow/size=4096
+environment/defaults/default_clear_color=Color(0.03, 0.04, 0.1, 1)

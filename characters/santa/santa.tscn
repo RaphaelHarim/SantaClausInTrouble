@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://characters/santa/santa.gd" id="1_santa"]
+[ext_resource type="Resource" path="res://characters/santa/santa_movement.tres" id="2_profile"]
+[ext_resource type="Script" path="res://characters/santa/santa_visual.gd" id="3_visual"]
+[ext_resource type="Script" path="res://systems/state_machine/state_machine.gd" id="4_sm"]
+[ext_resource type="Script" path="res://characters/santa/states/idle_state.gd" id="5_idle"]
+[ext_resource type="Script" path="res://characters/santa/states/move_state.gd" id="6_move"]
+[ext_resource type="Script" path="res://characters/santa/states/jump_state.gd" id="7_jump"]
+[ext_resource type="Script" path="res://characters/santa/states/fall_state.gd" id="8_fall"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
+radius = 0.38
+height = 1.7
+
+[node name="Santa" type="CharacterBody3D" groups=["player"]]
+collision_layer = 2
+collision_mask = 1
+floor_constant_speed = true
+floor_max_angle = 0.8
+floor_snap_length = 0.35
+script = ExtResource("1_santa")
+profile = ExtResource("2_profile")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+shape = SubResource("CapsuleShape3D_body")
+
+[node name="Visual" type="Node3D" parent="."]
+script = ExtResource("3_visual")
+
+[node name="StateMachine" type="Node" parent="."]
+script = ExtResource("4_sm")
+initial_state = &"Idle"
+
+[node name="Idle" type="Node" parent="StateMachine"]
+script = ExtResource("5_idle")
+
+[node name="Move" type="Node" parent="StateMachine"]
+script = ExtResource("6_move")
+
+[node name="Jump" type="Node" parent="StateMachine"]
+script = ExtResource("7_jump")
+
+[node name="Fall" type="Node" parent="StateMachine"]
+script = ExtResource("8_fall")

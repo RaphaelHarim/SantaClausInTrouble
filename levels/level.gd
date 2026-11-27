@@ -1,0 +1,36 @@
+class_name Level
+extends Node3D
+## Raiz de toda fase jogável (campanha ou criada no editor).
+##
+## A fase descreve O MUNDO (geometria, ponto inicial, limites); quem coloca o
+## jogador, a câmera e a interface é a GameSession. Assim, a mesma sessão roda
+## qualquer fase — inclusive as montadas no editor de fases.
+
+@export var level_id: StringName = &""
+@export var display_name := ""
+## Abaixo desta altura o jogador é considerado caído no vazio.
+@export var kill_height := -10.0
+@export var spawn_point: Node3D
+
+var _checkpoint_xform: Transform3D
+var _has_checkpoint := false
+
+
+func get_spawn_transform() -> Transform3D:
+	if spawn_point:
+		return spawn_point.global_transform
+	return Transform3D(Basis.IDENTITY, Vector3(0.0, 1.0, 0.0))
+
+
+## Ponto de reaparecimento: último checkpoint ativado ou o início da fase.
+func get_respawn_transform() -> Transform3D:
+	return _checkpoint_xform if _has_checkpoint else get_spawn_transform()
+
+
+func set_checkpoint(xform: Transform3D) -> void:
+	_checkpoint_xform = xform
+	_has_checkpoint = true
+
+
+func clear_checkpoint() -> void:
+	_has_checkpoint = false
