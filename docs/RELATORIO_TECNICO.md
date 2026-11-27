@@ -1,0 +1,238 @@
+# Relatório técnico — Fusão de Santa Claus in Trouble 1 + 2 com editor de fases
+
+Data da investigação: 27/11/2026. Tudo o que está aqui foi verificado diretamente:
+repositórios clonados e lidos, arquivos de jogo analisados byte a byte com
+ferramentas escritas para isso. Onde algo **não** pôde ser verificado, está dito.
+
+---
+
+## 1. Repositórios encontrados
+
+| Repositório | O que é | Último código | Licença |
+|---|---|---|---|
+| [igor725/ReverseSanta](https://github.com/igor725/ReverseSanta) | Reimplementação do SC1 em C++/DirectX 9 | out/2022 (2023 só troca build) | **MIT** |
+| [AstralKitsune/Joymania](https://github.com/AstralKitsune/Joymania) | Documentação, padrão hex do XPK, tabelas de cheat, JDToolbox (DLL de cheats), mod "Secret Demo Level" e **cópias dos jogos** | out/2026 | **Nenhuma** (todos os direitos reservados) |
+| [The-Meth0d/XPKTool-SantaClausInTrouble](https://github.com/The-Meth0d/XPKTool-SantaClausInTrouble) | Desempacotador/empacotador XPK em C# (.NET 4.7.1) | out/2022 | **Nenhuma** |
+| [ermaccer/SCIT.XPKTool](https://github.com/ermaccer/SCIT.XPKTool) | Extrator XPK em C++ (SC1 e SC2) | jun/2019 | **Nenhuma** |
+| [helo1223/santa-workshop](https://github.com/helo1223/santa-workshop) | Editor de mapas para a versão **HD (2020, Steam)** — formatos LVLX/CRF, raylib | set/2026 | **Nenhuma** |
+| [jeysym/scit-hd-pak-tool](https://github.com/jeysym/scit-hd-pak-tool) | Extrator de `.pak` da versão HD | nov/2023 | MIT |
+| [ermaccer/SantaClausInTroubleHD.PAKTool](https://github.com/ermaccer/SantaClausInTroubleHD.PAKTool) | Extrator de `.pak` da versão HD | jul/2024 | Nenhuma |
+| [0go04/Santa-Claus-In-Trouble](https://github.com/0go04/Santa-Claus-In-Trouble) | Repositório vazio | — | — |
+
+**Não existe nenhuma reconstrução do SC2** (“...again!”, 2004) em lugar nenhum
+que eu tenha encontrado. Também não existe nenhuma reconstrução completa do SC1.
+
+## 2. Código-fonte disponível — análise do ReverseSanta
+
+Lido integralmente (~2.500 linhas, 30 arquivos). O próprio autor diz no README que
+a implementação é *“completamente imprecisa em relação ao jogo original”* e que
+*“nunca testou se dá para terminar”*. Comprovado no código:
+
+| Sistema | Estado no ReverseSanta |
+|---|---|
+| **Leitura de XPK** (`xpk.cc`, `virtfs.cc`) | ✅ Completo e correto. Também lê arquivos soltos (sobrepõe o XPK). |
+| **Carregamento de fases** (`level.cc`) | ✅ Formato entendido: `uint32 n` + n × `{char nome[32]; vec3 pos[2]; uint32 rot}` (60 bytes). `pos[1]` é o destino de elevadores. Rotação em passos de 90°. |
+| **Definição de elementos** (`elems.cc`) | ✅ Lê `data\elements.txt` (TYPE, FILE, SCALING, RADIUS, SPEED, JUMPHEIGHT, FRICTION, ROTATION, VERTICALOFFSET, WALKANIM). `EFFECT` é ignorado. |
+| **Modelos/texturas** (`mesh.cc`) | ⚠️ Usa `D3DXLoadMeshFromXInMemory` (biblioteca D3DX9, descontinuada). Desenha só a pose de repouso. |
+| **Animações** | ❌ Inexistente (`TODO("Animations ???")`; troca `.ani` por `.x`). |
+| **Física/colisão** (`dobject.cc`, `player.cc`) | ⚠️ Rudimentar: caixas alinhadas aos eixos (AABB) do modelo **sem considerar rotação**; ao tocar algo o jogador é “teletransportado” para o topo. **Não há colisão com paredes.** Gravidade 2×9,81; pulo 11,5; velocidade fixa 6; pulo duplo; trampolim 17,5; atrito por elemento. |
+| **Movimento** | ⚠️ Controle “tanque”: A/D giram, W/S andam. Sem controle analógico/joystick. |
+| **Elevadores/movers** | ✅ Movimento senoidal entre `pos[0]` e `pos[1]`; elevador parte ao ser pisado. |
+| **Inimigos** (`level.cc`) | ⚠️ Só o **Troll** patrulha. **Corvo e Boneco de neve: funções vazias.** Fogo sem IA. **Encostar num inimigo não faz nada** (sem dano). Bolas de neve só existem como opção de menu. |
+| **Regras da partida** (`walkthrough.cc`) | ✅ Vidas, tempo (420 s), presentes, savepoints, vida extra, saída, pontuação (10/presente + 2×segundos restantes), 4 dificuldades. |
+| **Áudio** | ❌ Nenhum código de som (o menu tem sliders que não fazem nada). |
+| **Editor** (`runners/editor*`) | ⚠️ Apenas **inspetor**: câmera livre, clicar num objeto, mudar posição e girar 90°. **Não cria, não apaga e não salva fases.** Lista de fases fixa no código. |
+| **Menus** | ⚠️ ImGui de depuração. “Load game” = “Work in progress”; resolução e dispositivo de áudio são campos falsos. |
+| **Plataforma** | Só Windows; exige o DirectX SDK de junho/2010 (D3DX9). Não foi possível compilar/rodar aqui (ambiente Linux, sem o SDK); a avaliação é por leitura completa do código. |
+
+**Conclusão:** o valor do ReverseSanta está no **conhecimento dos formatos e das
+regras** (todo reaproveitável, MIT), não no motor — que tem menos recursos que o
+nosso projeto atual (sem paredes, sem animação, sem som, sem editor real).
+
+## 3. Licenças identificadas
+
+| Item | Situação |
+|---|---|
+| Código do ReverseSanta | MIT — pode ser portado/reutilizado com atribuição. |
+| jeysym/scit-hd-pak-tool | MIT (só versão HD). |
+| Joymania, XPKTool (Meth0d), SCIT.XPKTool, santa-workshop | **Sem licença** → não podemos copiar código. Usamos apenas os **fatos** sobre o formato (formato de arquivo não é protegido); implementação própria. |
+| **Assets dos jogos** (modelos, texturas, sons, fases, textos) | © Joymania Development / CDV. **Nenhuma licença de redistribuição encontrada.** O SC1 foi distribuído gratuitamente em 2002, mas a Joymania ainda vende a versão HD (Steam), ou seja, os direitos estão ativos. O SC2 completo “não pode mais ser comprado”. |
+| Cópias de jogo no repositório Joymania (`santasetup.exe`, SC2 completo em `.zip`, Rosso Rabbit `.iso`) | Sem autorização aparente para redistribuição. **Não usei o SC2 completo nem o Rosso Rabbit.** |
+
+**Consequência de arquitetura (obrigatória):** o nosso repositório **nunca** pode
+conter arquivos dos jogos. O jogo deve **ler os arquivos da sua própria cópia em
+tempo de execução** (modelo usado por OpenMW, OpenRCT2 e pelo próprio ReverseSanta).
+Você aponta a pasta/arquivo `xmas.xpk` de cada jogo; nada é copiado para o Git.
+
+## 4. Ferramentas disponíveis
+
+- **Formato XPK** (SC1, SC2 e Rosso Rabbit, segundo o padrão hex do Joymania):
+  `uint32 n` · n offsets de nome · tamanho da tabela de nomes · nomes (C-strings,
+  `\` como separador) · tamanho total · n tamanhos · n datas Unix · n offsets
+  absolutos · dados. **Sem compressão e sem criptografia.** Implementei um leitor
+  próprio e validei contra um arquivo real: offsets batem exatamente com o fim do arquivo.
+- **Malhas `.x`**: DirectX “binário comprimido” (`xof 0303bzip0032` = MSZIP: blocos
+  deflate encadeados com dicionário de 32 KB). Decodifiquei **88 de 88** malhas.
+- **Texturas**: DDS (DXT), TGA, JPG — **o Godot 4.5 carrega DDS direto da memória**
+  (testado com uma textura do jogo).
+- **Sons**: WAV PCM — **o Godot 4.5 carrega WAV direto da memória** (testado).
+- **Animações `.ani`**: formato próprio. Cabeçalho entendido (nº de animações,
+  versão 5, blocos `ANIM` com nº de ossos e matrizes). **Precisa de engenharia
+  reversa** para os quadros-chave.
+- **JDToolbox / tabelas de cheat**: endereços de memória do executável original
+  (vida, pulo, posição). Úteis para medir a física **do jogo original** rodando,
+  se você tiver como executá-lo.
+
+## 5. Recursos do primeiro jogo (SC1, 2002)
+
+Analisado o `xmas.xpk` completo do SC1 que acompanha o mod *Secret Demo Level*
+(Joymania). **176 arquivos, 15,5 MB.** Inventário (sem os arquivos em si):
+
+| Categoria | Qtde | Conteúdo |
+|---|---|---|
+| Fases (`levels\*.dat`) | 12 | `000`–`010` = **11 fases jogáveis**; `100` = cenário do menu. De 43 a 849 objetos cada. Todas validadas. |
+| Elementos (`data\elements.txt`) | 101 definições (97 nomes únicos; 4 definidos duas vezes) | 50 RECTFORM (plataformas retangulares, inclusive de **gelo**), 13 PLATTFORM (plataformas com neve), 17 DECO (casas, chaminé, torre, árvores, placas, colinas), 5 ENEMY, 5 ELEVATORENEMY, 4 ELEVATOR, 2 MOVER, JUMPER, PRESENT, EXTRA LIFE, SAVEPOINT, EXIT. 93 tipos usados nas fases. |
+| Malhas (`gfx\*.x`) | 88 | Papai Noel (`weihnachtsman`, malha com esqueleto), **Troll de inverno, Corvo (rabe), Boneco de neve (schneemann)**, presente, vida extra, waypoint/savepoint, céu (`himmel`), casas, telhados, colinas, pinheiro, ~40 peças de plataforma, ~15 de muro, placas. |
+| Animações (`gfx\*.ani`) | 5 | Papai Noel (9 animações), Troll (4), Boneco de neve (4), Corvo (1), waypoint (1). |
+| Texturas (`maps\`) | 30 | DDS/TGA/JPG: personagens, objetos, céu, telhados, fontes, GUI, logotipos, 4 capturas de tela. |
+| Efeitos (`effects\*.txt`) | 9 | Fogo, fumaça de vulcão/branca, dano, ar do trampolim, estrelas, vida extra, waypoint. |
+| Sons (`sfx\*.wav`) | 15 | Pulo, trampolim, presente, vida extra, morte, neve, corvo ×3, goblin/troll ×3, waypoint, clique, pontuação. |
+| Música | **0** | **Não há música no `xmas.xpk`.** (Provavelmente era faixa separada; não localizada.) |
+| Textos (`text*.lib`) | 10 | Formato próprio `mtys` (provavelmente textos das fases/idiomas). |
+| GUI | 4 | Definições de fonte e estilo. |
+
+O instalador `santasetup.exe` do Joymania (instalador Wise) **não contém** o
+`xmas.xpk` — só launcher, DLLs, sons do instalador e manuais em PDF.
+
+## 6. Recursos do segundo jogo (SC2, 2004)
+
+**Não inventariado.** A única cópia acessível é a versão completa redistribuída sem
+autorização no repositório Joymania, que decidi não usar. Fatos confirmados por
+fontes independentes: usa o mesmo formato XPK (`xmas.xpk`), executável
+`SantaClaus2.exe`. Existe uma demo oficial com uma fase
+([GameWatcher](https://www.gamewatcher.com/games/santa-claus-2-in-trouble-again/downloads)).
+
+**Não verificado:** se as fases, `elements.txt`, malhas e animações do SC2 usam os
+mesmos formatos do SC1 (é provável, mesmo motor, mas pode haver versão nova).
+
+➡️ **Preciso que você forneça o `xmas.xpk` do SC2 da sua cópia** (ou rode a
+ferramenta de inventário que vou incluir no jogo, que gera o relatório na sua
+máquina sem copiar nada para o Git).
+
+## 7. Possibilidade de integrar os dois
+
+**Alta para o SC1**, com dados reais em mãos e todos os formatos principais já
+decodificados. **Provável para o SC2**, condicionada à sua cópia e à confirmação
+dos formatos. Integrar os dois num só jogo é natural porque compartilham motor e
+formatos: o mesmo carregador de elementos atende às duas campanhas; cada
+campanha usa o próprio `xmas.xpk`.
+
+## 8. Estado do projeto atual (Etapa 1, Godot 4.5)
+
+Funcional e testado (41 testes): controlador 3D moderno (coyote time, buffer,
+analógico, paredes, rampas), câmera com colisão, controle Xbox, pausa,
+configurações persistentes, máquina de estados, framework de testes + CI, cenário
+procedural. **Nada disso existe no ReverseSanta.** O que ele *não* tem: os
+conteúdos e a sensação do jogo original.
+
+## 9. Sistemas que podem ser reaproveitados
+
+| De onde | O quê | Como |
+|---|---|---|
+| ReverseSanta (MIT) | Formatos de fase e de elementos, semântica dos 12 tipos de elemento, física de elevadores/trampolim, IA do Troll, regras de vidas/tempo/pontuação/dificuldade | **Portado** para GDScript com atribuição |
+| Joymania (fatos) | Estrutura do XPK, executáveis e endereços de memória | Implementação própria |
+| Projeto atual | Controlador, câmera, entrada, configurações, máquina de estados, GameSession, testes, CI, UI, objetos procedurais | **Mantido.** Objetos procedurais viram o *fallback* quando o jogo original não está instalado |
+| Jogos originais (sua cópia) | Fases, modelos, texturas, sons, animações | **Carregados em tempo de execução**, nunca versionados |
+
+## 10. Sistemas que precisarão ser desenvolvidos
+
+1. Localizador de dados (escolher `xmas.xpk` do SC1/SC2) + leitor XPK + inventário.
+2. Decodificador MSZIP em GDScript (o descompressor do Godot não aceita dicionário pré-definido) e parser de `.x` binário → `ArrayMesh` com materiais/texturas; cache em `user://`.
+3. Parser de `.ani` + esqueleto (`Skeleton3D`) — **requer engenharia reversa**.
+4. Carregador de fases `.dat` + `elements.txt` → cena Godot (colisão por malha real, não AABB).
+5. Comportamentos dos 12 tipos de elemento; IA de Corvo e Boneco de neve (inexistentes no ReverseSanta) e dano por contato.
+6. Perfil de física “clássico” ajustado ao original (exige comparação com o jogo rodando — ver riscos).
+7. Efeitos de partícula a partir de `effects\*.txt`; textos `.lib`.
+8. Formato próprio de fase personalizada (JSON versionado), referenciando elementos como `jogo:nome` (ex.: `sc1:TROLL`), com importação de `.dat` originais.
+9. Editor 3D completo (biblioteca unificada SC1+SC2+objetos próprios, gizmos, grade, grupos, desfazer/refazer, testar/voltar).
+10. Menu: Campanha 1 · Campanha 2 · Fases personalizadas · Editor.
+
+## 11. Arquitetura recomendada
+
+**Manter o Godot 4.5. Não migrar para o ReverseSanta/DirectX 9.** Justificativa:
+
+- O ReverseSanta tem ~2.500 linhas e menos sistemas do que o projeto atual; o que ele
+  tem de valioso (formatos e regras) é portável em poucos arquivos.
+- D3DX9 é descontinuado e só Windows; não há áudio, animação, colisão lateral nem
+  editor real — tudo teria que ser escrito do zero em C++/DX9.
+- Os formatos dos jogos já foram decodificados e o Godot carrega DDS/WAV nativamente.
+- Um editor 3D completo é muito mais viável sobre a interface e o editor do Godot.
+
+```
+Dados do usuário (xmas.xpk SC1, xmas.xpk SC2)  ──►  GameDataLocator
+                                                     │
+                       XpkArchive ─► Formatos (mszip, x_mesh, ani, dat, elements, dds, wav)
+                                                     │  cache em user://cache
+                              ElementLibrary (sc1:*, sc2:*, custom:*)  ◄── objetos próprios (fallback)
+                                                     │
+            LevelBuilder (.dat original | .sclvl personalizado) ─► Level  ─► GameSession (atual)
+                                                     │
+                                Editor de fases ─► PLAY = mesma GameSession
+```
+
+## 12. Plano de execução
+
+| Etapa | Entrega | Depende de |
+|---|---|---|
+| **A. Camada de dados** | Localizador, leitor XPK, inventário dentro do jogo, testes com XPK sintético | — |
+| **B. Mundo do SC1 visível** | MSZIP + `.x` → malhas, texturas, céu; carregar as 12 fases fielmente | A |
+| **C. Jogabilidade do SC1** | Elementos, elevadores, trampolim, presentes, savepoints, saída, vidas/tempo/pontuação/dificuldade, inimigos + dano, sons | B |
+| **D. Animações** | `.ani` → `Skeleton3D`/`AnimationPlayer` para Papai Noel e inimigos | B (pesquisa) |
+| **E. Campanha 1 completa** | 11 fases em sequência, menu com fase 100, recordes, testes com bot | C, D |
+| **F. SC2** | Inventário da sua cópia, adaptação de formatos, Campanha 2 | **sua cópia do SC2** |
+| **G. Editor de fases** | Biblioteca unificada, ferramentas, propriedades de IA, PLAY/voltar, salvar/importar/exportar | C |
+| **H. Menu unificado e finalização** | 4 entradas do menu, configurações, build Windows | E, F, G |
+
+### Riscos e limitações honestas
+
+- **Fidelidade da física:** nenhuma fonte tem as constantes reais do original (as do
+  ReverseSanta são estimadas). Para ficar idêntico, precisaremos comparar com o
+  jogo original rodando (você jogando, ou medições com os endereços do JDToolbox).
+- **`.ani`:** formato não documentado; pode levar tempo.
+- **SC2:** bloqueado até você fornecer a sua cópia.
+- **Música:** não encontrada no SC1; ficará como trilha própria ou arquivo seu.
+- **Distribuição:** o jogo final só funciona com os arquivos originais de quem
+  joga; sem eles, campanhas indisponíveis, mas editor/fases personalizadas
+  funcionam com os objetos próprios.
+
+### Backup
+
+O estado da Etapa 1 está preservado no commit `c8cd965` do branch
+`claude/amazing-goodall-lmqdlq`. Nada do projeto atual será apagado: o cenário
+procedural passa a ser o conjunto de objetos “próprios” da biblioteca.
+
+---
+
+### Fontes externas consultadas
+- [MobyGames — Santa Claus in Trouble](https://www.mobygames.com/game/22713/santa-claus-in-trouble/)
+- [MobyGames — Santa Claus in Trouble... Again!](https://www.mobygames.com/game/windows/santa-claus-in-trouble-again)
+- [GameWatcher — demo do SC2](https://www.gamewatcher.com/games/santa-claus-2-in-trouble-again/downloads)
+- [Lutris — versão freeware do SC1](https://lutris.net/games/install/38085/view)
+- [MyAbandonware — SC1 (indica que voltou a ser vendido)](https://www.myabandonware.com/game/santa-claus-in-trouble-coy)
+- [Steam — Santa Claus in Trouble (HD)](https://store.steampowered.com/app/1431350)
+
+---
+
+## Progresso — Etapa A (camada de dados) ✅
+
+- `systems/gamedata/xpk_archive.gd` — leitor XPK próprio (também gera XPK, para testes e futuros mods).
+- `systems/gamedata/formats/element_definitions.gd` — `elements.txt` (portado do ReverseSanta, MIT).
+- `systems/gamedata/formats/original_level.gd` — fases `.dat` + conversão de eixos DirectX → Godot.
+- `systems/gamedata/game_data.gd` (autoload `GameData`) — o jogador indica o `xmas.xpk`
+  de cada jogo; caminho salvo em `user://gamedata.cfg`; gera o relatório de inventário.
+- 8 testes novos com dados **sintéticos** (o repositório não contém nada dos jogos).
+- Validado localmente com o `xmas.xpk` real do SC1: 176 arquivos, 97 elementos sem
+  avisos, 12 fases lidas, **nenhum elemento ausente** em nenhuma fase.
+
+Próximo: Etapa B — descompressão MSZIP e malhas `.x` → `ArrayMesh`, texturas e
+montagem visual das fases do SC1.

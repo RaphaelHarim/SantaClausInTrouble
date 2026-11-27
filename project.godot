@@ -22,6 +22,7 @@ Events="*res://systems/core/events.gd"
 GameSettings="*res://systems/settings/game_settings.gd"
 InputConfig="*res://systems/input/input_config.gd"
 ScreenFader="*res://ui/transitions/screen_fader.gd"
+GameData="*res://systems/gamedata/game_data.gd"
 
 [display]
 
