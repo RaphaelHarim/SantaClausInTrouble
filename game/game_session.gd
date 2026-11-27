@@ -13,6 +13,8 @@ const SANTA_SCENE := preload("res://characters/santa/santa.tscn")
 const CAMERA_SCENE := preload("res://systems/camera/camera_rig.tscn")
 
 @export var level_scene: PackedScene
+## Alternativa a level_scene: uma fase já montada (fases originais, editor).
+var level_instance: Level
 
 var level: Level
 var player: Santa
@@ -22,8 +24,8 @@ var _respawning := false
 
 
 func _ready() -> void:
-	assert(level_scene != null, "GameSession precisa de uma fase (level_scene).")
-	level = level_scene.instantiate() as Level
+	assert(level_scene != null or level_instance != null, "GameSession precisa de uma fase.")
+	level = level_instance if level_instance else level_scene.instantiate() as Level
 	assert(level != null, "A cena da fase precisa ter um nó raiz do tipo Level.")
 	add_child(level)
 

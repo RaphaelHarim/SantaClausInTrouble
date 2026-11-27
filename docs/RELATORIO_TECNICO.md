@@ -236,3 +236,29 @@ procedural passa a ser o conjunto de objetos “próprios” da biblioteca.
 
 Próximo: Etapa B — descompressão MSZIP e malhas `.x` → `ArrayMesh`, texturas e
 montagem visual das fases do SC1.
+
+## Progresso — Etapa B (mundo do SC1 visível e caminhável) ✅
+
+- `formats/inflate.gd` — decodificador DEFLATE próprio (o do Godot não suporta o
+  histórico encadeado do MSZIP).
+- `formats/x_file.gd` — DirectX `.x` binário (comprimido ou não): frames,
+  matrizes, malhas, normais, UVs, materiais; conversão mão esquerda → direita.
+- `formats/dds_fallback.gd` — DDS sem compressão (16/32 bits por máscaras e
+  **paletizado de 8 bits**, usado no céu do SC1 e não suportado pelo Godot).
+- `gamedata/original_assets.gd` — malhas, colisão por triângulos, texturas,
+  materiais e sons do jogo original, com cache.
+- `levels/original/original_level_builder.gd` — monta qualquer fase `.dat` como
+  `Level` jogável pela mesma `GameSession`.
+- `ui/launcher/launcher.gd` — tela inicial: escolher o `xmas.xpk` de cada jogo,
+  inventário (com botão Copiar), jogar qualquer fase, fase protótipo.
+- 11 testes novos (60 no total) com arquivos `.x`, MSZIP, DDS e XPK sintéticos.
+
+Validado com o `xmas.xpk` real do SC1: 88/88 malhas, 22/22 texturas DDS, **as 12
+fases montam sem nenhum aviso e o Papai Noel pousa em todas**. Primeira fase
+carrega em ~1,5 s (decodificação das texturas); as demais em ~0,2 s.
+
+Ainda **não** implementado (Etapa C/D): comportamento de inimigos, presentes,
+savepoints, vidas extras, elevadores/movers (hoje são plataformas fixas),
+trampolim, saída da fase, sons e o modelo/animações originais do Papai Noel
+(o personagem atual é o provisório da Etapa 1). `VERTICALOFFSET` e `EFFECT` dos
+elementos ainda são ignorados, como no ReverseSanta.

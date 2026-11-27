@@ -29,6 +29,14 @@ campanha em seis mundos e um **editor de fases 3D** (no estilo Super Mario Maker
 
 Veja o [roteiro completo](docs/ROADMAP.md) e a [arquitetura](docs/ARQUITETURA.md).
 
+## Jogar as fases originais (SC1)
+
+Ao abrir o jogo aparece a tela inicial. Em **Santa Claus in Trouble (2002)**,
+clique em **Selecionar xmas.xpk…**, escolha o `xmas.xpk` da pasta de instalação
+da sua cópia, escolha a fase e clique em **Jogar fase**. Nada é copiado: os
+arquivos são lidos direto da sua cópia. O mesmo vale para o SC2 (suporte em
+investigação — veja [o relatório](docs/RELATORIO_TECNICO.md)).
+
 ## Como abrir e jogar
 
 1. Baixe o **Godot 4.5.1** (versão padrão, não a .NET): <https://godotengine.org/download/archive/4.5.1-stable/>

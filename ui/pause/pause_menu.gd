@@ -68,7 +68,7 @@ func _build() -> void:
 	col.add_child(_spacer(12))
 	_first_button = _button(col, "Continuar", resume_requested.emit)
 	_button(col, "Reiniciar fase", restart_requested.emit)
-	_button(col, "Sair do jogo", quit_requested.emit)
+	_button(col, "Voltar ao menu", quit_requested.emit)
 
 	var help := VBoxContainer.new()
 	help.add_theme_constant_override("separation", 6)
