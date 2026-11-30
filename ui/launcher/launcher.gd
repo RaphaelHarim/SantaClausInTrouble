@@ -84,7 +84,7 @@ func _build() -> void:
 	proto.pressed.connect(play_prototype_requested.emit)
 	bottom.add_child(proto)
 	var quit := Button.new()
-	quit.text = "Sair"
+	quit.text = "Voltar ao menu"
 	quit.pressed.connect(quit_requested.emit)
 	bottom.add_child(quit)
 	custom.call_deferred(&"grab_focus")

@@ -38,7 +38,7 @@ func close() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if visible and (event.is_action_pressed(&"ui_cancel") or event.is_action_pressed(&"pause")):
+	if visible and not _settings_open() and (event.is_action_pressed(&"ui_cancel") or event.is_action_pressed(&"pause")):
 		get_viewport().set_input_as_handled()
 		resume_requested.emit()
 
@@ -75,6 +75,7 @@ func _build() -> void:
 	col.add_child(_spacer(12))
 	_first_button = _button(col, "Continuar", resume_requested.emit)
 	_button(col, "Reiniciar fase", restart_requested.emit)
+	_button(col, "Configurações", _open_settings)
 	_quit_button = _button(col, quit_text, quit_requested.emit)
 
 	var help := VBoxContainer.new()
@@ -97,6 +98,19 @@ func _build() -> void:
 		l.theme_type_variation = &"HintLabel"
 		l.text = "%s:  %s" % [line[0], line[1]]
 		help.add_child(l)
+
+
+func _settings_open() -> bool:
+	for c in _root.get_children():
+		if c is SettingsScreen:
+			return true
+	return false
+
+
+func _open_settings() -> void:
+	var s := SettingsScreen.new()
+	s.closed.connect(func() -> void: _first_button.grab_focus())
+	_root.add_child(s)
 
 
 func _button(parent: Control, text: String, action: Callable) -> Button:

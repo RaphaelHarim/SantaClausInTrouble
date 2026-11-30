@@ -1,11 +1,13 @@
 class_name Main
 extends Node
-## Raiz da aplicação: tela inicial, campanhas e partidas avulsas.
+## Raiz da aplicação: menu principal, campanhas, fases personalizadas, editor
+## e partidas avulsas.
 
 @export_file("*.tscn") var prototype_level := "res://levels/prototype/rooftops_prototype.tscn"
 
 var session: GameSession
 var launcher: Launcher
+var main_menu: MainMenu
 var my_levels: MyLevelsScreen
 var editor: LevelEditor
 var _assets := {}  # GameData.Game -> OriginalAssets (cache por jogo)
@@ -14,24 +16,64 @@ var _assets := {}  # GameData.Game -> OriginalAssets (cache por jogo)
 var campaign_game := -1
 var campaign_levels: PackedStringArray = []
 var campaign_rules: CampaignRules
+## A partida avulsa atual foi aberta pela tela "Arquivos dos jogos".
+var _from_files := false
 
 
 func _ready() -> void:
 	ScreenFader.fade_out(0.0)
-	show_launcher()
+	show_main_menu()
+	await ScreenFader.fade_in(0.6)
+
+
+## Menu principal (ponto de entrada; recriado a cada visita para refletir os
+## arquivos de jogo configurados).
+func show_main_menu() -> void:
+	await _close_session()
+	campaign_game = -1
+	_close_tools()
+	if launcher:
+		launcher.visible = false
+	main_menu = MainMenu.new()
+	main_menu.name = "MainMenu"
+	main_menu.assets = available_assets()
+	main_menu.campaign_requested.connect(start_campaign)
+	main_menu.custom_levels_requested.connect(_menu_go.bind(show_my_levels))
+	main_menu.editor_requested.connect(_menu_go.bind(func() -> void: open_editor(CustomLevel.create())))
+	main_menu.files_requested.connect(_menu_go.bind(show_launcher))
+	main_menu.quit_requested.connect(quit_game)
+	add_child(main_menu)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func _menu_go(target: Callable) -> void:
+	await ScreenFader.fade_out(0.25)
+	await target.call()
+	if ScreenFader.is_opaque():
+		await ScreenFader.fade_in(0.3)
+
+
+func _back_to_main_menu() -> void:
+	await ScreenFader.fade_out(0.3)
+	await show_main_menu()
 	await ScreenFader.fade_in(0.4)
 
 
+## "Arquivos dos jogos": escolher o xmas.xpk, inventário e fases avulsas.
 func show_launcher() -> void:
 	await _close_session()
 	campaign_game = -1
 	if launcher == null:
 		launcher = Launcher.new()
-		launcher.play_original_requested.connect(func(g: int, f: String) -> void: start_original_level(g, f))
+		launcher.play_original_requested.connect(func(g: int, f: String) -> void:
+			_from_files = true
+			start_original_level(g, f))
 		launcher.campaign_requested.connect(start_campaign)
-		launcher.play_prototype_requested.connect(start_level.bind(prototype_level))
+		launcher.play_prototype_requested.connect(func() -> void:
+			_from_files = true
+			start_level(prototype_level))
 		launcher.custom_levels_requested.connect(show_my_levels)
-		launcher.quit_requested.connect(quit_game)
+		launcher.quit_requested.connect(_back_to_main_menu)
 		add_child(launcher)
 	_close_tools()
 	launcher.visible = true
@@ -52,6 +94,7 @@ func available_assets() -> Dictionary:
 
 
 func show_my_levels() -> void:
+	_from_files = false
 	await _close_session()
 	_close_tools()
 	if launcher:
@@ -64,7 +107,7 @@ func show_my_levels() -> void:
 	my_levels.edit_requested.connect(open_editor)
 	my_levels.play_requested.connect(play_custom)
 	my_levels.convert_requested.connect(_convert_original)
-	my_levels.back_requested.connect(_back_to_launcher)
+	my_levels.back_requested.connect(_back_to_main_menu)
 	add_child(my_levels)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
@@ -97,7 +140,7 @@ func play_custom(level: CustomLevel) -> void:
 		s.level_completed.connect(func(_x: int) -> void: _custom_result("Fase concluída!", rules, level))
 		s.game_over.connect(func(_r: StringName) -> void: _custom_result("Fim de jogo", rules, level)),
 		play_custom.bind(level))
-	session.quit_requested.disconnect(_back_to_launcher)
+	session.quit_requested.disconnect(_back_to_menu_after_play)
 	session.quit_requested.connect(_back_to_my_levels)
 
 
@@ -136,6 +179,9 @@ func _convert_original(game: String, level_file: String) -> void:
 
 
 func _close_tools() -> void:
+	if main_menu and is_instance_valid(main_menu):
+		main_menu.queue_free()
+	main_menu = null
 	if my_levels and is_instance_valid(my_levels):
 		my_levels.queue_free()
 	my_levels = null
@@ -160,6 +206,7 @@ func start_campaign(game: int, difficulty: int) -> void:
 	var assets := get_assets(game)
 	if assets == null:
 		return
+	_from_files = false
 	campaign_game = game
 	campaign_levels = campaign_level_list(assets)
 	campaign_rules = CampaignRules.new(difficulty as CampaignRules.Difficulty)
@@ -185,7 +232,7 @@ func start_level(path: String) -> void:
 func start_original_level(game: int, level_file: String, rules: CampaignRules = null) -> void:
 	var assets := get_assets(game)
 	if assets == null:
-		launcher.show_message("Arquivos do jogo indisponíveis.")
+		push_warning("Arquivos do jogo indisponíveis.")
 		return
 	await ScreenFader.fade_out(0.3)
 	var level := OriginalLevelBuilder.build(assets, level_file)
@@ -228,6 +275,8 @@ func _on_level_completed(level_score: int, game: int, level_file: String, rules:
 		screen.title = "Fase concluída!"
 		screen.buttons = [[&"again", "Jogar novamente"], [&"menu", "Voltar ao menu"]]
 	screen.lines = lines
+	if is_campaign and rules.level_index >= campaign_levels.size():
+		_offer_highscore(screen, game, rules)
 	screen.chosen.connect(_on_result_chosen.bind(game, level_file))
 	add_child(screen)
 	await ScreenFader.fade_in(0.2)
@@ -240,9 +289,23 @@ func _on_game_over(reason: StringName, rules: CampaignRules) -> void:
 		"Pontuação total: %d" % rules.total_score])
 	var is_campaign := rules == campaign_rules
 	screen.buttons = [[&"retry", "Recomeçar campanha" if is_campaign else "Tentar novamente"], [&"menu", "Voltar ao menu"]]
+	if is_campaign:
+		_offer_highscore(screen, campaign_game, rules)
 	screen.chosen.connect(_on_game_over_chosen.bind(is_campaign, campaign_game, rules.difficulty))
 	add_child(screen)
 	await ScreenFader.fade_in(0.2)
+
+
+## Campanhas terminadas (vencidas ou não) entram nos recordes se a pontuação
+## couber no top 10; o nome é pedido na própria tela de resultado.
+func _offer_highscore(screen: ResultScreen, game: int, rules: CampaignRules) -> void:
+	var id: String = GameData.GAME_IDS[game]
+	if not Highscores.qualifies(id, rules.total_score):
+		return
+	screen.name_prompt = "Novo recorde! Digite seu nome:"
+	screen.entered_name = Highscores.last_name
+	screen.chosen.connect(func(_c: StringName) -> void:
+		Highscores.add(id, screen.entered_name, rules.total_score, rules.difficulty))
 
 
 func _on_result_chosen(id: StringName, game: int, level_file: String) -> void:
@@ -252,7 +315,7 @@ func _on_result_chosen(id: StringName, game: int, level_file: String) -> void:
 		&"again":
 			start_original_level(game, level_file)
 		_:
-			_back_to_launcher()
+			_back_to_menu_after_play()
 
 
 func _on_game_over_chosen(id: StringName, is_campaign: bool, game: int, difficulty: int) -> void:
@@ -261,7 +324,7 @@ func _on_game_over_chosen(id: StringName, is_campaign: bool, game: int, difficul
 	elif id == &"retry":
 		session.restart_requested.emit()
 	else:
-		_back_to_launcher()
+		_back_to_menu_after_play()
 
 
 func get_assets(game: int) -> OriginalAssets:
@@ -285,15 +348,20 @@ func _begin_session(configure: Callable, restart: Callable) -> void:
 	session.name = "GameSession"
 	configure.call(session)
 	session.restart_requested.connect(restart)
-	session.quit_requested.connect(_back_to_launcher)
+	session.quit_requested.connect(_back_to_menu_after_play)
 	add_child(session)
 	await ScreenFader.fade_in(0.5)
 
 
-func _back_to_launcher() -> void:
-	await ScreenFader.fade_out(0.3)
-	await show_launcher()
-	await ScreenFader.fade_in(0.3)
+## Fim de uma partida: fases avulsas escolhidas em "Arquivos dos jogos" voltam
+## para lá; campanhas e o resto voltam ao menu principal.
+func _back_to_menu_after_play() -> void:
+	if campaign_game < 0 and _from_files:
+		await ScreenFader.fade_out(0.3)
+		await show_launcher()
+		await ScreenFader.fade_in(0.3)
+	else:
+		await _back_to_main_menu()
 
 
 func _close_session() -> void:

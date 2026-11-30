@@ -11,6 +11,8 @@ var kind: Kind = Kind.PRESENT
 var radius := 1.0
 var visual: Node3D
 var consumed := false
+## Efeito original contínuo (some junto com o item).
+var effect: Node3D
 var _time := 0.0
 var _base_y := 0.0
 
@@ -43,6 +45,8 @@ func consume() -> void:
 	tw.tween_property(self, "scale", Vector3.ONE * 1.6, 0.12)
 	tw.tween_property(self, "scale", Vector3.ONE * 0.01, 0.18)
 	tw.tween_callback(func() -> void: visible = false)
+	if effect:
+		effect.queue_free()
 
 
 func _process(delta: float) -> void:

@@ -88,6 +88,9 @@ func _ready() -> void:
 	player.jumped.connect(_on_player_jumped)
 	player.launched.connect(play_sound.bind(&"jumper"))
 
+	_apply_quality()
+	Events.settings_changed.connect(_apply_quality)
+
 	var spawn := level.get_spawn_transform()
 	player.teleport(spawn)
 	camera_rig.set_target(player)
@@ -97,8 +100,16 @@ func _ready() -> void:
 	Events.level_started.emit(level)
 
 
+## Aplica a qualidade gráfica ao ambiente da fase (SSAO, brilho, sombras).
+func _apply_quality() -> void:
+	for we in level.find_children("*", "WorldEnvironment", true, false):
+		GameSettings.apply_quality_to_environment((we as WorldEnvironment).environment)
+	for light in level.find_children("*", "DirectionalLight3D", true, false):
+		(light as DirectionalLight3D).shadow_enabled = GameSettings.quality > 0
+
+
 func _exit_tree() -> void:
-	for sig: Signal in [Events.pickup_touched, Events.player_hurt, Events.level_exit_reached]:
+	for sig: Signal in [Events.pickup_touched, Events.player_hurt, Events.level_exit_reached, Events.settings_changed]:
 		for c in sig.get_connections():
 			if c["callable"].get_object() == self:
 				sig.disconnect(c["callable"])
@@ -220,6 +231,12 @@ func _kill_player(cause: StringName) -> void:
 	player.input_enabled = false
 	if cause != &"fall":
 		play_sound(&"dying")
+		if level.sound_source is OriginalAssets:
+			var fx := OriginalEffect.create(level.sound_source, "effects\\hurt.txt", 0.6, true)
+			if fx:
+				add_child(fx)
+				fx.global_position = player.global_position + Vector3.UP
+				fx.emitting = true
 	var over := rules.lose_life() if rules else false
 	await ScreenFader.fade_out(0.3)
 	if over:

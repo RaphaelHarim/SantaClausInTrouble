@@ -8,6 +8,11 @@ signal chosen(id: StringName)
 var title := ""
 var lines: PackedStringArray = []
 var buttons: Array = []  # [[id, texto], ...]
+## Se não vazio, mostra um campo para o nome do jogador (novo recorde).
+var name_prompt := ""
+## Nome digitado (lido por quem ouve chosen).
+var entered_name := ""
+var _name_edit: LineEdit
 
 
 func _ready() -> void:
@@ -39,7 +44,19 @@ func _ready() -> void:
 		l.text = line
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		col.add_child(l)
-	var first: Button
+	if name_prompt != "":
+		var np := Label.new()
+		np.text = name_prompt
+		np.add_theme_color_override("font_color", UiTheme.GOLD)
+		np.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		col.add_child(np)
+		_name_edit = LineEdit.new()
+		_name_edit.max_length = 20
+		_name_edit.placeholder_text = "Seu nome"
+		_name_edit.text = entered_name
+		_name_edit.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		col.add_child(_name_edit)
+	var first: Control
 	for b: Array in buttons:
 		var btn := Button.new()
 		btn.text = b[1]
@@ -48,6 +65,9 @@ func _ready() -> void:
 		col.add_child(btn)
 		if first == null:
 			first = btn
+	if _name_edit:
+		_name_edit.text_submitted.connect(func(_t: String) -> void: _choose(buttons[0][0]))
+		first = _name_edit
 	if first:
 		first.call_deferred(&"grab_focus")
 	if DisplayServer.get_name() != "headless":
@@ -55,5 +75,7 @@ func _ready() -> void:
 
 
 func _choose(id: StringName) -> void:
+	if _name_edit:
+		entered_name = _name_edit.text
 	chosen.emit(id)
 	queue_free()

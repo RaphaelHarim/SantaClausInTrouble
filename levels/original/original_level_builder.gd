@@ -87,6 +87,19 @@ static func build(assets: OriginalAssets, level_file: String) -> Level:
 ## Cria o nó jogável de um elemento original. Posições/rotação já no espaço
 ## do Godot. Usado pelas campanhas, pelas fases personalizadas e pelo editor.
 static func make_element(assets: OriginalAssets, el: ElementDefinitions.Element, pos_a: Vector3, pos_b: Vector3, rot: Basis) -> Node3D:
+	var node := _make_element_node(assets, el, pos_a, pos_b, rot)
+	if node and el.effect != "" and not el.effect.contains("fire"):
+		var fx := OriginalEffect.create(assets, el.effect, el.radius * 0.6)
+		if fx:
+			var mesh := assets.get_mesh(el.file)
+			fx.position = Vector3(0, mesh.get_aabb().end.y * el.get_scale() + 0.2 if mesh else 0.5, 0)
+			if node is OriginalPickup:
+				(node as OriginalPickup).effect = fx
+			node.add_child(fx)
+	return node
+
+
+static func _make_element_node(assets: OriginalAssets, el: ElementDefinitions.Element, pos_a: Vector3, pos_b: Vector3, rot: Basis) -> Node3D:
 	var mesh := assets.get_mesh(el.file)
 	if mesh == null:
 		return null
@@ -227,6 +240,13 @@ static func add_lighting(level: Level) -> void:
 	env.ambient_light_color = Color(0.62, 0.66, 0.8)
 	env.ambient_light_energy = 0.75
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	# O config.txt original liga a neblina (UseFog 1): neblina por distância.
+	env.fog_enabled = true
+	env.fog_mode = Environment.FOG_MODE_DEPTH
+	env.fog_light_color = Color(0.09, 0.11, 0.24)
+	env.fog_depth_begin = 70.0
+	env.fog_depth_end = 260.0
+	env.fog_sky_affect = 0.0
 	var we := WorldEnvironment.new()
 	we.name = "WorldEnvironment"
 	we.environment = env

@@ -191,7 +191,7 @@ Dados do usuário (xmas.xpk SC1, xmas.xpk SC2)  ──►  GameDataLocator
 | **E. Campanha 1 completa** | 11 fases em sequência, menu com fase 100, recordes, testes com bot | C, D |
 | **F. SC2** | Inventário da sua cópia, adaptação de formatos, Campanha 2 | **sua cópia do SC2** |
 | **G. Editor de fases** | Biblioteca unificada, ferramentas, propriedades de IA, PLAY/voltar, salvar/importar/exportar | C |
-| **H. Menu unificado e finalização** | 4 entradas do menu, configurações, build Windows | E, F, G |
+| **H. Menu unificado e finalização** ✅ | 4 entradas do menu, configurações, build Windows | E, F, G |
 
 ### Riscos e limitações honestas
 
@@ -381,3 +381,68 @@ exportar, importar (nunca sobrescreve) e **copiar fase original para editar**
 **Limitações**: sem gizmos de arrastar eixos (posição vertical por
 PgUp/PgDn ou painel); sem miniaturas na biblioteca; o SC2 aparece só quando
 houver os arquivos dele.
+
+## Progresso — Etapa H (menu unificado e finalização) ✅ (exceto SC2)
+
+**Menu principal** (`ui/menu/main_menu.gd`), novo ponto de entrada. Ao fundo
+roda a **cena de menu do próprio SC1** (`levels\100.dat`) com o Papai Noel
+original e a câmera balançando em 77,5° ± 22,5°, como no original (valores do
+ReverseSanta), mais neve e a música do jogo. Sem os arquivos, usa a fase
+protótipo e o Papai Noel do projeto. Entradas:
+
+| Entrada | O que faz |
+|---|---|
+| Santa Claus in Trouble — Campanha original | escolhe a dificuldade e começa o SC1 |
+| Santa Claus in Trouble 2 — Segunda aventura | igual para o SC2; sem os arquivos, explica o que falta |
+| Fases personalizadas | lista de fases do jogador (jogar, editar, importar…) |
+| Editor de fases | abre o editor com uma fase nova |
+| Recordes | top 10 por campanha |
+| Configurações | áudio, vídeo, câmera e controles |
+| Arquivos dos jogos | a antiga tela inicial: escolher `xmas.xpk`, inventário, fases avulsas |
+| Créditos | créditos e aviso legal |
+| Sair | — |
+
+Tudo que sai de uma partida, das fases personalizadas ou dos arquivos dos jogos
+volta ao menu principal (uma fase avulsa aberta em "Arquivos dos jogos" volta
+para lá).
+
+**Configurações** (`ui/settings/settings_screen.gd`, também no menu de pausa):
+volumes; tela cheia, VSync, resolução da janela (720p a 1440p) e qualidade
+gráfica (baixa: sem MSAA, escala 3D de 75%, sombras de 1024 px, sem brilho/SSAO;
+média; alta: MSAA 4×, sombras de 4096 px, SSAO); sensibilidade e inversão da
+câmera, câmera automática; troca de teclas e botões do controle. Tudo é salvo
+em `user://settings.cfg`, e a qualidade é aplicada na hora à fase em andamento.
+
+**Recordes** (`systems/scores/highscores.gd`): top 10 por campanha em
+`user://highscores.cfg`, com nome, pontos, dificuldade e data. Quando a
+campanha termina (vencida ou em fim de jogo) com pontuação que entra no top 10,
+a própria tela de resultado pede o nome.
+
+**Efeitos originais** (`levels/original/behaviors/original_effect.gd`): os
+`effects\*.txt` dos jogos (brilho dos presentes, savepoint, trampolim, dano…)
+viram partículas com os quadros da folha `maps\effects.dds` (8×8). Campos
+usados: intervalo de emissão, vida, cores ARGB com fade, tamanho inicial/final,
+gravidade e quadros. O fogo continua com as chamas próprias da Etapa C.
+As fases originais também ganharam névoa de profundidade.
+
+**Créditos**: Joymania/CDV (jogos originais e seus assets, lidos da cópia do
+jogador), ReverseSanta (igor725, MIT), documentação do XPK (Joymania,
+XPK Tool, SCIT.XPKTool), Godot (MIT).
+
+**Build para Windows**: `export_presets.cfg` com o preset "Windows Desktop"
+(x86_64, PCK embutido, testes e documentação fora do pacote). O modelo de
+exportação 4.5.1 só para Windows foi baixado por partes, sem baixar o pacote
+inteiro de 1,35 GB. Exportação headless: `SantaClausInTrouble.exe` de 97 MB.
+Os dados do projeto ocupam só cerca de 340 KB dele: **nenhum arquivo dos jogos
+originais vai no executável**. O PCK foi verificado com o binário Linux do Godot
+(`--main-pack`), que abriu o menu principal. **Não foi testado em uma máquina
+Windows de verdade.** O ícone do `.exe` é o padrão do Godot, porque trocá-lo
+exige o `rcedit`, que não estava disponível. Os builds ficam em `builds/`,
+pasta ignorada pelo git.
+
+**Testes**: 112 (antes 105). Novos testes: recordes (ordem, limite, nome,
+arquivo corrompido), resolução e qualidade (persistência e limites), leitura de
+efeitos, menu principal (sobreposições, aviso sem arquivos, ida e volta de
+"Arquivos dos jogos") e nome digitado na tela de resultado.
+
+**Pendente**: Etapa F (SC2), que ainda depende do `xmas.xpk` do SC2.

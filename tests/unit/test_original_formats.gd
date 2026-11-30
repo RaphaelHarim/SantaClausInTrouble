@@ -134,3 +134,13 @@ func test_duplicate_element_merges_fields() -> void:
 	var troll := defs.get_element("TROLL")
 	assert_almost(troll.speed, 4.0, 0.0001, "campo repetido sobrescrito")
 	assert_eq(troll.type, ElementDefinitions.Type.ENEMY, "demais campos preservados")
+
+
+func test_effect_definition_parse() -> void:
+	var p := OriginalEffect.parse("Emmision_Speed\t0.05\nFirst_Frame\t\t8\nStart_Color_ARGB\t128 255 0 0\nGravitation\t0 -1 2\n")
+	assert_eq(p["Emmision_Speed"], "0.05", "valor com tab")
+	assert_eq(p["First_Frame"], "8", "tabs repetidos")
+	var c := OriginalEffect._argb(p["Start_Color_ARGB"])
+	assert_almost(c.a, 128.0 / 255.0, 0.001, "alfa primeiro")
+	assert_almost(c.r, 1.0, 0.001, "vermelho")
+	assert_eq(OriginalEffect._vec(p["Gravitation"]), Vector3(0, -1, -2), "z invertido para o Godot")

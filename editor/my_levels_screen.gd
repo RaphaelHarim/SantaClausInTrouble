@@ -179,7 +179,7 @@ func _on_play() -> void:
 		return
 	var missing := _missing_games(info.required_games)
 	if not missing.is_empty():
-		show_message("Esta fase usa elementos de %s. Configure o xmas.xpk na tela inicial." % ", ".join(missing).to_upper())
+		show_message("Esta fase usa elementos de %s. Configure o xmas.xpk em \"Arquivos dos jogos\" no menu principal." % ", ".join(missing).to_upper())
 		return
 	var l := LevelStore.load_level(info.path)
 	if l:
