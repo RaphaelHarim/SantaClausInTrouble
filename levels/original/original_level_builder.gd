@@ -13,6 +13,7 @@ const T := ElementDefinitions.Type
 ## Tipos sobre os quais o Papai Noel pode andar.
 const SOLID_TYPES := [T.PLATFORM, T.RECTFORM, T.ELEVATOR, T.MOVER, T.JUMPER, T.EXIT]
 const SPAWN := Vector3(0, 1, 0)
+const SANTA_MODEL := "gfx\\weihnachtsman_000.ani"
 const SC1_PROFILE := preload("res://characters/santa/santa_movement_sc1.tres")
 const SPAWN_YAW := -PI * 0.5  # olhando para +X (ReverseSanta: rotação -90° no DirectX)
 
@@ -74,6 +75,12 @@ static func build(assets: OriginalAssets, level_file: String) -> Level:
 	level.set_meta(&"present_count", present_count)
 	level.movement_profile = SC1_PROFILE
 	level.sound_source = assets
+	level.music_source = assets
+	var santa_model := assets.instantiate_model(SANTA_MODEL)
+	if santa_model:
+		var v := OriginalSantaVisual.new()
+		v.setup(santa_model)
+		level.player_visual = v
 	return level
 
 
@@ -163,11 +170,20 @@ static func _make_enemy(assets: OriginalAssets, el: ElementDefinitions.Element, 
 		e.sound_paths = PackedStringArray(["sfx\\crow01.wav", "sfx\\crow02.wav", "sfx\\crow03.wav"])
 	elif upper.begins_with("TROLL"):
 		e.sound_paths = PackedStringArray(["sfx\\goblin01.wav", "sfx\\goblin02.wav", "sfx\\goblin03.wav"])
-	var mi := MeshInstance3D.new()
-	mi.mesh = mesh
-	mi.scale = scale
-	e.add_child(mi)
-	e.model = mi
+	var anim_model := assets.instantiate_model(el.file) if el.file.get_extension().to_lower() == "ani" else null
+	if anim_model:
+		anim_model.scale = scale
+		e.add_child(anim_model)
+		e.model = anim_model
+		e.animated = anim_model
+		e.walk_clip = el.walk_anim if el.walk_anim < anim_model.animation_count else 0
+		e.idle_clip = assets.static_animation_index(el.file)
+	else:
+		var mi := MeshInstance3D.new()
+		mi.mesh = mesh
+		mi.scale = scale
+		e.add_child(mi)
+		e.model = mi
 	e.basis = rot
 	e.set_meta(&"friction", 0.0)
 	return e

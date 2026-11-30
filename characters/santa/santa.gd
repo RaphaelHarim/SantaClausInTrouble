@@ -41,7 +41,9 @@ var _was_on_floor := false
 var _prev_velocity := Vector3.ZERO
 var _prev_scripted_jump := false
 
-@onready var visual: SantaVisual = $Visual
+## Visual com o contrato animate()/play_jump()/play_land(): o provisório
+## (SantaVisual) ou o modelo original (OriginalSantaVisual).
+@onready var visual = $Visual
 @onready var state_machine: StateMachine = $StateMachine
 
 
@@ -195,6 +197,18 @@ func perform_jump(is_double: bool = false) -> void:
 	visual.play_jump(is_double)
 	jumped.emit(is_double)
 	Events.player_jumped.emit(self, is_double)
+
+
+## Troca o visual (ex.: Papai Noel original dos arquivos do jogo).
+func set_visual(new_visual: Node3D) -> void:
+	var old := get_node_or_null(^"Visual")
+	if old:
+		remove_child(old)
+		old.queue_free()
+	new_visual.name = "Visual"
+	add_child(new_visual)
+	visual = new_visual
+	visual.rotation.y = facing_yaw
 
 
 ## Lança para cima (trampolins). Restaura os pulos no ar.

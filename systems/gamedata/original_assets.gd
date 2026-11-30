@@ -13,6 +13,10 @@ var _shapes := {}      # caminho -> ConcavePolygonShape3D
 var _textures := {}    # nome base -> Texture2D (ou null)
 var _materials := {}   # chave -> Material
 var _sounds := {}      # caminho -> AudioStream
+var _models := {}      # caminho -> OriginalModel.Template (ou null)
+var _music: AudioStream
+var _music_task := -1
+var _music_mutex := Mutex.new()
 
 
 func _init(p_archive: XpkArchive, p_game_id: String) -> void:
@@ -29,6 +33,92 @@ func list_levels() -> PackedStringArray:
 			out.append(n)
 	out.sort()
 	return out
+
+
+## Arquivos de música: pasta "music" ao lado do xmas.xpk (o SC1 traz a
+## trilha fora do arquivo, em Microsoft ADPCM).
+func list_music_files() -> PackedStringArray:
+	var out: PackedStringArray = []
+	var dir := archive.path.get_base_dir().path_join("music")
+	if DirAccess.dir_exists_absolute(dir):
+		for f in DirAccess.get_files_at(dir):
+			if f.get_extension().to_lower() == "wav":
+				out.append(dir.path_join(f))
+	out.sort()
+	return out
+
+
+## Música da fase; decodifica em segundo plano na primeira chamada e
+## retorna null até ficar pronta.
+func get_music() -> AudioStream:
+	_music_mutex.lock()
+	var m := _music
+	_music_mutex.unlock()
+	if m:
+		return m
+	if _music_task < 0:
+		var files := list_music_files()
+		if files.is_empty():
+			return null
+		_music_task = WorkerThreadPool.add_task(_decode_music.bind(files[0]), false, "Música original")
+	return null
+
+
+func _decode_music(path: String) -> void:
+	var stream := WavDecoder.load_wav(FileAccess.get_file_as_bytes(path))
+	if stream:
+		stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		stream.loop_begin = 0
+		stream.loop_end = stream.data.size() / (2 * (2 if stream.stereo else 1))
+	_music_mutex.lock()
+	_music = stream
+	_music_mutex.unlock()
+
+
+## Modelo animado (.x com esqueleto + .ani de mesmo nome). Retorna null se o
+## arquivo não tiver esqueleto/animação (use get_mesh nesse caso).
+func instantiate_model(path: String, loop: bool = true) -> OriginalModel:
+	var key := XpkArchive.normalize(path).get_basename()
+	if not _models.has(key):
+		_models[key] = _build_model_template(key, loop)
+	var t: OriginalModel.Template = _models[key]
+	if t == null:
+		return null
+	var m := OriginalModel.new()
+	m.setup(t)
+	return m
+
+
+func _build_model_template(key: String, loop: bool) -> OriginalModel.Template:
+	var ani_bytes := archive.read_file(key + ".ani")
+	var x_bytes := archive.read_file(key + ".x")
+	if ani_bytes.is_empty() or x_bytes.is_empty():
+		return null
+	var xf := XFile.parse(x_bytes)
+	var ani := AniFile.parse(ani_bytes)
+	if xf == null or ani == null:
+		warnings.append("animação ilegível %s: %s %s" % [key, XFile.last_error, AniFile.last_error])
+		return null
+	var model := XModel.from_xfile(xf)
+	if model.bones.is_empty() or model.animation_order.is_empty():
+		return null
+	return OriginalModel.build_template(model, ani, _material_for, loop)
+
+
+## Índice da animação "parada" (todos os ossos com no máximo 2 chaves), ou 0.
+func static_animation_index(path: String) -> int:
+	var ani := AniFile.parse(archive.read_file(XpkArchive.normalize(path).get_basename() + ".ani"))
+	if ani == null:
+		return 0
+	for a in ani.animations.size():
+		var still := true
+		for keys: Array in ani.animations[a]:
+			if keys.size() > 2:
+				still = false
+				break
+		if still:
+			return a
+	return 0
 
 
 ## A fase tem saída? (fases sem saída são cenas: menu, final)

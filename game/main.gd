@@ -35,13 +35,14 @@ func show_launcher() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
-## Fases jogáveis da campanha: as que têm saída. No SC1 isso exclui a cena
+## Fases jogáveis da campanha: as numeradas que têm saída ("demo.dat",
+## a fase de demonstração, fica disponível só como fase avulsa). No SC1 isso exclui a cena
 ## do menu ("100") e a cena final ("010": vilões num anel de fogo, sem saída
 ## nem presentes). Regra baseada em dados, válida também para o SC2.
 static func campaign_level_list(assets: OriginalAssets) -> PackedStringArray:
 	var out: PackedStringArray = []
 	for f in assets.list_levels():
-		if assets.level_has_exit(f):
+		if f.get_file().get_basename().is_valid_int() and assets.level_has_exit(f):
 			out.append(f)
 	return out
 

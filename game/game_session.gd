@@ -36,6 +36,8 @@ var pause_menu: PauseMenu
 var hud: GameHud
 var finished := false
 var _respawning := false
+var _music_player: AudioStreamPlayer
+var _music_poll := 0.0
 
 
 func _ready() -> void:
@@ -50,6 +52,8 @@ func _ready() -> void:
 		if rules:
 			player.profile.air_jumps = rules.air_jumps()
 	add_child(player)
+	if level.player_visual:
+		player.set_visual(level.player_visual)
 	camera_rig = CAMERA_SCENE.instantiate()
 	add_child(camera_rig)
 	player.view_reference = camera_rig.yaw_node
@@ -112,6 +116,22 @@ func _physics_process(delta: float) -> void:
 	if rules and not rules.tick(delta):
 		hud.show_message("O tempo acabou!")
 		_kill_player(&"time")
+
+
+func _process(delta: float) -> void:
+	# A música original pode levar alguns segundos para decodificar.
+	if _music_player == null and level.music_source:
+		_music_poll -= delta
+		if _music_poll <= 0.0:
+			_music_poll = 0.5
+			var stream: AudioStream = level.music_source.get_music()
+			if stream:
+				_music_player = AudioStreamPlayer.new()
+				_music_player.stream = stream
+				_music_player.bus = &"Music"
+				_music_player.process_mode = Node.PROCESS_MODE_ALWAYS
+				add_child(_music_player)
+				_music_player.play()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -185,6 +205,8 @@ func _on_exit_reached() -> void:
 		return
 	finished = true
 	player.input_enabled = false
+	if player.visual.has_method(&"play_cheer"):
+		player.visual.play_cheer()
 	play_sound(&"score")
 	var score := rules.finish_level() if rules else 0
 	level_completed.emit(score)

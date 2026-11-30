@@ -28,9 +28,14 @@ var throws_snowballs := false
 var sound_paths: PackedStringArray = []
 var sound_source: Object
 var model: Node3D
+## Modelo animado (se houver .ani): anda com walk_clip, parado com idle_clip.
+var animated: OriginalModel
+var walk_clip := 0
+var idle_clip := 0
 
 var _dir := Vector3.FORWARD
 var _walking := false
+var _hopping := false
 var _t := 0.75
 var _time := 0.0
 var _throw_timer := 2.0
@@ -45,7 +50,8 @@ func _ready() -> void:
 	_dir = (-basis.z).normalized()
 	basis = Basis.IDENTITY
 	if model:
-		model.basis = Basis.looking_at(_dir).scaled(model.basis.get_scale())
+		# Modelos originais olham para +Z: looking_at alinha -Z, então usa -d.
+		model.basis = Basis.looking_at(-_dir).scaled(model.basis.get_scale())
 	_hurt_area = Area3D.new()
 	_hurt_area.collision_layer = 1 << 4  # hazards
 	_hurt_area.collision_mask = 1 << 1   # player
@@ -84,6 +90,11 @@ func _physics_process(delta: float) -> void:
 		Behavior.SHUTTLE:
 			_shuttle(delta)
 	_ambient_sound(delta)
+	if animated:
+		var moving := _walking if behavior == Behavior.PATROL else true
+		if behavior == Behavior.HOPPER:
+			moving = _hopping
+		animated.play(walk_clip if moving else idle_clip, 0.2)
 
 
 func _patrol(delta: float) -> void:
@@ -104,9 +115,11 @@ func _patrol(delta: float) -> void:
 
 func _hopper(delta: float) -> void:
 	var player := _player()
-	var hop := absf(sin(_time * 4.0)) * minf(hop_height * 0.15, 0.6)
-	if model:
-		model.position.y = hop
+	_hopping = false
+	if animated == null:
+		var hop := absf(sin(_time * 4.0)) * minf(hop_height * 0.15, 0.6)
+		if model:
+			model.position.y = hop
 	if player == null:
 		return
 	var to := player.global_position - global_position
@@ -117,6 +130,7 @@ func _hopper(delta: float) -> void:
 		_face(d, delta)
 		if dist > radius and _can_walk(d):
 			position += d * speed * 0.6 * delta
+			_hopping = true
 		if throws_snowballs:
 			_throw_timer -= delta
 			if _throw_timer <= 0.0:
@@ -161,7 +175,7 @@ func _face(d: Vector3, delta: float) -> void:
 	d.y = 0.0
 	if model == null or d.length_squared() < 0.0001:
 		return
-	var target := Basis.looking_at(d.normalized())
+	var target := Basis.looking_at(-d.normalized())
 	var s := model.basis.get_scale()
 	model.basis = model.basis.orthonormalized().slerp(target, clampf(8.0 * delta, 0.0, 1.0)).scaled(s)
 

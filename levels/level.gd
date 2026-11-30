@@ -15,6 +15,10 @@ extends Node3D
 @export var movement_profile: MovementProfile
 ## Fontes de som do jogo original (OriginalAssets), se houver.
 var sound_source: Object
+## Visual do jogador fornecido pela fase (ex.: Papai Noel original).
+var player_visual: Node3D
+## Música da fase (pode ficar pronta depois do início: ver GameSession).
+var music_source: Object
 
 var _checkpoint_xform: Transform3D
 var _has_checkpoint := false

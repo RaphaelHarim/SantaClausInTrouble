@@ -297,3 +297,46 @@ fluxo campanha → resultado → próxima fase → fim de jogo → menu.
 **Ainda falta:** modelo/animações originais (Etapa D); efeitos de partícula
 originais (exceto fogo); textos `.lib`; recordes. **Física não comparada com o
 jogo original rodando** — precisa da sua avaliação jogando.
+
+## Progresso — Etapa D (modelos e animações originais) ✅
+
+### Formato `.ani` decifrado (engenharia reversa própria, sem documentação pública)
+```
+u32 quantidade_de_animações
+repete: u32 versão (=5) · "ANIM\0" · u32 nós
+        repete por nó: u32 chaves · chaves × { u32 tempo; f32 matriz[16]; f32 escala[3] }
+```
+- Tempo em ticks do 3ds Max (4.800/s). Matriz 4×4 **local**, mesmo formato do
+  `FrameTransformMatrix` do `.x`; já inclui a escala (o vetor é redundante).
+- **Ordem dos nós = ordem INVERSA das entradas do `AnimationSet` do `.x`**
+  (cada entrada referencia um `Frame` pelo nome). Validado pelo invariante do
+  comprimento dos ossos: waypoint 44/44, Papai Noel 67/71, troll 39/41,
+  corvo 39/40 — as divergências são só ossos com translação animada (raiz,
+  `Footsteps`, coxas).
+- Todos os `.ani` do SC1 são lidos até o último byte.
+
+### Implementação
+- `formats/ani_file.gd`, `formats/x_model.gd` (esqueleto, pesos de pele com até
+  4 influências, peças rígidas presas a ossos), `original_model.gd`
+  (`Skeleton3D` + `Skin` + `AnimationPlayer`).
+- **Papai Noel original** (`OriginalSantaVisual`) no lugar do provisório nas
+  fases originais. Animações identificadas visualmente: 0 passada, 1 parado,
+  2 impulso do pulo, 3 ápice, 4 aterrissagem, 5 parado olhando em volta,
+  6 queda, 7 comemoração (usada ao concluir a fase), 8 pulo duplo.
+- **Inimigos animados**: `WALKANIM` do `elements.txt` = animação de andar;
+  "parado" = animação com no máximo 2 chaves por osso. Modelos originais olham
+  para +Z (corrigida a orientação, que antes estava invertida).
+- **Música**: o SC1 guarda a trilha fora do `.xpk` (`music\m02B.wav`, 4 min 53 s,
+  Microsoft ADPCM — formato que o Godot não lê). Decodificador próprio
+  (`formats/wav_decoder.gd`, ~2 s em segundo plano), toca em loop no barramento
+  Música.
+
+### Jogo oficial fornecido pelo usuário (SC1)
+- 177 arquivos: idêntico ao arquivo do mod usado antes, **exceto** a fase `000`
+  (o mod a substituía pelo nível de demonstração) e um `levels\demo.dat` extra.
+- Fase 000 oficial: 80 presentes. Campanha = fases numeradas com saída
+  (000–009); `demo.dat` fica como fase avulsa.
+- `config.txt` original indica neblina ativada (`UseFog 1`) — ainda não aplicada.
+
+Ainda falta: animação do savepoint (usa pose fixa), efeitos de partícula
+originais (exceto fogo), neblina original, textos `.lib`, recordes.
