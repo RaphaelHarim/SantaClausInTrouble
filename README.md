@@ -37,6 +37,14 @@ da sua cópia, escolha a fase e clique em **Jogar fase**. Nada é copiado: os
 arquivos são lidos direto da sua cópia. O mesmo vale para o SC2 (suporte em
 investigação — veja [o relatório](docs/RELATORIO_TECNICO.md)).
 
+## Editor de fases
+
+Na tela inicial, **Fases personalizadas e editor** → **Nova fase** (ou
+**Copiar fase original para editar**). Monte a fase com a biblioteca à
+esquerda, ajuste as propriedades à direita e aperte **F5** para testar.
+As fases ficam salvas e podem ser exportadas/importadas como arquivos
+`.sclvl` para compartilhar.
+
 ## Como abrir e jogar
 
 1. Baixe o **Godot 4.5.1** (versão padrão, não a .NET): <https://godotengine.org/download/archive/4.5.1-stable/>

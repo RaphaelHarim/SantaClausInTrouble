@@ -223,9 +223,10 @@ func test_ice_slides_further() -> void:
 		intent.move = Vector2(1, 0)
 		await seconds(1.0)
 		intent.move = Vector2.ZERO
-		var x0 := session.player.global_position.x
+		var p0 := session.player.global_position
 		await seconds(1.5)
-		distances.append(session.player.global_position.x - x0)
+		var d := session.player.global_position - p0
+		distances.append(Vector2(d.x, d.z).length())
 		session.queue_free()
 		await physics_frames(2)
 	assert_gt(distances[1], distances[0] * 3.0, "desliza no gelo (%.2f vs %.2f m)" % [distances[1], distances[0]])

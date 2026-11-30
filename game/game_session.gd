@@ -80,6 +80,8 @@ func _ready() -> void:
 
 	if rules:
 		rules.begin_level(int(level.get_meta(&"present_count", 0)))
+		if rules.snowballs_enabled():
+			_enable_snowballs(level)
 	Events.pickup_touched.connect(_on_pickup_touched)
 	Events.player_hurt.connect(_on_player_hurt)
 	Events.level_exit_reached.connect(_on_exit_reached)
@@ -233,6 +235,14 @@ func _kill_player(cause: StringName) -> void:
 	player.input_enabled = true
 	_respawning = false
 	Events.player_respawned.emit(player)
+
+
+## Dificuldades altas: bonecos de neve arremessam bolas de neve.
+static func _enable_snowballs(node: Node) -> void:
+	for c in node.get_children():
+		if c is OriginalEnemy and (c as OriginalEnemy).behavior == OriginalEnemy.Behavior.HOPPER:
+			(c as OriginalEnemy).throws_snowballs = true
+		_enable_snowballs(c)
 
 
 func play_sound(id: StringName) -> void:

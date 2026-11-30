@@ -44,9 +44,6 @@ static func build(assets: OriginalAssets, level_file: String) -> Level:
 		if el == null:
 			assets.warnings.append("elemento desconhecido: %s" % p.element)
 			continue
-		var mesh := assets.get_mesh(el.file)
-		if mesh == null:
-			continue
 		var group_name: String = GROUP_NAMES.get(el.type, "Other")
 		if not groups.has(group_name):
 			var g := Node3D.new()
@@ -54,7 +51,10 @@ static func build(assets: OriginalAssets, level_file: String) -> Level:
 			level.add_child(g)
 			groups[group_name] = g
 		var xform := element_transform(el, p)
-		var node := _make_node(assets, el, p, mesh, xform)
+		var node := make_element(assets, el, OriginalLevel.to_godot(p.pos_a), OriginalLevel.to_godot(p.pos_b),
+			Basis(xform.basis.orthonormalized()))
+		if node == null:
+			continue
 		if node is StaticBody3D or node is AnimatableBody3D:
 			lowest = minf(lowest, xform.origin.y)
 		if el.type == T.BONUS:
@@ -64,8 +64,8 @@ static func build(assets: OriginalAssets, level_file: String) -> Level:
 		node.set_meta(&"original_pos_b", OriginalLevel.to_godot(p.pos_b))
 		(groups[group_name] as Node3D).add_child(node)
 
-	_add_sky(level, assets)
-	_add_lighting(level)
+	add_sky(level, assets)
+	add_lighting(level)
 	var spawn := Marker3D.new()
 	spawn.name = "PlayerSpawn"
 	spawn.transform = Transform3D(Basis(Vector3.UP, SPAWN_YAW), SPAWN)
@@ -84,11 +84,13 @@ static func build(assets: OriginalAssets, level_file: String) -> Level:
 	return level
 
 
-static func _make_node(assets: OriginalAssets, el: ElementDefinitions.Element, p: OriginalLevel.Placement, mesh: ArrayMesh, xform: Transform3D) -> Node3D:
+## Cria o nó jogável de um elemento original. Posições/rotação já no espaço
+## do Godot. Usado pelas campanhas, pelas fases personalizadas e pelo editor.
+static func make_element(assets: OriginalAssets, el: ElementDefinitions.Element, pos_a: Vector3, pos_b: Vector3, rot: Basis) -> Node3D:
+	var mesh := assets.get_mesh(el.file)
+	if mesh == null:
+		return null
 	var scale := Vector3.ONE * el.get_scale()
-	var pos_a := OriginalLevel.to_godot(p.pos_a)
-	var pos_b := OriginalLevel.to_godot(p.pos_b)
-	var rot := Basis(xform.basis.orthonormalized())
 	match el.type:
 		T.PLATFORM, T.RECTFORM:
 			var body := StaticBody3D.new()
@@ -133,7 +135,7 @@ static func _make_node(assets: OriginalAssets, el: ElementDefinitions.Element, p
 			return pick
 	var deco := MeshInstance3D.new()
 	deco.mesh = mesh
-	deco.transform = xform
+	deco.transform = Transform3D(rot.scaled(scale), pos_a)
 	return deco
 
 
@@ -196,7 +198,7 @@ static func element_transform(el: ElementDefinitions.Element, p: OriginalLevel.P
 	return Transform3D(basis, OriginalLevel.to_godot(p.pos_a))
 
 
-static func _add_sky(level: Level, assets: OriginalAssets) -> void:
+static func add_sky(level: Level, assets: OriginalAssets) -> void:
 	var mesh := assets.get_mesh("gfx\\himmel.x")
 	if mesh == null:
 		return
@@ -217,7 +219,7 @@ static func _add_sky(level: Level, assets: OriginalAssets) -> void:
 	level.add_child(sky)
 
 
-static func _add_lighting(level: Level) -> void:
+static func add_lighting(level: Level) -> void:
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
 	env.background_color = Color(0.05, 0.07, 0.16)

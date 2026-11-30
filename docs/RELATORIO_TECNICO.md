@@ -340,3 +340,44 @@ repete: u32 versão (=5) · "ANIM\0" · u32 nós
 
 Ainda falta: animação do savepoint (usa pose fixa), efeitos de partícula
 originais (exceto fogo), neblina original, textos `.lib`, recordes.
+
+## Progresso — Etapa G (editor de fases 3D) ✅
+
+**Formato próprio `.sclvl`** (JSON versionado, legível): nome, descrição,
+dificuldade, cenário, música, tempo limite, condição de vitória, ponto
+inicial e objetos (uid, tipo `custom:*`/`sc1:*`/`sc2:*`, posição, rotação,
+escala, propriedades, grupo). Validação na leitura (formato, versão, tipos,
+limites); arquivos de versão futura são recusados. Elementos originais
+são referenciados pelo nome: o arquivo nunca contém assets do jogo.
+
+**Biblioteca unificada** (115 entradas com o SC1 configurado): 19 objetos do
+projeto (sempre disponíveis) + 96 elementos do SC1, nas categorias
+Plataformas, Chão, Paredes, Pontes, Rampas, Obstáculos, Armadilhas, Inimigos
+(SC1), Inimigos (SC2), Colecionáveis, Presentes, Checkpoints, Objetos
+interativos e Decorações.
+
+**Editor**: câmera livre, grade com encaixe e altura ajustável, colocação por
+clique sobre o objeto sob o cursor, seleção (Shift soma), arrastar para mover,
+girar, escalar, duplicar, copiar/colar, agrupar/desagrupar, excluir,
+desfazer/refazer (100 passos), painel de propriedades por objeto e da fase.
+Inimigos: comportamento (padrão, patrulha, perseguir, voar, vai-e-volta),
+velocidade, área de detecção, ponto de patrulha (linha azul), bolas de neve,
+dificuldade mínima. Plataformas móveis: destino, velocidade, contínua/ao pisar.
+
+**Testar (F5)**: a fase é montada com o mesmo construtor das campanhas
+(`OriginalLevelBuilder.make_element`) e jogada na mesma `GameSession`; ao
+sair, o editor volta com a mesma câmera, seleção, fase e histórico.
+
+**Fases personalizadas**: nova, editar, jogar, duplicar, renomear, excluir,
+exportar, importar (nunca sobrescreve) e **copiar fase original para editar**
+(as 13 fases do SC1 viram fases editáveis, ex.: 001 = 849 objetos).
+
+**Correções feitas durante a etapa**
+- Câmera automática fazia o Papai Noel andar em círculos ao segurar para o
+  lado (agora só alinha com movimento quase para a frente).
+- Bonecos de neve nunca arremessavam bolas de neve: a regra de dificuldade
+  não estava ligada (Etapa C).
+
+**Limitações**: sem gizmos de arrastar eixos (posição vertical por
+PgUp/PgDn ou painel); sem miniaturas na biblioteca; o SC2 aparece só quando
+houver os arquivos dele.

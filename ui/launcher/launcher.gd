@@ -7,6 +7,7 @@ extends Control
 signal play_original_requested(game: int, level_file: String)
 signal campaign_requested(game: int, difficulty: int)
 signal play_prototype_requested
+signal custom_levels_requested
 signal quit_requested
 
 var _rows := {}  # game -> {status, levels, play, inventory, remove, campaign, difficulty}
@@ -73,15 +74,20 @@ func _build() -> void:
 	var bottom := HBoxContainer.new()
 	bottom.alignment = BoxContainer.ALIGNMENT_CENTER
 	col.add_child(bottom)
+	var custom := Button.new()
+	custom.text = "Fases personalizadas e editor"
+	custom.add_theme_color_override("font_color", UiTheme.GOLD)
+	custom.pressed.connect(custom_levels_requested.emit)
+	bottom.add_child(custom)
 	var proto := Button.new()
-	proto.text = "Fase protótipo (sem arquivos originais)"
+	proto.text = "Fase protótipo"
 	proto.pressed.connect(play_prototype_requested.emit)
 	bottom.add_child(proto)
 	var quit := Button.new()
 	quit.text = "Sair"
 	quit.pressed.connect(quit_requested.emit)
 	bottom.add_child(quit)
-	proto.call_deferred(&"grab_focus")
+	custom.call_deferred(&"grab_focus")
 
 	_file_dialog = FileDialog.new()
 	_file_dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE

@@ -25,6 +25,8 @@ var vertical_offset := 0.0
 var point_a := Vector3.ZERO
 var point_b := Vector3.ZERO
 var throws_snowballs := false
+## Distância em que o boneco de neve percebe o jogador (configurável no editor).
+var detection_range := 14.0
 var sound_paths: PackedStringArray = []
 var sound_source: Object
 var model: Node3D
@@ -125,7 +127,7 @@ func _hopper(delta: float) -> void:
 	var to := player.global_position - global_position
 	to.y = 0.0
 	var dist := to.length()
-	if dist < 14.0 and dist > 0.5:
+	if dist < detection_range and dist > 0.5:
 		var d := to / dist
 		_face(d, delta)
 		if dist > radius and _can_walk(d):

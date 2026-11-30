@@ -59,3 +59,4 @@ func test_restart_signal_from_pause_menu() -> void:
 	session.pause_menu.restart_requested.emit()
 	assert_true(asked[0], "pedido de reinício propagado")
 	assert_false(get_tree().paused, "despausa ao reiniciar")
+

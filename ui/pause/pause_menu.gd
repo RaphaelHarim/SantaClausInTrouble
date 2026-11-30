@@ -8,6 +8,13 @@ signal quit_requested
 
 var _root: Control
 var _first_button: Button
+var _quit_button: Button
+## Texto do botão de saída ("Voltar ao menu", "Voltar ao editor"...).
+var quit_text := "Voltar ao menu":
+	set(v):
+		quit_text = v
+		if _quit_button:
+			_quit_button.text = v
 
 
 func _ready() -> void:
@@ -68,7 +75,7 @@ func _build() -> void:
 	col.add_child(_spacer(12))
 	_first_button = _button(col, "Continuar", resume_requested.emit)
 	_button(col, "Reiniciar fase", restart_requested.emit)
-	_button(col, "Voltar ao menu", quit_requested.emit)
+	_quit_button = _button(col, quit_text, quit_requested.emit)
 
 	var help := VBoxContainer.new()
 	help.add_theme_constant_override("separation", 6)

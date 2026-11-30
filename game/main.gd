@@ -6,6 +6,8 @@ extends Node
 
 var session: GameSession
 var launcher: Launcher
+var my_levels: MyLevelsScreen
+var editor: LevelEditor
 var _assets := {}  # GameData.Game -> OriginalAssets (cache por jogo)
 
 # Campanha em andamento
@@ -28,11 +30,118 @@ func show_launcher() -> void:
 		launcher.play_original_requested.connect(func(g: int, f: String) -> void: start_original_level(g, f))
 		launcher.campaign_requested.connect(start_campaign)
 		launcher.play_prototype_requested.connect(start_level.bind(prototype_level))
+		launcher.custom_levels_requested.connect(show_my_levels)
 		launcher.quit_requested.connect(quit_game)
 		add_child(launcher)
+	_close_tools()
 	launcher.visible = true
 	launcher.refresh()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+# --- Fases personalizadas e editor ---------------------------------------------------------
+
+## Assets disponíveis para o editor/fases personalizadas: {"sc1": OriginalAssets, ...}
+func available_assets() -> Dictionary:
+	var out := {}
+	for g: int in GameData.GAME_IDS:
+		var a := get_assets(g)
+		if a:
+			out[GameData.GAME_IDS[g]] = a
+	return out
+
+
+func show_my_levels() -> void:
+	await _close_session()
+	_close_tools()
+	if launcher:
+		launcher.visible = false
+	my_levels = MyLevelsScreen.new()
+	var assets := available_assets()
+	my_levels.available_games = PackedStringArray(assets.keys())
+	for g: String in assets:
+		my_levels.original_levels[g] = (assets[g] as OriginalAssets).list_levels()
+	my_levels.edit_requested.connect(open_editor)
+	my_levels.play_requested.connect(play_custom)
+	my_levels.convert_requested.connect(_convert_original)
+	my_levels.back_requested.connect(_back_to_launcher)
+	add_child(my_levels)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func open_editor(level: CustomLevel) -> void:
+	await ScreenFader.fade_out(0.2)
+	_close_tools()
+	if launcher:
+		launcher.visible = false
+	editor = LevelEditor.new()
+	editor.setup(level, available_assets())
+	editor.exit_requested.connect(func() -> void: _leave_editor())
+	add_child(editor)
+	await ScreenFader.fade_in(0.3)
+
+
+func _leave_editor() -> void:
+	await ScreenFader.fade_out(0.2)
+	await show_my_levels()
+	await ScreenFader.fade_in(0.3)
+
+
+func play_custom(level: CustomLevel) -> void:
+	_close_tools()
+	var built := CustomLevelBuilder.build(level, available_assets())
+	var rules := CustomLevelBuilder.make_rules(level)
+	await _begin_session(func(s: GameSession) -> void:
+		s.level_instance = built
+		s.rules = rules
+		s.level_completed.connect(func(_x: int) -> void: _custom_result("Fase concluída!", rules, level))
+		s.game_over.connect(func(_r: StringName) -> void: _custom_result("Fim de jogo", rules, level)),
+		play_custom.bind(level))
+	session.quit_requested.disconnect(_back_to_launcher)
+	session.quit_requested.connect(_back_to_my_levels)
+
+
+func _custom_result(title: String, rules: CampaignRules, level: CustomLevel) -> void:
+	var r := ResultScreen.new()
+	r.title = title
+	r.lines = PackedStringArray(["Presentes: %d/%d" % [rules.presents_collected, rules.presents_total], "Pontos: %d" % rules.total_score])
+	r.buttons = [[&"again", "Jogar novamente"], [&"back", "Voltar às fases"]]
+	r.chosen.connect(_on_custom_result_chosen.bind(level))
+	add_child(r)
+	ScreenFader.fade_in(0.2)
+
+
+func _on_custom_result_chosen(id: StringName, level: CustomLevel) -> void:
+	if id == &"again":
+		play_custom(level)
+	else:
+		_back_to_my_levels()
+
+
+func _back_to_my_levels() -> void:
+	await ScreenFader.fade_out(0.3)
+	await show_my_levels()
+	await ScreenFader.fade_in(0.3)
+
+
+func _convert_original(game: String, level_file: String) -> void:
+	var assets: OriginalAssets = available_assets().get(game)
+	if assets == null:
+		return
+	var l := LevelStore.convert_original(assets, level_file)
+	if l == null or LevelStore.save(l) != OK:
+		my_levels.show_message("Falha ao copiar a fase: %s" % LevelStore.last_error)
+		return
+	open_editor(l)
+
+
+func _close_tools() -> void:
+	if my_levels and is_instance_valid(my_levels):
+		my_levels.queue_free()
+	my_levels = null
+	if editor and is_instance_valid(editor):
+		editor.queue_free()
+	editor = null
 
 
 ## Fases jogáveis da campanha: as numeradas que têm saída ("demo.dat",
@@ -169,6 +278,7 @@ func _begin_session(configure: Callable, restart: Callable) -> void:
 	if not ScreenFader.is_opaque():
 		await ScreenFader.fade_out(0.3)
 	await _close_session()
+	_close_tools()
 	if launcher:
 		launcher.visible = false
 	session = GameSession.new()
