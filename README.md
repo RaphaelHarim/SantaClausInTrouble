@@ -32,10 +32,24 @@ Detalhes no [relatório técnico](docs/RELATORIO_TECNICO.md), no
 
 ## Arquivos dos jogos originais
 
-Nenhum arquivo dos jogos originais vem com o projeto. No menu principal, abra
-**Arquivos dos jogos** → **Selecionar xmas.xpk…** e escolha o `xmas.xpk` da
-pasta de instalação da sua cópia. Os arquivos são lidos direto de lá, sem
-copiar nada. Depois disso, as campanhas aparecem no menu principal.
+Nenhum arquivo dos jogos originais vem com o projeto. Há dois jeitos de
+apontar a sua cópia:
+
+- **Automático (mais simples):** copie o `SantaClausInTrouble.exe` para dentro
+  da pasta do jogo original, ao lado do `xmas.xpk`, e abra. O jogo também
+  procura nas subpastas (ex.: `SC2\xmas.xpk` ou a pasta da demo com
+  `...\Run\xmas.xpk`) e identifica sozinho qual é o SC1 e qual é o SC2.
+- **Manual:** no menu principal, abra **Arquivos dos jogos** →
+  **Selecionar xmas.xpk…** e escolha o `xmas.xpk` da pasta de instalação. A
+  escolha manual tem prioridade sobre a automática.
+
+Os arquivos são lidos direto da sua cópia, sem copiar nada.
+
+**Executável pessoal com tudo dentro:** `tools/build_personal.sh` gera um
+único `.exe` com o `xmas.xpk` e a música da sua cópia embutidos. **É só para
+uso pessoal**: não publique em Releases, não envie ao repositório e não
+compartilhe. A pasta `gamedata/` usada nele é ignorada pelo git, excluída do
+preset público e bloqueada no workflow de release.
 
 Para o SC2 sem o jogo completo, use a **demo oficial gratuita** (Internet
 Archive: `santa-claus-in-trouble-again-demo`). Instale-a e escolha o
