@@ -3,23 +3,38 @@ extends Node
 ## Uma partida em andamento em UMA fase.
 ##
 ## Monta tudo o que a fase precisa para ser jogada: Papai Noel, câmera, neve,
-## pausa e depuração. Trata queda no vazio e reaparecimento. A mesma sessão
-## servirá para a campanha e para o modo "Testar" do editor de fases.
+## HUD, pausa e depuração. Aplica as regras (CampaignRules, quando houver):
+## presentes, vidas, savepoints, tempo, dano, saída da fase. A mesma sessão
+## serve para fases originais, a fase protótipo e o "Testar" do editor.
 
 signal restart_requested
 signal quit_requested
+## A fase foi concluída; [param level_score] já foi somado em rules.total_score.
+signal level_completed(level_score: int)
+signal game_over(reason: StringName)
 
 const SANTA_SCENE := preload("res://characters/santa/santa.tscn")
 const CAMERA_SCENE := preload("res://systems/camera/camera_rig.tscn")
 
+## Sons originais (sfx.txt do SC1) por evento.
+const SFX := {
+	&"jump": "sfx\\jump01.wav", &"jumper": "sfx\\jumper01.wav", &"present": "sfx\\present.wav",
+	&"extralife": "sfx\\extralife.wav", &"savepoint": "sfx\\waypoint.wav", &"dying": "sfx\\dying01.wav",
+	&"score": "sfx\\score.wav", &"land": "sfx\\snow01.wav",
+}
+
 @export var level_scene: PackedScene
 ## Alternativa a level_scene: uma fase já montada (fases originais, editor).
 var level_instance: Level
+## Regras da partida (null = jogo livre, sem vidas/tempo).
+var rules: CampaignRules
 
 var level: Level
 var player: Santa
 var camera_rig: CameraRig
 var pause_menu: PauseMenu
+var hud: GameHud
+var finished := false
 var _respawning := false
 
 
@@ -30,6 +45,10 @@ func _ready() -> void:
 	add_child(level)
 
 	player = SANTA_SCENE.instantiate()
+	if level.movement_profile:
+		player.profile = level.movement_profile.duplicate()
+		if rules:
+			player.profile.air_jumps = rules.air_jumps()
 	add_child(player)
 	camera_rig = CAMERA_SCENE.instantiate()
 	add_child(camera_rig)
@@ -38,6 +57,11 @@ func _ready() -> void:
 	var snow := Snowfall.new()
 	snow.follow_target = camera_rig
 	add_child(snow)
+
+	hud = GameHud.new()
+	hud.rules = rules
+	hud.level_title = level.display_name
+	add_child(hud)
 
 	pause_menu = PauseMenu.new()
 	pause_menu.resume_requested.connect(set_paused.bind(false))
@@ -50,6 +74,14 @@ func _ready() -> void:
 	add_child(debug)
 	add_child(ControlsHint.new())
 
+	if rules:
+		rules.begin_level(int(level.get_meta(&"present_count", 0)))
+	Events.pickup_touched.connect(_on_pickup_touched)
+	Events.player_hurt.connect(_on_player_hurt)
+	Events.level_exit_reached.connect(_on_exit_reached)
+	player.jumped.connect(_on_player_jumped)
+	player.launched.connect(play_sound.bind(&"jumper"))
+
 	var spawn := level.get_spawn_transform()
 	player.teleport(spawn)
 	camera_rig.set_target(player)
@@ -59,9 +91,27 @@ func _ready() -> void:
 	Events.level_started.emit(level)
 
 
-func _physics_process(_delta: float) -> void:
-	if not _respawning and player.global_position.y < level.kill_height:
-		_respawn_after_fall()
+func _exit_tree() -> void:
+	for sig: Signal in [Events.pickup_touched, Events.player_hurt, Events.level_exit_reached]:
+		for c in sig.get_connections():
+			if c["callable"].get_object() == self:
+				sig.disconnect(c["callable"])
+	if get_tree().paused:
+		get_tree().paused = false
+
+
+func _physics_process(delta: float) -> void:
+	if finished or _respawning:
+		return
+	if player.global_position.y < level.kill_height:
+		_kill_player(&"fall")
+		return
+	var floor := player.get_floor_object()
+	if floor and floor.has_method(&"on_player_stand"):
+		floor.on_player_stand(player)
+	if rules and not rules.tick(delta):
+		hud.show_message("O tempo acabou!")
+		_kill_player(&"time")
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -73,7 +123,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_inside_tree() and not get_tree().paused and not _respawning:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_inside_tree() and not get_tree().paused and not _respawning and not finished:
 		set_paused(true)
 
 
@@ -87,17 +137,93 @@ func set_paused(paused: bool) -> void:
 	Events.game_paused.emit(paused)
 
 
-func _respawn_after_fall() -> void:
-	_respawning = true
-	Events.player_died.emit(player, &"fall")
+# --- Regras --------------------------------------------------------------------------
+
+func _on_pickup_touched(pickup: Node3D) -> void:
+	if finished or _respawning or not (pickup is OriginalPickup):
+		return
+	var p := pickup as OriginalPickup
+	match p.kind:
+		OriginalPickup.Kind.PRESENT:
+			if rules:
+				rules.collect_present()
+			play_sound(&"present")
+			p.consume()
+		OriginalPickup.Kind.EXTRA_LIFE:
+			if rules and not rules.savepoints_enabled():
+				return  # ReverseSanta: vida extra só existe onde há savepoints
+			if rules:
+				rules.collect_life()
+			hud.show_message("Vida extra!")
+			play_sound(&"extralife")
+			p.consume()
+		OriginalPickup.Kind.SAVEPOINT:
+			if rules and not rules.savepoints_enabled():
+				return
+			level.set_checkpoint(Transform3D(Basis(Vector3.UP, player.facing_yaw), p.global_position + Vector3.UP * 0.2))
+			hud.show_message("Ponto de salvamento")
+			play_sound(&"savepoint")
+			p.consume()
+
+
+func _on_player_jumped(is_double: bool) -> void:
+	play_sound(&"jump")
+	if is_double and rules:
+		rules.on_air_jump()
+
+
+func _on_player_hurt(cause: StringName) -> void:
+	if not finished and not _respawning:
+		_kill_player(cause)
+
+
+func _on_exit_reached() -> void:
+	if finished or _respawning:
+		return
+	if rules and not rules.can_finish():
+		hud.show_message("Colete todos os presentes! (%d/%d)" % [rules.presents_collected, rules.presents_total], 1.5)
+		return
+	finished = true
 	player.input_enabled = false
+	play_sound(&"score")
+	var score := rules.finish_level() if rules else 0
+	level_completed.emit(score)
+
+
+func _kill_player(cause: StringName) -> void:
+	_respawning = true
+	Events.player_died.emit(player, cause)
+	player.input_enabled = false
+	if cause != &"fall":
+		play_sound(&"dying")
+	var over := rules.lose_life() if rules else false
 	await ScreenFader.fade_out(0.3)
+	if over:
+		finished = true
+		_respawning = false
+		game_over.emit(&"time" if cause == &"time" else &"lives")
+		return
+	if rules and cause == &"time":
+		rules.elapsed = 0.0
 	player.teleport(level.get_respawn_transform())
 	camera_rig.snap_to_target(player.facing_yaw)
 	await ScreenFader.fade_in(0.35)
 	player.input_enabled = true
 	_respawning = false
 	Events.player_respawned.emit(player)
+
+
+func play_sound(id: StringName) -> void:
+	if level.sound_source == null or not SFX.has(id):
+		return
+	var stream: AudioStream = level.sound_source.get_sound(SFX[id])
+	if stream:
+		var p := AudioStreamPlayer.new()
+		p.stream = stream
+		p.bus = &"SFX"
+		add_child(p)
+		p.finished.connect(p.queue_free)
+		p.play()
 
 
 func _on_restart() -> void:
@@ -107,11 +233,6 @@ func _on_restart() -> void:
 
 func _on_quit() -> void:
 	quit_requested.emit()
-
-
-func _exit_tree() -> void:
-	if get_tree().paused:
-		get_tree().paused = false
 
 
 static func _capture_mouse(capture: bool) -> void:

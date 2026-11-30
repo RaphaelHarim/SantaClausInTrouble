@@ -13,6 +13,7 @@ const T := ElementDefinitions.Type
 ## Tipos sobre os quais o Papai Noel pode andar.
 const SOLID_TYPES := [T.PLATFORM, T.RECTFORM, T.ELEVATOR, T.MOVER, T.JUMPER, T.EXIT]
 const SPAWN := Vector3(0, 1, 0)
+const SC1_PROFILE := preload("res://characters/santa/santa_movement_sc1.tres")
 const SPAWN_YAW := -PI * 0.5  # olhando para +X (ReverseSanta: rotação -90° no DirectX)
 
 const GROUP_NAMES := {
@@ -36,6 +37,7 @@ static func build(assets: OriginalAssets, level_file: String) -> Level:
 
 	var groups := {}
 	var lowest := INF
+	var present_count := 0
 	for p in data.placements:
 		var el := assets.elements.get_element(p.element)
 		if el == null:
@@ -51,25 +53,11 @@ static func build(assets: OriginalAssets, level_file: String) -> Level:
 			level.add_child(g)
 			groups[group_name] = g
 		var xform := element_transform(el, p)
-		var node: Node3D
-		if el.type in SOLID_TYPES:
-			var body := StaticBody3D.new()
-			var cs := CollisionShape3D.new()
-			cs.shape = assets.get_collision_shape(el.file)
-			cs.scale = Vector3.ONE * el.get_scale()
-			body.add_child(cs)
-			var mi := MeshInstance3D.new()
-			mi.mesh = mesh
-			mi.scale = Vector3.ONE * el.get_scale()
-			body.add_child(mi)
-			body.transform = Transform3D(xform.basis.orthonormalized(), xform.origin)
-			node = body
+		var node := _make_node(assets, el, p, mesh, xform)
+		if node is StaticBody3D or node is AnimatableBody3D:
 			lowest = minf(lowest, xform.origin.y)
-		else:
-			var mi := MeshInstance3D.new()
-			mi.mesh = mesh
-			mi.transform = xform
-			node = mi
+		if el.type == T.BONUS:
+			present_count += 1
 		node.set_meta(&"original_element", p.element)
 		node.set_meta(&"original_type", el.type)
 		node.set_meta(&"original_pos_b", OriginalLevel.to_godot(p.pos_b))
@@ -83,7 +71,106 @@ static func build(assets: OriginalAssets, level_file: String) -> Level:
 	level.add_child(spawn)
 	level.spawn_point = spawn
 	level.kill_height = (lowest if lowest != INF else 0.0) - 15.0
+	level.set_meta(&"present_count", present_count)
+	level.movement_profile = SC1_PROFILE
+	level.sound_source = assets
 	return level
+
+
+static func _make_node(assets: OriginalAssets, el: ElementDefinitions.Element, p: OriginalLevel.Placement, mesh: ArrayMesh, xform: Transform3D) -> Node3D:
+	var scale := Vector3.ONE * el.get_scale()
+	var pos_a := OriginalLevel.to_godot(p.pos_a)
+	var pos_b := OriginalLevel.to_godot(p.pos_b)
+	var rot := Basis(xform.basis.orthonormalized())
+	match el.type:
+		T.PLATFORM, T.RECTFORM:
+			var body := StaticBody3D.new()
+			_add_solid(body, assets, el, mesh, scale)
+			body.transform = Transform3D(rot, pos_a)
+			if el.friction > 0.0:
+				body.set_meta(&"friction", el.friction)
+			return body
+		T.ELEVATOR, T.MOVER:
+			var mover := OriginalMover.new()
+			_add_solid(mover, assets, el, mesh, scale)
+			mover.basis = rot
+			mover.setup(pos_a, pos_b, el.speed, OriginalMover.Mode.LOOP if el.type == T.ELEVATOR else OriginalMover.Mode.ROUND_TRIP)
+			return mover
+		T.JUMPER, T.EXIT:
+			var trig := OriginalPlatformTrigger.new()
+			trig.kind = OriginalPlatformTrigger.Kind.JUMPER if el.type == T.JUMPER else OriginalPlatformTrigger.Kind.EXIT
+			_add_solid(trig, assets, el, mesh, scale)
+			trig.transform = Transform3D(rot, pos_a)
+			return trig
+		T.ENEMY, T.ELEVATOR_ENEMY:
+			if el.name.to_upper().contains("FIRE"):
+				var fire := OriginalPlatformTrigger.new()
+				fire.kind = OriginalPlatformTrigger.Kind.FIRE
+				_add_solid(fire, assets, el, mesh, scale)
+				fire.transform = Transform3D(rot, pos_a)
+				var aabb := mesh.get_aabb()
+				fire.add_flames(aabb.end.y * scale.y + 0.1, maxf(aabb.size.x, aabb.size.z) * scale.x)
+				return fire
+			return _make_enemy(assets, el, pos_a, pos_b, rot, mesh, scale)
+		T.BONUS, T.EXTRALIFE, T.SAVEPOINT:
+			var pick := OriginalPickup.new()
+			pick.kind = {T.BONUS: OriginalPickup.Kind.PRESENT, T.EXTRALIFE: OriginalPickup.Kind.EXTRA_LIFE,
+				T.SAVEPOINT: OriginalPickup.Kind.SAVEPOINT}[el.type]
+			pick.radius = maxf(el.radius, 0.6)
+			var mi := MeshInstance3D.new()
+			mi.mesh = mesh
+			mi.scale = scale
+			pick.add_child(mi)
+			pick.visual = mi
+			pick.transform = Transform3D(rot, pos_a)
+			return pick
+	var deco := MeshInstance3D.new()
+	deco.mesh = mesh
+	deco.transform = xform
+	return deco
+
+
+static func _add_solid(body: CollisionObject3D, assets: OriginalAssets, el: ElementDefinitions.Element, mesh: ArrayMesh, scale: Vector3) -> void:
+	var cs := CollisionShape3D.new()
+	cs.shape = assets.get_collision_shape(el.file)
+	cs.scale = scale
+	body.add_child(cs)
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.scale = scale
+	body.add_child(mi)
+
+
+static func _make_enemy(assets: OriginalAssets, el: ElementDefinitions.Element, pos_a: Vector3, pos_b: Vector3, rot: Basis, mesh: ArrayMesh, scale: Vector3) -> OriginalEnemy:
+	var e := OriginalEnemy.new()
+	var upper := el.name.to_upper()
+	e.speed = maxf(el.speed, 0.5)
+	e.radius = maxf(el.radius, 0.8)
+	e.hop_height = el.jump_height
+	e.vertical_offset = el.vertical_offset
+	e.point_a = pos_a
+	e.point_b = pos_b
+	e.sound_source = assets
+	if el.type == T.ELEVATOR_ENEMY:
+		e.behavior = OriginalEnemy.Behavior.SHUTTLE
+	elif upper.begins_with("RABE"):
+		e.behavior = OriginalEnemy.Behavior.FLYER
+	elif upper.begins_with("SCHNEEMANN"):
+		e.behavior = OriginalEnemy.Behavior.HOPPER
+	else:
+		e.behavior = OriginalEnemy.Behavior.PATROL
+	if upper.begins_with("RABE"):
+		e.sound_paths = PackedStringArray(["sfx\\crow01.wav", "sfx\\crow02.wav", "sfx\\crow03.wav"])
+	elif upper.begins_with("TROLL"):
+		e.sound_paths = PackedStringArray(["sfx\\goblin01.wav", "sfx\\goblin02.wav", "sfx\\goblin03.wav"])
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.scale = scale
+	e.add_child(mi)
+	e.model = mi
+	e.basis = rot
+	e.set_meta(&"friction", 0.0)
+	return e
 
 
 ## Transformação de um objeto: escala · rotação Y · posição, convertida para o Godot.

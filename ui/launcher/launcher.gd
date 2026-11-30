@@ -5,10 +5,11 @@ extends Control
 ## reaproveitando estas mesmas ações.
 
 signal play_original_requested(game: int, level_file: String)
+signal campaign_requested(game: int, difficulty: int)
 signal play_prototype_requested
 signal quit_requested
 
-var _rows := {}  # game -> {status, levels, play, inventory, remove}
+var _rows := {}  # game -> {status, levels, play, inventory, remove, campaign, difficulty}
 var _file_dialog: FileDialog
 var _pending_game := -1
 var _message: AcceptDialog
@@ -38,7 +39,7 @@ func refresh() -> void:
 				if f.get_extension().to_lower() == "dat":
 					levels.add_item("Fase %s" % f.get_file().get_basename())
 					levels.set_item_metadata(levels.item_count - 1, f)
-		for key in ["levels", "play", "inventory", "remove"]:
+		for key in ["levels", "play", "inventory", "remove", "campaign", "difficulty"]:
 			(row[key] as Control).set("disabled", not available)
 
 
@@ -51,7 +52,7 @@ func _build() -> void:
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
 	var col := VBoxContainer.new()
-	col.custom_minimum_size = Vector2(1100, 0)
+	col.custom_minimum_size = Vector2(1200, 0)
 	col.add_theme_constant_override("separation", 18)
 	center.add_child(col)
 
@@ -119,6 +120,18 @@ func _game_panel(game: int) -> Control:
 	status.theme_type_variation = &"HintLabel"
 	status.clip_text = true
 	v.add_child(status)
+	var c := HBoxContainer.new()
+	v.add_child(c)
+	var campaign := Button.new()
+	campaign.text = "Jogar campanha"
+	campaign.pressed.connect(_on_campaign.bind(game))
+	c.add_child(campaign)
+	var diff := OptionButton.new()
+	for d in CampaignRules.DIFFICULTY_NAMES:
+		diff.add_item(d)
+	diff.selected = CampaignRules.Difficulty.NORMAL
+	diff.tooltip_text = "Fácil: 4 vidas, 10 min, pulo triplo · Normal: 3 vidas, 7 min · Difícil: 2 vidas, sem savepoints, bolas de neve, todos os presentes · Muito difícil: 1 vida, pulo no ar custa 5 s"
+	c.add_child(diff)
 	var h := HBoxContainer.new()
 	v.add_child(h)
 	var choose := Button.new()
@@ -140,7 +153,8 @@ func _game_panel(game: int) -> Control:
 	remove.text = "Remover"
 	remove.pressed.connect(GameData.clear_game_path.bind(game))
 	h.add_child(remove)
-	_rows[game] = {"status": status, "levels": levels, "play": play, "inventory": inv, "remove": remove}
+	_rows[game] = {"status": status, "levels": levels, "play": play, "inventory": inv, "remove": remove,
+		"campaign": campaign, "difficulty": diff}
 	return panel
 
 
@@ -160,6 +174,10 @@ func _on_play(game: int) -> void:
 	if levels.selected < 0:
 		return
 	play_original_requested.emit(game, levels.get_item_metadata(levels.selected))
+
+
+func _on_campaign(game: int) -> void:
+	campaign_requested.emit(game, (_rows[game]["difficulty"] as OptionButton).selected)
 
 
 func _on_inventory(game: int) -> void:

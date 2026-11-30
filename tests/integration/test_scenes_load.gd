@@ -36,3 +36,36 @@ func _find(dir: String) -> PackedStringArray:
 	for sub in d.get_directories():
 		out.append_array(_find(dir.path_join(sub)))
 	return out
+
+
+func test_all_scripts_compile() -> void:
+	var scripts := _find_ext("res://", ".gd")
+	assert_gt(scripts.size(), 20, "scripts encontrados")
+	for path in scripts:
+		var script := load(path) as GDScript
+		assert_true(script != null and script.can_instantiate(), "script compila: %s" % path)
+
+
+func test_main_scene_shows_launcher() -> void:
+	var main: Main = load("res://game/main.tscn").instantiate()
+	world.add_child(main)
+	await physics_frames(10)
+	assert_true(main.launcher != null and main.launcher.visible, "tela inicial visível")
+	main.queue_free()
+	await physics_frames(2)
+	ScreenFader.fade_in(0.0)
+
+
+func _find_ext(dir: String, ext: String) -> PackedStringArray:
+	var out: PackedStringArray = []
+	if dir == "res://.godot" or dir == "res://addons":
+		return out
+	var d := DirAccess.open(dir)
+	if d == null:
+		return out
+	for f in d.get_files():
+		if f.ends_with(ext):
+			out.append(dir.path_join(f))
+	for sub in d.get_directories():
+		out.append_array(_find_ext(dir.path_join(sub), ext))
+	return out

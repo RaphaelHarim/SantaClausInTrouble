@@ -1,0 +1,231 @@
+extends TestCase
+## Jogabilidade dos elementos originais com um "jogo" sintético (elements.txt,
+## malhas .x e fase gerados aqui) rodando na GameSession real.
+
+const PATH := "user://test_gameplay.xpk"
+const XFormat := preload("res://tests/unit/test_x_format.gd")
+
+## Malha sintética: quadrado de x ∈ [-1, 3], z ∈ [-2, 2] (antes da escala).
+const ELEMENTS := """
+ELEMENT	"FLOOR"
+TYPE	RECTFORM
+FILE	"gfx\\q.x"
+SCALING	1000
+
+ELEMENT	"ICE"
+TYPE	RECTFORM
+FILE	"gfx\\q.x"
+SCALING	1000
+FRICTION	1.0
+
+ELEMENT	"PRESENT A"
+TYPE	BONUS
+FILE	"gfx\\q.x"
+RADIUS	1.0
+SCALING	10
+
+ELEMENT	"SAVEPOINT"
+TYPE	SAVEPOINT
+FILE	"gfx\\q.x"
+RADIUS	1.0
+SCALING	0.1
+
+ELEMENT	"EXTRA LIFE"
+TYPE	EXTRALIFE
+FILE	"gfx\\q.x"
+RADIUS	1.0
+SCALING	10
+
+ELEMENT	"JUMPER"
+TYPE	JUMPER
+FILE	"gfx\\q.x"
+SCALING	100
+
+ELEMENT	"Plattform EXIT"
+TYPE	EXIT
+FILE	"gfx\\q.x"
+SCALING	100
+
+ELEMENT	"TROLL"
+TYPE	ENEMY
+FILE	"gfx\\q.x"
+RADIUS	1.6
+SPEED	1.9
+SCALING	0.1
+
+ELEMENT	"Mover LARGE"
+TYPE	MOVER
+FILE	"gfx\\q.x"
+SCALING	100
+SPEED	3.3
+"""
+
+var session: GameSession
+
+
+## [nome, pos_a (DirectX), pos_b] -> fase; o chão grande fica sempre em (0,0,0).
+func _start(objects: Array, difficulty: CampaignRules.Difficulty = CampaignRules.Difficulty.NORMAL) -> void:
+	var lvl := StreamPeerBuffer.new()
+	var all := [["FLOOR", Vector3.ZERO, Vector3.ZERO]] + objects
+	lvl.put_u32(all.size())
+	for o: Array in all:
+		var n := (o[0] as String).to_ascii_buffer()
+		n.resize(32)
+		lvl.put_data(n)
+		for v: Vector3 in [o[1], o[2]]:
+			lvl.put_float(v.x); lvl.put_float(v.y); lvl.put_float(v.z)
+		lvl.put_u32(0)
+	var f := FileAccess.open(PATH, FileAccess.WRITE)
+	f.store_buffer(XpkArchive.build({"data\\elements.txt": ELEMENTS.to_ascii_buffer(),
+		"gfx\\q.x": XFormat.x_file_bin(), "levels\\000.dat": lvl.data_array}))
+	f.close()
+	var a := XpkArchive.new()
+	a.open(PATH)
+	var level := OriginalLevelBuilder.build(OriginalAssets.new(a, "sc1"), "levels\\000.dat")
+	session = GameSession.new()
+	session.level_instance = level
+	session.rules = CampaignRules.new(difficulty)
+	world.add_child(session)
+	await seconds(0.6)
+	session.player.scripted_intent = PlayerIntent.new()
+
+
+func after_each() -> void:
+	DirAccess.remove_absolute(PATH)
+	ScreenFader.fade_in(0.0)
+
+
+func _place_player(p: Vector3) -> void:
+	session.player.teleport(Transform3D(Basis.IDENTITY, p))
+
+
+func _find(kind_class: Variant) -> Node:
+	for g in session.level.get_children():
+		for c in g.get_children():
+			if is_instance_of(c, kind_class):
+				return c
+	return null
+
+
+func test_present_count_and_collection() -> void:
+	await _start([["PRESENT A", Vector3(6, 0, 0), Vector3.ZERO], ["PRESENT A", Vector3(12, 0, 0), Vector3.ZERO]])
+	assert_eq(session.rules.presents_total, 2, "presentes contados na fase")
+	_place_player(Vector3(6, 0.05, 0))
+	await seconds(0.3)
+	assert_eq(session.rules.presents_collected, 1, "um presente coletado")
+	_place_player(Vector3(6, 0.05, 0))
+	await seconds(0.3)
+	assert_eq(session.rules.presents_collected, 1, "presente consumido não conta de novo")
+
+
+func test_exit_completes_level_with_score() -> void:
+	await _start([["Plattform EXIT", Vector3(10, 0.5, 0), Vector3.ZERO]])
+	var got := [-1]
+	session.level_completed.connect(func(s: int) -> void: got[0] = s)
+	_place_player(Vector3(11, 1.0, 0))
+	await seconds(0.6)
+	assert_true(session.finished, "fase concluída")
+	assert_gt(got[0], 800.0, "pontuação com bônus de tempo")
+
+
+func test_hard_requires_all_presents_to_exit() -> void:
+	await _start([["Plattform EXIT", Vector3(10, 0.5, 0), Vector3.ZERO], ["PRESENT A", Vector3(-5, 0, 0), Vector3.ZERO]],
+		CampaignRules.Difficulty.HARD)
+	_place_player(Vector3(11, 1.0, 0))
+	await seconds(0.6)
+	assert_false(session.finished, "saída recusada sem todos os presentes")
+	_place_player(Vector3(-5, 0.05, 0))
+	await seconds(0.3)
+	_place_player(Vector3(11, 1.0, 0))
+	await seconds(0.6)
+	assert_true(session.finished, "saída liberada")
+
+
+func test_enemy_touch_costs_life_and_respawns() -> void:
+	await _start([["TROLL", Vector3(8, 0, 0), Vector3.ZERO]])
+	var enemy := _find(OriginalEnemy) as OriginalEnemy
+	_place_player(enemy.global_position + Vector3.UP * 0.1)
+	await seconds(1.2)
+	assert_eq(session.rules.lives, 2, "perdeu uma vida")
+	assert_lt(session.player.global_position.distance_to(Vector3(0, 0, 0)), 1.2, "voltou ao início")
+
+
+func test_game_over_on_last_life() -> void:
+	await _start([], CampaignRules.Difficulty.VERY_HARD)
+	var over := [&""]
+	session.game_over.connect(func(r: StringName) -> void: over[0] = r)
+	_place_player(Vector3(0, -40, 0))
+	await seconds(1.0)
+	assert_eq(over[0], &"lives", "fim de jogo por vidas")
+
+
+func test_savepoint_sets_respawn() -> void:
+	await _start([["SAVEPOINT", Vector3(15, 0, 4), Vector3.ZERO]])
+	_place_player(Vector3(15, 0.05, -4))
+	await seconds(0.3)
+	_place_player(Vector3(0, -40, 0))
+	await seconds(1.2)
+	var p := session.player.global_position
+	assert_lt(Vector2(p.x, p.z).distance_to(Vector2(15, -4)), 0.6, "reaparece no savepoint")
+	assert_eq(session.rules.lives, 2, "a queda custou uma vida")
+
+
+func test_savepoint_disabled_on_hard() -> void:
+	await _start([["SAVEPOINT", Vector3(15, 0, 4), Vector3.ZERO]], CampaignRules.Difficulty.HARD)
+	_place_player(Vector3(15, 0.05, -4))
+	await seconds(0.3)
+	var sp := _find(OriginalPickup) as OriginalPickup
+	assert_false(sp.consumed, "savepoint não é usado no difícil")
+
+
+func test_jumper_launches_high() -> void:
+	await _start([["JUMPER", Vector3(10, 0.5, 0), Vector3.ZERO]])
+	_place_player(Vector3(11, 1.0, 0))
+	var max_y := 0.0
+	for i in 120:
+		await physics_frames(1)
+		max_y = maxf(max_y, session.player.global_position.y)
+	assert_gt(max_y, 6.5, "trampolim lança bem acima do pulo normal (3,4 m)")
+
+
+func test_mover_round_trip_on_step() -> void:
+	await _start([["Mover LARGE", Vector3(-6, 0.5, -10), Vector3(-6, 0.5, -16)]])
+	var mover := _find(OriginalMover) as OriginalMover
+	assert_false(mover.is_moving(), "parado até alguém subir")
+	_place_player(mover.global_position + Vector3.UP * 0.5)
+	await seconds(0.5)
+	assert_true(mover.is_moving(), "ativado ao pisar")
+	assert_gt(mover.global_position.distance_to(Vector3(-6, 0.5, 10)), 0.3, "saiu de A")
+	# Quem continua em cima reativa o mover (como no ReverseSanta): desce dele.
+	_place_player(Vector3(5, 0.05, 0))
+	await seconds(4.5)
+	assert_false(mover.is_moving(), "parou após ida e volta")
+	assert_lt(mover.global_position.distance_to(Vector3(-6, 0.5, 10)), 0.05, "voltou a A")
+
+
+func test_troll_patrol_stays_on_ground() -> void:
+	await _start([["TROLL", Vector3(20, 0, 0), Vector3.ZERO]])
+	var enemy := _find(OriginalEnemy) as OriginalEnemy
+	var start := enemy.global_position
+	await seconds(8.0)
+	var p := enemy.global_position
+	assert_gt(p.distance_to(start), 0.5, "patrulhou")
+	assert_true(p.x > -10.0 and p.x < 30.0 and absf(p.z) < 20.0, "continua sobre o chão (%s)" % p)
+
+
+func test_ice_slides_further() -> void:
+	var distances: Array[float] = []
+	for floor_name in ["FLOOR", "ICE"]:
+		await _start([[floor_name, Vector3(0, 0.2, 0), Vector3.ZERO]])
+		var intent := session.player.scripted_intent
+		_place_player(Vector3(0, 0.4, 0))
+		await seconds(0.4)
+		intent.move = Vector2(1, 0)
+		await seconds(1.0)
+		intent.move = Vector2.ZERO
+		var x0 := session.player.global_position.x
+		await seconds(1.5)
+		distances.append(session.player.global_position.x - x0)
+		session.queue_free()
+		await physics_frames(2)
+	assert_gt(distances[1], distances[0] * 3.0, "desliza no gelo (%.2f vs %.2f m)" % [distances[1], distances[0]])

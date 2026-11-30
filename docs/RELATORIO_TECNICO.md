@@ -262,3 +262,38 @@ savepoints, vidas extras, elevadores/movers (hoje são plataformas fixas),
 trampolim, saída da fase, sons e o modelo/animações originais do Papai Noel
 (o personagem atual é o provisório da Etapa 1). `VERTICALOFFSET` e `EFFECT` dos
 elementos ainda são ignorados, como no ReverseSanta.
+
+## Progresso — Etapa C (jogabilidade do SC1) ✅
+
+**Fiel ao ReverseSanta (MIT), que é uma estimativa do original:**
+- Perfil de física "SC1 clássico" (`santa_movement_sc1.tres`): gravidade 2×9,81,
+  impulso 11,5 (≈3,37 m), velocidade 6, controle total no ar, pulo no ar com
+  impulso decrescente (Normal: 100% + 50%; Fácil: pulo triplo 100/67/33%).
+- Elevadores (laço contínuo) e *movers* (ida e volta ao serem pisados), fórmula
+  senoidal original, velocidade média = `SPEED` do `elements.txt`.
+- Trampolim (≈7,8 m), saída da fase, presentes, vidas extras, savepoints.
+- Regras: 4 dificuldades (vidas, tempo, savepoints, bolas de neve, todos os
+  presentes, pulo no ar custa 5 s), pontuação = 10/presente + 2/segundo restante.
+- Troll: patrulha com checagem de chão/obstáculo à frente.
+
+**Implementações próprias (o ReverseSanta não tem; comportamento aproximado):**
+- Gelo (`FRICTION 1.0`): controle reduzido e deslizamento.
+- Dano por contato com inimigos e fogo (o ReverseSanta não tem dano).
+- Boneco de neve: pula em direção ao jogador sem sair da plataforma; arremessa
+  bolas de neve no Difícil/Muito difícil.
+- Corvo: circula no ar; "RABE ELEVATOR" (87 no SC1) patrulha entre A e B.
+- Chamas das plataformas de fogo com as cores/gravidade de `effects\fire.txt`.
+- Sons originais: pulo, trampolim, presente, vida extra, savepoint, morte,
+  pontuação; troll (goblin) e corvo emitem sons ambientes 3D.
+- Campanha = fases **com saída** (SC1: 000–009). A `010` é a cena final
+  (vilões num anel de fogo, sem saída nem presentes) e a `100` é o menu.
+- HUD, tela de resultado, fim de jogo, campanha concluída, seleção de dificuldade.
+
+**Validado com o `xmas.xpk` real:** todos os tipos de elemento das 12 fases
+montados sem avisos; com o Papai Noel: presente coletado, trampolim, *mover*
+carregando o jogador, perda de vida ao tocar inimigo, saída concluindo a fase;
+fluxo campanha → resultado → próxima fase → fim de jogo → menu.
+
+**Ainda falta:** modelo/animações originais (Etapa D); efeitos de partícula
+originais (exceto fogo); textos `.lib`; recordes. **Física não comparada com o
+jogo original rodando** — precisa da sua avaliação jogando.

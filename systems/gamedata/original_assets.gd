@@ -31,6 +31,18 @@ func list_levels() -> PackedStringArray:
 	return out
 
 
+## A fase tem saída? (fases sem saída são cenas: menu, final)
+func level_has_exit(level_file: String) -> bool:
+	var data := OriginalLevel.parse(archive.read_file(level_file))
+	if data == null:
+		return false
+	for p in data.placements:
+		var el := elements.get_element(p.element)
+		if el and el.type == ElementDefinitions.Type.EXIT:
+			return true
+	return false
+
+
 ## Malha de um elemento. Arquivos .ani usam a malha .x de mesmo nome
 ## (a animação será aplicada na Etapa D).
 func get_mesh(path: String) -> ArrayMesh:

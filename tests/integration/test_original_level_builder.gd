@@ -69,6 +69,12 @@ func test_santa_lands_on_original_platform() -> void:
 	assert_lt(level.kill_height, -5.0, "altura de queda abaixo da fase")
 
 
+func test_campaign_skips_levels_without_exit() -> void:
+	# A fase sintética não tem saída: não entra na campanha (como menu/cena final).
+	assert_eq(Main.campaign_level_list(assets).size(), 0, "fase sem saída excluída")
+	assert_false(assets.level_has_exit("levels\\000.dat"), "sem saída")
+
+
 func test_missing_level_returns_null() -> void:
 	assert_true(OriginalLevelBuilder.build(assets, "levels\\999.dat") == null, "fase inexistente")
 	assert_gt(assets.warnings.size(), 0.0, "motivo registrado")

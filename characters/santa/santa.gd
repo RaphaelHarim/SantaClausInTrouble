@@ -15,6 +15,7 @@ extends CharacterBody3D
 signal jumped(is_double: bool)
 signal landed(impact_speed: float)
 signal state_changed(previous: StringName, current: StringName)
+signal launched
 
 @export var profile: MovementProfile
 
@@ -30,6 +31,8 @@ var intent := PlayerIntent.new()
 var coyote_timer := 0.0
 var jump_buffer_timer := 0.0
 var double_jump_available := false
+var air_jumps_used := 0
+var _launched := false  # subida de trampolim: soltar o botão não corta a altura
 var is_running := false
 var is_skidding := false
 var facing_yaw := 0.0
@@ -88,7 +91,8 @@ func _read_intent() -> void:
 func _update_timers(delta: float) -> void:
 	if is_on_floor():
 		coyote_timer = profile.coyote_time
-		double_jump_available = profile.double_jump_enabled
+		air_jumps_used = 0
+		double_jump_available = profile.get_max_air_jumps() > 0
 	else:
 		coyote_timer = maxf(coyote_timer - delta, 0.0)
 	if intent.jump_pressed:
@@ -128,8 +132,11 @@ func apply_horizontal_movement(delta: float, on_ground: bool) -> void:
 	var speed := horizontal.length()
 	is_skidding = false
 
+	var grip := 1.0
+	if on_ground:
+		grip = lerpf(1.0, profile.ice_control, get_floor_friction())
 	if strength < 0.01:
-		var decel := profile.ground_deceleration if on_ground else profile.air_deceleration
+		var decel := profile.ground_deceleration * grip if on_ground else profile.air_deceleration
 		horizontal = horizontal.move_toward(Vector3.ZERO, decel * delta)
 	elif on_ground:
 		var dir_n := dir / dir.length()
@@ -140,11 +147,11 @@ func apply_horizontal_movement(delta: float, on_ground: bool) -> void:
 			horizontal = horizontal.move_toward(Vector3.ZERO, profile.skid_deceleration * delta)
 		else:
 			var rate := profile.ground_acceleration if desired > speed else profile.ground_deceleration
-			speed = move_toward(speed, desired, rate * delta)
+			speed = move_toward(speed, desired, rate * grip * delta)
 			var cur_dir := horizontal / horizontal.length() if horizontal.length() > 0.1 else dir_n
 			if cur_dir.dot(dir_n) < -0.7:
 				cur_dir = dir_n
-			var turn := clampf(profile.ground_turn_rate * delta, 0.0, 1.0)
+			var turn := clampf(profile.ground_turn_rate * grip * delta, 0.0, 1.0)
 			var new_dir := cur_dir.slerp(dir_n, turn).normalized()
 			horizontal = new_dir * speed
 	else:
@@ -160,8 +167,10 @@ func apply_gravity(delta: float) -> void:
 	var g := profile.get_jump_gravity()
 	if velocity.y < 0.0:
 		g *= profile.fall_gravity_multiplier
-	elif not intent.jump_held:
+	elif not intent.jump_held and not _launched:
 		g *= profile.jump_release_gravity_multiplier
+	if velocity.y <= 0.0:
+		_launched = false
 	velocity.y = maxf(velocity.y - g * delta, -profile.max_fall_speed)
 
 
@@ -174,14 +183,56 @@ func can_ground_jump() -> bool:
 
 
 func perform_jump(is_double: bool = false) -> void:
-	velocity.y = profile.get_double_jump_velocity() if is_double else profile.get_jump_velocity()
+	if is_double:
+		air_jumps_used += 1
+		velocity.y = profile.get_air_jump_velocity(air_jumps_used)
+		double_jump_available = air_jumps_used < profile.get_max_air_jumps()
+	else:
+		velocity.y = profile.get_jump_velocity()
+	_launched = false
 	jump_buffer_timer = 0.0
 	coyote_timer = 0.0
-	if is_double:
-		double_jump_available = false
 	visual.play_jump(is_double)
 	jumped.emit(is_double)
 	Events.player_jumped.emit(self, is_double)
+
+
+## Lança para cima (trampolins). Restaura os pulos no ar.
+func launch(height: float) -> void:
+	velocity.y = sqrt(2.0 * profile.get_jump_gravity() * maxf(height, 0.1))
+	_launched = true
+	air_jumps_used = 0
+	double_jump_available = profile.get_max_air_jumps() > 0
+	jump_buffer_timer = 0.0
+	coyote_timer = 0.0
+	visual.play_jump(false)
+	launched.emit()
+	state_machine.transition(&"Fall")
+
+
+## Atrito da superfície sob os pés (0 = normal, 1 = gelo), lido da meta
+## "friction" do objeto (definida pelos elementos originais ou pelo editor).
+func get_floor_friction() -> float:
+	if not is_on_floor():
+		return 0.0
+	for i in get_slide_collision_count():
+		var c := get_slide_collision(i)
+		if c.get_normal().y > 0.6:
+			var obj := c.get_collider()
+			if obj and obj.has_meta(&"friction"):
+				return clampf(float(obj.get_meta(&"friction")), 0.0, 1.0)
+	return 0.0
+
+
+## Objeto em que o personagem está apoiado (ou null).
+func get_floor_object() -> Object:
+	if not is_on_floor():
+		return null
+	for i in get_slide_collision_count():
+		var c := get_slide_collision(i)
+		if c.get_normal().y > 0.6:
+			return c.get_collider()
+	return null
 
 
 ## Reposiciona o personagem (spawn, checkpoint, respawn) zerando todo o estado.
