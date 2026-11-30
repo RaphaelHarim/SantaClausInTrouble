@@ -28,6 +28,8 @@ var _message: AcceptDialog
 var _overlay: Control
 var _music: AudioStreamPlayer
 var _santa: Node3D
+## Jogo cuja cena de menu está ao fundo (música vem dele).
+var _menu_assets: OriginalAssets
 var _ground_tries := 0
 
 
@@ -40,10 +42,16 @@ func _build_background() -> void:
 	_background = Node3D.new()
 	_background.name = "Background"
 	add_child(_background)
-	var sc1: OriginalAssets = assets.get("sc1")
+	# Cena de menu do SC1 (100.dat); sem ela, a do SC2 (100.lvl).
+	var scene_assets: OriginalAssets = null
 	var level: Level = null
-	if sc1 and sc1.archive.has_file("levels\\100.dat"):
-		level = OriginalLevelBuilder.build(sc1, "levels\\100.dat")
+	for pair: Array in [["sc1", "levels\\100.dat"], ["sc2", "levels\\100.lvl"]]:
+		var a: OriginalAssets = assets.get(pair[0])
+		if a and a.archive.has_file(pair[1]):
+			level = OriginalLevelBuilder.build(a, pair[1])
+			if level:
+				scene_assets = a
+				break
 	if level == null:
 		level = (load(PROTOTYPE) as PackedScene).instantiate()
 	# A fase fica ativa (elevadores, inimigos e presentes animados ao fundo).
@@ -64,7 +72,8 @@ func _build_background() -> void:
 	var snow := Snowfall.new()
 	snow.follow_target = _camera
 	_background.add_child(snow)
-	if sc1:
+	_menu_assets = scene_assets
+	if scene_assets:
 		_music = AudioStreamPlayer.new()
 		_music.bus = &"Music"
 		add_child(_music)
@@ -94,7 +103,7 @@ func _process(delta: float) -> void:
 	if _santa.has_method(&"animate"):
 		_santa.call(&"animate", delta, 0.0, 1.0, 0.0, true, false)
 	if _music and _music.stream == null:
-		var stream: AudioStream = (assets["sc1"] as OriginalAssets).get_music()
+		var stream: AudioStream = _menu_assets.get_music()
 		if stream:
 			_music.stream = stream
 			_music.play()

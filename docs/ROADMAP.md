@@ -5,7 +5,7 @@ Cada etapa só avança sem erros críticos na anterior, com testes passando.
 > **Mudança de direção:** o projeto passou a juntar os jogos originais (SC1 +
 > SC2), lidos da cópia do jogador, com o editor de fases. O plano em vigor são
 > as Etapas A–H do [relatório técnico](RELATORIO_TECNICO.md#12-plano-de-execução):
-> A, B, C, D, E, G e H concluídas; **F (SC2) aguarda os arquivos do SC2**.
+> todas concluídas. A F (SC2) foi feita com a demo oficial gratuita; o jogo completo não foi testado.
 > As etapas abaixo são o plano original e ficam como histórico.
 
 ## ✅ Etapa 1 — Fundação

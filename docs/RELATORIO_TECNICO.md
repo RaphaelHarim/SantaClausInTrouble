@@ -189,7 +189,7 @@ Dados do usuário (xmas.xpk SC1, xmas.xpk SC2)  ──►  GameDataLocator
 | **C. Jogabilidade do SC1** | Elementos, elevadores, trampolim, presentes, savepoints, saída, vidas/tempo/pontuação/dificuldade, inimigos + dano, sons | B |
 | **D. Animações** | `.ani` → `Skeleton3D`/`AnimationPlayer` para Papai Noel e inimigos | B (pesquisa) |
 | **E. Campanha 1 completa** | 11 fases em sequência, menu com fase 100, recordes, testes com bot | C, D |
-| **F. SC2** | Inventário da sua cópia, adaptação de formatos, Campanha 2 | **sua cópia do SC2** |
+| **F. SC2** ✅ (demo) | Inventário da sua cópia, adaptação de formatos, Campanha 2 | **sua cópia do SC2** (feita com a demo oficial) |
 | **G. Editor de fases** | Biblioteca unificada, ferramentas, propriedades de IA, PLAY/voltar, salvar/importar/exportar | C |
 | **H. Menu unificado e finalização** ✅ | 4 entradas do menu, configurações, build Windows | E, F, G |
 
@@ -446,3 +446,78 @@ efeitos, menu principal (sobreposições, aviso sem arquivos, ida e volta de
 "Arquivos dos jogos") e nome digitado na tela de resultado.
 
 **Pendente**: Etapa F (SC2), que ainda depende do `xmas.xpk` do SC2.
+
+## Progresso — Etapa F (SC2, com a demo oficial gratuita) ✅ parcial
+
+O jogador não tem o SC2 completo. A Etapa F foi feita com a **demo
+gratuita oficial** de *Santa Claus in Trouble... again!* (2004), distribuída
+pela CDV/Joymania e preservada no Internet Archive
+(`archive.org/download/santa-claus-in-trouble-again-demo`). A demo foi baixada
+e extraída só no ambiente de desenvolvimento, para estudar os formatos e
+testar. **Nenhum arquivo dela está no repositório nem no executável.**
+
+**Extração.** O instalador é Wise. Os arquivos vêm em fluxos deflate crus, e
+os nomes estão no script do instalador. Um script próprio encontrou o
+`xmas.xpk` (21,8 MB, 408 arquivos) e as músicas `music\Main.wav` (estéreo,
+~7 min) e `music\Menu.wav`. Nosso leitor XPK abriu o arquivo sem nenhuma mudança.
+
+**O que muda do SC1 para o SC2** (engenharia reversa própria, sem documentação pública):
+
+| | SC1 | SC2 |
+|---|---|---|
+| Motor de física | colisão própria | NovodeX/PhysX (`NxPhysics.dll`) |
+| Fases | `levels\NNN.dat`, registros de 60 bytes com o nome do elemento | `levels\NNN.lvl`, registros de 36 bytes com o **índice** do elemento + trajetos |
+| `elements.txt` | ELEMENT/TYPE/FILE/SCALING… | + blocos `PHYSIC_BODY` (formas BOX/SPHERE/CAPSULE com material, posição e rotação; juntas REVOLUTE/PRISMATIC com eixo e limites), `PHYSIC`, TYPE com parâmetros, `RADIUS` com 2 valores, `MISC`, `CHILD`, `SOUND`, `RANGE`, marcadores |
+| Materiais | `FRICTION` | `data\materials.txt` (atrito estático/dinâmico, massa, elasticidade) |
+| Sons | nomes fixos | `sfx.txt` (id → arquivo), referenciado por `SOUND evento id valor` |
+
+Formato `.lvl`: `u32 n` + n × `{u32 índice; vec3 A; vec3 B; u32 rot; i32 trajeto}`
++ `u32 m` + m × `{u32 id; u16 k; k × vec3}`. O índice conta **todos** os
+`ELEMENT` do arquivo, inclusive separadores repetidos (`" "`, `"-----"`).
+Validado: os 5 arquivos da demo são lidos até o último byte.
+
+**Peças novas e como foram implementadas**
+
+| Tipo do SC2 | Implementação | Fidelidade |
+|---|---|---|
+| WALL, PILLAR, DECO com PHYSIC | sólidos (colisão pela malha) | igual |
+| Materiais Ice/Slide/Ramp | "escorregamento" do chão = 1 − atrito/1,1 | aproximado |
+| SELFROTATING (49 na fase 001) | `OriginalRotator`: modo 0 gira (eixo×k °/s), 1 vira a cada p6 s, 2 pêndulo | leitura dos parâmetros deduzida; original é motor do PhysX |
+| SELFMOVING (empurradores, "Buffer") | `OriginalPusher`: avança, espera e volta a cada intervalo | aproximado (original: impulso numa junta PRISMATIC) |
+| DYNAMIC (rampas basculantes) | `OriginalSeesaw`: inclina com o peso do Papai Noel, até o limite da junta | aproximado (1 grau de liberdade) |
+| ENEMY_WL com trajeto | `PATH`: segue o trajeto da fase em laço (pinguins, corvos, ursos, jetis) | trajeto igual; velocidade = SPEED |
+| ENEMY_WL sem trajeto | patrulha / pulo (JUMPHEIGHT) / voo (Raven) | como no SC1 |
+| ENEMY_SHOOT | `SHOOTER`: vira para o jogador ao alcance (RANGE) e arremessa a cada MISC 0 s | aproximado |
+| ENEMY_HEDGEHOG | `CHASER`: persegue dentro de RANGE sem sair do chão | aproximado |
+| ENEMY (espinhos) | `STATIC`: fere ao tocar | igual |
+| ELEVATORENEMY, MOVER, JUMPER, EXIT, BONUS, EXTRALIFE, SAVEPOINT | os mesmos do SC1 | igual |
+
+**Ponto inicial**: os arquivos não marcam o início. Nas 5 fases da demo há
+chão em (0, 15, 0), então o Papai Noel começa 1 m acima do chão mais alto
+sobre a origem, como o (0, 1, 0) do SC1. A direção escolhida é a que tem mais
+chão à frente (heurística).
+
+**Integração**: "Santa Claus in Trouble 2 — Segunda aventura" no menu
+principal funciona com a demo. A campanha tem as fases 000 e 001, as únicas
+com saída (100 presentes cada). A 099 é um nível de testes dos
+desenvolvedores, sem saída, e fica como fase avulsa; a 100 é a cena de menu.
+No menu principal, a cena do SC2 aparece ao fundo quando o SC1 não está
+configurado. O editor ganhou ~355 peças do SC2 nas categorias (Chão,
+Paredes, Plataformas, Rampas, Armadilhas, Inimigos (SC2), Objetos
+interativos…), e "copiar fase original para editar" funciona com `.lvl`
+(fase 000 = 1.668 objetos).
+
+**Validação**: 117 testes (5 novos com um SC2 sintético: sintaxe do
+`elements.txt`, `.lvl` com trajetos e truncamento, montagem com todas as peças
+novas, movimento de troncos, empurradores e pinguins, e rampa basculante). Na
+demo real, nas fases 000 e 001: início no chão, inimigos andando pelos
+trajetos, coleta de presentes e conclusão pela saída.
+
+**Limitações**
+- Só o conteúdo da demo foi testado. O jogo completo deve usar os mesmos
+  formatos, mas pode ter tipos ou parâmetros que a demo não usa.
+- Rotativas, empurradores, rampas e inimigos atiradores/perseguidores
+  imitam o PhysX e a IA original; não são cópias exatas.
+- Material "Gummi" (elástico) ainda não quica.
+- Os trajetos dos inimigos se perdem ao copiar uma fase do SC2 para o
+  editor: os inimigos viram patrulha.

@@ -83,6 +83,7 @@ func test_missing_level_returns_null() -> void:
 func test_launcher_lists_levels_and_plays() -> void:
 	var gd_path := GameData.file_path
 	GameData.file_path = "user://test_launcher_gamedata.cfg"
+	GameData.clear_game_path(GameData.Game.SC2)  # independente da máquina
 	assert_eq(GameData.set_game_path(GameData.Game.SC1, ProjectSettings.globalize_path(PATH)), OK, "configurado")
 	var launcher := Launcher.new()
 	world.add_child(launcher)

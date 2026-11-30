@@ -124,13 +124,13 @@ static func import_from(source: String) -> CustomLevel:
 
 ## Converte uma fase original (levels\\NNN.dat) em fase personalizada editável.
 static func convert_original(assets: OriginalAssets, level_file: String) -> CustomLevel:
-	var data := OriginalLevel.parse(assets.archive.read_file(level_file))
+	var data := assets.read_level(level_file)
 	if data == null:
 		last_error = "fase original ilegível"
 		return null
 	var l := CustomLevel.create("%s — fase %s (cópia editável)" % [assets.game_id.to_upper(), level_file.get_file().get_basename()])
-	l.spawn_pos = OriginalLevelBuilder.SPAWN
-	l.spawn_yaw = rad_to_deg(OriginalLevelBuilder.SPAWN_YAW)
+	l.spawn_pos = OriginalLevelBuilder.spawn_for(assets, data)
+	l.spawn_yaw = rad_to_deg(OriginalLevelBuilder.spawn_yaw_for(assets, data, l.spawn_pos))
 	l.environment = assets.game_id
 	for p in data.placements:
 		var el := assets.elements.get_element(p.element)

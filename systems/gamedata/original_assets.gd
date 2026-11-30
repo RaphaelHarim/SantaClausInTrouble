@@ -15,6 +15,8 @@ var _materials := {}   # chave -> Material
 var _sounds := {}      # caminho -> AudioStream
 var _models := {}      # caminho -> OriginalModel.Template (ou null)
 var _music: AudioStream
+var _sound_table := {}  # id (sfx.txt) -> caminho
+var _material_friction := {}  # SC2 data\materials.txt: nome -> atrito estático
 var _music_task := -1
 var _music_mutex := Mutex.new()
 
@@ -23,13 +25,34 @@ func _init(p_archive: XpkArchive, p_game_id: String) -> void:
 	archive = p_archive
 	game_id = p_game_id
 	elements = ElementDefinitions.parse(archive.read_text("data\\elements.txt"))
+	# sfx.txt: "Add3DSFX 22 \"sfx\\goblin01.wav\" 2 35 1" (SOUND nos elementos usa o id).
+	for line in archive.read_text("sfx.txt").split("\n"):
+		var tok := ElementDefinitions.tokenize(line)
+		if tok.size() >= 3 and tok[0].begins_with("Add") and tok[1].is_valid_int():
+			_sound_table[tok[1].to_int()] = tok[2]
 
 
-## Lista das fases do arquivo (ex.: "levels\\000.dat").
+## Atrito estático de um material do SC2 (1.1 = "Standard" se desconhecido).
+func material_friction(material_name: String) -> float:
+	if _material_friction.is_empty():
+		for line in archive.read_text("data\\materials.txt").split("\n"):
+			var tok := ElementDefinitions.tokenize(line.get_slice("//", 0))
+			if tok.size() >= 3 and tok[0] == "MATERIAL":
+				_material_friction[tok[1]] = tok[2].to_float()
+		_material_friction["__loaded"] = 0.0
+	return _material_friction.get(material_name, 1.1)
+
+
+## Caminho do som de id [param id] da tabela sfx.txt ("" se não existir).
+func get_sound_path(id: int) -> String:
+	return _sound_table.get(id, "")
+
+
+## Lista das fases do arquivo (ex.: "levels\\000.dat" no SC1, ".lvl" no SC2).
 func list_levels() -> PackedStringArray:
 	var out: PackedStringArray = []
 	for n in archive.list_files("levels"):
-		if n.get_extension().to_lower() == "dat":
+		if n.get_extension().to_lower() in ["dat", "lvl"]:
 			out.append(n)
 	out.sort()
 	return out
@@ -121,9 +144,14 @@ func static_animation_index(path: String) -> int:
 	return 0
 
 
+## Lê uma fase (.dat ou .lvl).
+func read_level(level_file: String) -> OriginalLevel:
+	return OriginalLevel.parse_file(level_file, archive.read_file(level_file), elements)
+
+
 ## A fase tem saída? (fases sem saída são cenas: menu, final)
 func level_has_exit(level_file: String) -> bool:
-	var data := OriginalLevel.parse(archive.read_file(level_file))
+	var data := read_level(level_file)
 	if data == null:
 		return false
 	for p in data.placements:

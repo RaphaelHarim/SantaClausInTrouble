@@ -47,6 +47,10 @@ func test_all_scripts_compile() -> void:
 
 
 func test_main_scene_shows_main_menu_and_navigates() -> void:
+	# Independente dos arquivos configurados nesta máquina: sem SC2.
+	var gd_path := GameData.file_path
+	GameData.file_path = "user://test_menu_gamedata.cfg"
+	GameData.clear_game_path(GameData.Game.SC2)
 	var main: Main = load("res://game/main.tscn").instantiate()
 	world.add_child(main)
 	await physics_frames(10)
@@ -75,6 +79,9 @@ func test_main_scene_shows_main_menu_and_navigates() -> void:
 	main.queue_free()
 	await physics_frames(2)
 	ScreenFader.fade_in(0.0)
+	DirAccess.remove_absolute(GameData.file_path)
+	GameData.file_path = gd_path
+	GameData.load_config()
 
 
 func _find_ext(dir: String, ext: String) -> PackedStringArray:

@@ -10,9 +10,15 @@ extends Node3D
 ##    neve quando a dificuldade ativa essa regra.
 ##  - FLYER (Corvo): APROXIMADO — circula no ar sobre o ponto inicial.
 ##  - SHUTTLE (variantes "ELEVATOR"): vai e volta entre A e B (como elevador).
+##  - PATH (SC2): segue em laço o trajeto gravado na fase (pinguins, corvos…).
+##  - SHOOTER (SC2, ENEMY_SHOOT): parado, vira para o jogador ao alcance e
+##    arremessa o projétil (CHILD) a cada MISC 0 segundos.
+##  - CHASER (SC2, ENEMY_HEDGEHOG): persegue o jogador dentro de RANGE sem
+##    sair do chão.
+##  - STATIC (SC2, ENEMY sem velocidade): espinhos — só ferem ao tocar.
 ## Tocar no inimigo fere o Papai Noel (o ReverseSanta não tem dano; o original tem).
 
-enum Behavior { PATROL, HOPPER, FLYER, SHUTTLE }
+enum Behavior { PATROL, HOPPER, FLYER, SHUTTLE, PATH, SHOOTER, CHASER, STATIC }
 
 const LOOKAHEAD := 1.5
 const WORLD_MASK := 1
@@ -27,6 +33,10 @@ var point_b := Vector3.ZERO
 var throws_snowballs := false
 ## Distância em que o boneco de neve percebe o jogador (configurável no editor).
 var detection_range := 14.0
+## Trajeto (PATH), em coordenadas do Godot.
+var path := PackedVector3Array()
+## Intervalo entre arremessos (SHOOTER).
+var shoot_interval := 2.0
 var sound_paths: PackedStringArray = []
 var sound_source: Object
 var model: Node3D
@@ -44,10 +54,19 @@ var _throw_timer := 2.0
 var _sound_timer := 3.0
 var _audio: AudioStreamPlayer3D
 var _hurt_area: Area3D
+var _path_index := 1
 
 
 func _ready() -> void:
 	position = point_a
+	if behavior == Behavior.PATH and path.size() >= 2:
+		# Começa no ponto do trajeto mais próximo de onde foi colocado.
+		var best := 0
+		for i in path.size():
+			if path[i].distance_squared_to(point_a) < path[best].distance_squared_to(point_a):
+				best = i
+		position = path[best]
+		_path_index = (best + 1) % path.size()
 	_time = randf() * 10.0
 	_dir = (-basis.z).normalized()
 	basis = Basis.IDENTITY
@@ -91,11 +110,19 @@ func _physics_process(delta: float) -> void:
 			_flyer(delta)
 		Behavior.SHUTTLE:
 			_shuttle(delta)
+		Behavior.PATH:
+			_follow_path(delta)
+		Behavior.SHOOTER:
+			_shooter(delta)
+		Behavior.CHASER:
+			_chase(delta)
 	_ambient_sound(delta)
 	if animated:
 		var moving := _walking if behavior == Behavior.PATROL else true
-		if behavior == Behavior.HOPPER:
+		if behavior in [Behavior.HOPPER, Behavior.CHASER]:
 			moving = _hopping
+		elif behavior == Behavior.STATIC:
+			moving = false
 		animated.play(walk_clip if moving else idle_clip, 0.2)
 
 
@@ -157,6 +184,52 @@ func _shuttle(delta: float) -> void:
 	_t += delta * speed / (2.0 * length)
 	position = point_a.lerp(point_b, 0.5 * (1.0 + sin(TAU * _t)))
 	_face(position - prev, delta)
+
+
+func _follow_path(delta: float) -> void:
+	if path.size() < 2:
+		return
+	var target := path[_path_index]
+	var to := target - position
+	var step := speed * delta
+	if to.length() <= step:
+		position = target
+		_path_index = (_path_index + 1) % path.size()
+		return
+	position += to.normalized() * step
+	_face(to, delta)
+
+
+func _shooter(delta: float) -> void:
+	var player := _player()
+	if player == null:
+		return
+	var to := player.global_position - global_position
+	var reach := detection_range if detection_range > 0.0 else 30.0
+	if to.length() > reach:
+		_throw_timer = minf(_throw_timer, shoot_interval)
+		return
+	_face(to, delta)
+	_throw_timer -= delta
+	if _throw_timer <= 0.0:
+		_throw_timer = shoot_interval
+		_throw_snowball(player)
+
+
+func _chase(delta: float) -> void:
+	var player := _player()
+	_hopping = false
+	if player == null:
+		return
+	var to := player.global_position - global_position
+	to.y = 0.0
+	var dist := to.length()
+	if dist < detection_range and dist > 0.5:
+		var d := to / dist
+		_face(d, delta)
+		if _can_walk(d):
+			position += d * speed * delta
+			_hopping = true
 
 
 ## Há chão adiante e nada bloqueando? (mesma ideia do CheckForward do ReverseSanta)

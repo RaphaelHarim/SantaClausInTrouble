@@ -22,8 +22,10 @@ campanha em seis mundos e um **editor de fases 3D** (no estilo Super Mario Maker
   arquivos `.sclvl` para compartilhar.
 - Configurações de áudio, vídeo (resolução e qualidade), câmera e controles;
   recordes por campanha.
-- 112 testes automatizados.
-- **SC2**: aguardando os arquivos do jogo (`xmas.xpk` do SC2).
+- 117 testes automatizados.
+- **SC2**: suportado com a demo oficial gratuita (fases 000 e 001 + editor);
+  formatos `.lvl`, física e peças novas decifrados. O jogo completo deve
+  funcionar do mesmo jeito, mas não foi testado.
 
 Detalhes no [relatório técnico](docs/RELATORIO_TECNICO.md), no
 [roteiro](docs/ROADMAP.md) e na [arquitetura](docs/ARQUITETURA.md).
@@ -34,6 +36,11 @@ Nenhum arquivo dos jogos originais vem com o projeto. No menu principal, abra
 **Arquivos dos jogos** → **Selecionar xmas.xpk…** e escolha o `xmas.xpk` da
 pasta de instalação da sua cópia. Os arquivos são lidos direto de lá, sem
 copiar nada. Depois disso, as campanhas aparecem no menu principal.
+
+Para o SC2 sem o jogo completo, use a **demo oficial gratuita** (Internet
+Archive: `santa-claus-in-trouble-again-demo`). Instale-a e escolha o
+`xmas.xpk` da pasta `Run` da instalação. Para ter música, deixe a pasta
+`music` ao lado do `xmas.xpk`, como o instalador já faz.
 
 ## Editor de fases
 

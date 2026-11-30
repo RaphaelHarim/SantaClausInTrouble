@@ -1,7 +1,7 @@
 class_name OriginalLevelBuilder
 extends RefCounted
-## Monta uma fase original (levels\NNN.dat) como um nó Level jogável pela
-## mesma GameSession da campanha e do editor.
+## Monta uma fase original (levels\NNN.dat do SC1 ou levels\NNN.lvl do SC2)
+## como um nó Level jogável pela mesma GameSession da campanha e do editor.
 ##
 ## Regras portadas do ReverseSanta (MIT): transformação dos objetos
 ## (escala · rotação Y · translação), ponto inicial (0, 1, 0) virado para +X,
@@ -11,7 +11,13 @@ extends RefCounted
 
 const T := ElementDefinitions.Type
 ## Tipos sobre os quais o Papai Noel pode andar.
-const SOLID_TYPES := [T.PLATFORM, T.RECTFORM, T.ELEVATOR, T.MOVER, T.JUMPER, T.EXIT]
+const SOLID_TYPES := [T.PLATFORM, T.RECTFORM, T.ELEVATOR, T.MOVER, T.JUMPER, T.EXIT,
+	T.WALL, T.PILLAR, T.SELF_ROTATING, T.SELF_MOVING, T.DYNAMIC]
+## Tipos de inimigo (SC1 + SC2).
+const ENEMY_TYPES := [T.ENEMY, T.ELEVATOR_ENEMY, T.ENEMY_WALKER, T.ENEMY_SHOOTER, T.ENEMY_CHASER]
+## Atrito estático dos materiais do SC2 (data\materials.txt) até onde o chão
+## deixa de escorregar; abaixo disso vira "escorregamento" 0..1 (gelo = 1).
+const GRIP_FRICTION := 1.1
 const SPAWN := Vector3(0, 1, 0)
 const SANTA_MODEL := "gfx\\weihnachtsman_000.ani"
 const SC1_PROFILE := preload("res://characters/santa/santa_movement_sc1.tres")
@@ -22,12 +28,14 @@ const GROUP_NAMES := {
 	T.ELEVATOR: "Movers", T.MOVER: "Movers", T.DECO: "Decoration",
 	T.ENEMY: "Enemies", T.ELEVATOR_ENEMY: "Enemies",
 	T.BONUS: "Items", T.EXTRALIFE: "Items", T.SAVEPOINT: "Items",
+	T.WALL: "Platforms", T.PILLAR: "Platforms", T.SELF_ROTATING: "Movers", T.SELF_MOVING: "Movers",
+	T.DYNAMIC: "Movers", T.ENEMY_WALKER: "Enemies", T.ENEMY_SHOOTER: "Enemies", T.ENEMY_CHASER: "Enemies",
 }
 
 
 ## Retorna null se a fase não puder ser lida (motivo em assets.warnings).
 static func build(assets: OriginalAssets, level_file: String) -> Level:
-	var data := OriginalLevel.parse(assets.archive.read_file(level_file))
+	var data := assets.read_level(level_file)
 	if data == null:
 		assets.warnings.append("fase ilegível: %s" % level_file)
 		return null
@@ -51,8 +59,12 @@ static func build(assets: OriginalAssets, level_file: String) -> Level:
 			level.add_child(g)
 			groups[group_name] = g
 		var xform := element_transform(el, p)
+		var path := PackedVector3Array()
+		if p.path_id >= 0 and data.paths.has(p.path_id):
+			for v: Vector3 in data.paths[p.path_id]:
+				path.append(OriginalLevel.to_godot(v))
 		var node := make_element(assets, el, OriginalLevel.to_godot(p.pos_a), OriginalLevel.to_godot(p.pos_b),
-			Basis(xform.basis.orthonormalized()))
+			Basis(xform.basis.orthonormalized()), path)
 		if node == null:
 			continue
 		if node is StaticBody3D or node is AnimatableBody3D:
@@ -68,7 +80,8 @@ static func build(assets: OriginalAssets, level_file: String) -> Level:
 	add_lighting(level)
 	var spawn := Marker3D.new()
 	spawn.name = "PlayerSpawn"
-	spawn.transform = Transform3D(Basis(Vector3.UP, SPAWN_YAW), SPAWN)
+	var spawn_pos := spawn_for(assets, data)
+	spawn.transform = Transform3D(Basis(Vector3.UP, spawn_yaw_for(assets, data, spawn_pos)), spawn_pos)
 	level.add_child(spawn)
 	level.spawn_point = spawn
 	level.kill_height = (lowest if lowest != INF else 0.0) - 15.0
@@ -86,8 +99,9 @@ static func build(assets: OriginalAssets, level_file: String) -> Level:
 
 ## Cria o nó jogável de um elemento original. Posições/rotação já no espaço
 ## do Godot. Usado pelas campanhas, pelas fases personalizadas e pelo editor.
-static func make_element(assets: OriginalAssets, el: ElementDefinitions.Element, pos_a: Vector3, pos_b: Vector3, rot: Basis) -> Node3D:
-	var node := _make_element_node(assets, el, pos_a, pos_b, rot)
+static func make_element(assets: OriginalAssets, el: ElementDefinitions.Element, pos_a: Vector3, pos_b: Vector3, rot: Basis,
+		path: PackedVector3Array = PackedVector3Array()) -> Node3D:
+	var node := _make_element_node(assets, el, pos_a, pos_b, rot, path)
 	if node and el.effect != "" and not el.effect.contains("fire"):
 		var fx := OriginalEffect.create(assets, el.effect, el.radius * 0.6)
 		if fx:
@@ -99,19 +113,44 @@ static func make_element(assets: OriginalAssets, el: ElementDefinitions.Element,
 	return node
 
 
-static func _make_element_node(assets: OriginalAssets, el: ElementDefinitions.Element, pos_a: Vector3, pos_b: Vector3, rot: Basis) -> Node3D:
+static func _make_element_node(assets: OriginalAssets, el: ElementDefinitions.Element, pos_a: Vector3, pos_b: Vector3, rot: Basis,
+		path: PackedVector3Array) -> Node3D:
+	if el.type == T.BULLET:
+		return null  # projéteis só existem quando arremessados
 	var mesh := assets.get_mesh(el.file)
 	if mesh == null:
 		return null
 	var scale := Vector3.ONE * el.get_scale()
+	var solid_deco := el.type == T.DECO and el.physic != ""
 	match el.type:
-		T.PLATFORM, T.RECTFORM:
+		T.PLATFORM, T.RECTFORM, T.WALL, T.PILLAR, T.DECO when el.type != T.DECO or solid_deco:
 			var body := StaticBody3D.new()
 			_add_solid(body, assets, el, mesh, scale)
 			body.transform = Transform3D(rot, pos_a)
-			if el.friction > 0.0:
-				body.set_meta(&"friction", el.friction)
+			var slip := _slipperiness(assets, el)
+			if slip > 0.0:
+				body.set_meta(&"friction", slip)
 			return body
+		T.SELF_ROTATING:
+			var r := OriginalRotator.from_args(el.type_args)
+			_add_solid(r, assets, el, mesh, scale)
+			r.transform = Transform3D(rot, pos_a)
+			return r
+		T.SELF_MOVING:
+			var pu := OriginalPusher.from_args(el.type_args)
+			_add_solid(pu, assets, el, mesh, scale)
+			pu.transform = Transform3D(rot, pos_a)
+			return pu
+		T.DYNAMIC:
+			var sw := OriginalSeesaw.new()
+			var body_def: ElementDefinitions.PhysicBody = assets.elements.bodies.get(el.physic)
+			if body_def and body_def.joint == "REVOLUTE":
+				sw.axis = Vector3(body_def.joint_axis.x, body_def.joint_axis.y, -body_def.joint_axis.z).normalized()
+				if body_def.joint_limits != Vector2.ZERO:
+					sw.limit = maxf(absf(body_def.joint_limits.x), absf(body_def.joint_limits.y))
+			_add_solid(sw, assets, el, mesh, scale)
+			sw.transform = Transform3D(rot, pos_a)
+			return sw
 		T.ELEVATOR, T.MOVER:
 			var mover := OriginalMover.new()
 			_add_solid(mover, assets, el, mesh, scale)
@@ -124,8 +163,8 @@ static func _make_element_node(assets: OriginalAssets, el: ElementDefinitions.El
 			_add_solid(trig, assets, el, mesh, scale)
 			trig.transform = Transform3D(rot, pos_a)
 			return trig
-		T.ENEMY, T.ELEVATOR_ENEMY:
-			if el.name.to_upper().contains("FIRE"):
+		T.ENEMY, T.ELEVATOR_ENEMY, T.ENEMY_WALKER, T.ENEMY_SHOOTER, T.ENEMY_CHASER:
+			if el.type == T.ENEMY and el.name.to_upper().contains("FIRE"):
 				var fire := OriginalPlatformTrigger.new()
 				fire.kind = OriginalPlatformTrigger.Kind.FIRE
 				_add_solid(fire, assets, el, mesh, scale)
@@ -133,7 +172,7 @@ static func _make_element_node(assets: OriginalAssets, el: ElementDefinitions.El
 				var aabb := mesh.get_aabb()
 				fire.add_flames(aabb.end.y * scale.y + 0.1, maxf(aabb.size.x, aabb.size.z) * scale.x)
 				return fire
-			return _make_enemy(assets, el, pos_a, pos_b, rot, mesh, scale)
+			return _make_enemy(assets, el, pos_a, pos_b, rot, mesh, scale, path)
 		T.BONUS, T.EXTRALIFE, T.SAVEPOINT:
 			var pick := OriginalPickup.new()
 			pick.kind = {T.BONUS: OriginalPickup.Kind.PRESENT, T.EXTRALIFE: OriginalPickup.Kind.EXTRA_LIFE,
@@ -163,7 +202,19 @@ static func _add_solid(body: CollisionObject3D, assets: OriginalAssets, el: Elem
 	body.add_child(mi)
 
 
-static func _make_enemy(assets: OriginalAssets, el: ElementDefinitions.Element, pos_a: Vector3, pos_b: Vector3, rot: Basis, mesh: ArrayMesh, scale: Vector3) -> OriginalEnemy:
+## Escorregamento 0..1 do chão: FRICTION do SC1 ou material do PHYSIC_BODY do SC2.
+static func _slipperiness(assets: OriginalAssets, el: ElementDefinitions.Element) -> float:
+	if el.friction > 0.0:
+		return el.friction
+	var mat := assets.elements.get_material(el)
+	if mat == "":
+		return 0.0
+	var mu: float = assets.material_friction(mat)
+	return clampf(1.0 - mu / GRIP_FRICTION, 0.0, 1.0)
+
+
+static func _make_enemy(assets: OriginalAssets, el: ElementDefinitions.Element, pos_a: Vector3, pos_b: Vector3, rot: Basis,
+		mesh: ArrayMesh, scale: Vector3, path: PackedVector3Array = PackedVector3Array()) -> OriginalEnemy:
 	var e := OriginalEnemy.new()
 	var upper := el.name.to_upper()
 	e.speed = maxf(el.speed, 0.5)
@@ -175,6 +226,22 @@ static func _make_enemy(assets: OriginalAssets, el: ElementDefinitions.Element, 
 	e.sound_source = assets
 	if el.type == T.ELEVATOR_ENEMY:
 		e.behavior = OriginalEnemy.Behavior.SHUTTLE
+	elif el.type == T.ENEMY_SHOOTER:
+		e.behavior = OriginalEnemy.Behavior.SHOOTER
+		e.shoot_interval = maxf(float(el.misc.get(0, 2.0)), 0.5)
+		e.detection_range = el.attack_range
+	elif el.type == T.ENEMY_CHASER:
+		e.behavior = OriginalEnemy.Behavior.CHASER
+		e.detection_range = el.attack_range if el.attack_range > 0.0 else 14.0
+	elif el.format == 2 and el.type == T.ENEMY:
+		e.behavior = OriginalEnemy.Behavior.STATIC
+	elif path.size() >= 2:
+		e.behavior = OriginalEnemy.Behavior.PATH
+		e.path = path
+	elif el.jump_height > 0.0 and el.format == 2:
+		e.behavior = OriginalEnemy.Behavior.HOPPER
+	elif upper.begins_with("RAVEN"):
+		e.behavior = OriginalEnemy.Behavior.FLYER
 	elif upper.begins_with("RABE"):
 		e.behavior = OriginalEnemy.Behavior.FLYER
 	elif upper.begins_with("SCHNEEMANN"):
@@ -185,6 +252,15 @@ static func _make_enemy(assets: OriginalAssets, el: ElementDefinitions.Element, 
 		e.sound_paths = PackedStringArray(["sfx\\crow01.wav", "sfx\\crow02.wav", "sfx\\crow03.wav"])
 	elif upper.begins_with("TROLL"):
 		e.sound_paths = PackedStringArray(["sfx\\goblin01.wav", "sfx\\goblin02.wav", "sfx\\goblin03.wav"])
+	if not el.sounds.is_empty():
+		# SC2: SOUND evento id valor, com id da tabela sfx.txt (evento 0 = ambiente).
+		var paths: PackedStringArray = []
+		for snd: Vector3 in el.sounds:
+			var sp := assets.get_sound_path(int(snd.y))
+			if int(snd.x) == 0 and sp != "" and not paths.has(sp):
+				paths.append(sp)
+		if not paths.is_empty():
+			e.sound_paths = paths
 	var anim_model := assets.instantiate_model(el.file) if el.file.get_extension().to_lower() == "ani" else null
 	if anim_model:
 		anim_model.scale = scale
@@ -202,6 +278,46 @@ static func _make_enemy(assets: OriginalAssets, el: ElementDefinitions.Element, 
 	e.basis = rot
 	e.set_meta(&"friction", 0.0)
 	return e
+
+
+## Ponto inicial. SC1: (0, 1, 0) (ReverseSanta). SC2: sobre a origem, 1 m
+## acima do chão mais alto ali (nas 5 fases da demo há chão em (0, 15, 0)).
+static func spawn_for(assets: OriginalAssets, data: OriginalLevel) -> Vector3:
+	if assets.elements.format != 2 or data == null:
+		return SPAWN
+	var top := -INF
+	for p in data.placements:
+		var el := assets.elements.get_element(p.element)
+		if el == null or not (el.type in SOLID_TYPES or (el.type == T.DECO and el.physic != "")):
+			continue
+		if Vector2(p.pos_a.x, p.pos_a.z).length() <= 2.0:
+			top = maxf(top, p.pos_a.y)
+	return Vector3(0, top + 1.0, 0) if top > -INF else SPAWN
+
+
+## Direção inicial. SC1: +X (ReverseSanta). SC2: não há marcador de início
+## nos arquivos; olha para o lado (dos 4) com mais chão nos 18 m à frente.
+static func spawn_yaw_for(assets: OriginalAssets, data: OriginalLevel, spawn_pos: Vector3) -> float:
+	if assets.elements.format != 2 or data == null:
+		return SPAWN_YAW
+	var best := SPAWN_YAW
+	var best_count := -1
+	for i in 4:
+		var yaw := SPAWN_YAW + i * PI * 0.5
+		var fwd := Basis(Vector3.UP, yaw) * Vector3.FORWARD
+		var count := 0
+		for p in data.placements:
+			var el := assets.elements.get_element(p.element)
+			if el == null or not el.type in SOLID_TYPES:
+				continue
+			var d := OriginalLevel.to_godot(p.pos_a) - spawn_pos
+			var along := d.dot(fwd)
+			if along > 1.0 and along < 18.0 and absf(d.dot(fwd.cross(Vector3.UP))) < 4.0 and absf(d.y) < 4.0:
+				count += 1
+		if count > best_count:
+			best_count = count
+			best = yaw
+	return best
 
 
 ## Transformação de um objeto: escala · rotação Y · posição, convertida para o Godot.

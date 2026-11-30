@@ -114,6 +114,23 @@ func _add_original_entries(assets: OriginalAssets, game: String, source: String)
 		var fields: Array[Dictionary] = []
 		var defaults := {}
 		match el.type:
+			T.WALL, T.PILLAR:
+				cat = "Paredes"
+			T.SELF_ROTATING, T.DYNAMIC:
+				cat = "Objetos interativos"
+			T.SELF_MOVING:
+				cat = "Armadilhas"
+			T.BULLET:
+				continue
+			T.RECTFORM when el.format == 2:
+				if upper.contains("RAMP") or upper.contains("SLIDE"):
+					cat = "Rampas"
+				elif upper.contains("BRIDGE") or upper.contains("BRUECKE"):
+					cat = "Pontes"
+				elif upper.contains("WALL"):
+					cat = "Paredes"
+				else:
+					cat = "Chão"
 			T.RECTFORM:
 				if upper.contains("WALL"):
 					cat = "Paredes"
@@ -122,15 +139,15 @@ func _add_original_entries(assets: OriginalAssets, game: String, source: String)
 				else:
 					cat = "Plataformas"
 			T.PLATFORM:
-				cat = "Chão"
+				cat = "Chão" if el.format == 1 else "Plataformas"
 			T.ELEVATOR, T.MOVER:
 				cat = "Objetos interativos"
 				fields = [f_vec("offset", "Destino (relativo)"), f_float("speed", "Velocidade", 0.5, 20.0)]
 				defaults = {"offset": Vector3(0, 5, 0) if el.type == T.ELEVATOR else Vector3(8, 0, 0), "speed": el.speed}
 			T.JUMPER, T.EXIT:
 				cat = "Objetos interativos"
-			T.ENEMY, T.ELEVATOR_ENEMY:
-				if upper.contains("FIRE"):
+			T.ENEMY, T.ELEVATOR_ENEMY, T.ENEMY_WALKER, T.ENEMY_SHOOTER, T.ENEMY_CHASER:
+				if upper.contains("FIRE") or upper.contains("PRICKS"):
 					cat = "Armadilhas"
 				else:
 					cat = "Inimigos (%s)" % source
@@ -138,7 +155,9 @@ func _add_original_entries(assets: OriginalAssets, game: String, source: String)
 						f_float("detection", "Área de detecção (m)", 1.0, 60.0, 0.5), f_vec("offset", "Patrulha até (relativo)"),
 						f_bool("snowballs", "Arremessa bolas de neve"), f_enum("min_difficulty", "Aparece a partir de", DIFFICULTIES)]
 					defaults = {"behavior": 0, "speed": el.speed, "detection": 14.0, "offset": Vector3(6, 0, 0),
-						"snowballs": upper.begins_with("SCHNEEMANN"), "min_difficulty": 0}
+						"snowballs": upper.begins_with("SCHNEEMANN") or el.type == T.ENEMY_SHOOTER, "min_difficulty": 0}
+					if el.type == T.ENEMY_SHOOTER or el.type == T.ENEMY_CHASER:
+						defaults["detection"] = el.attack_range if el.attack_range > 0.0 else 30.0
 			T.BONUS:
 				cat = "Presentes"
 			T.EXTRALIFE:

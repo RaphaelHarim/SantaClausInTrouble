@@ -114,14 +114,14 @@ func build_inventory_report(game: Game) -> String:
 		lines.append("- .%s: %d" % [k, inv["extensions"][k]])
 	var defs := ElementDefinitions.parse(archive.read_text("data\\elements.txt"))
 	lines.append("")
-	lines.append("## Elementos (%d)" % defs.elements.size())
+	lines.append("## Elementos (%d)%s" % [defs.elements.size(), " — sintaxe do SC2" if defs.format == 2 else ""])
 	var by_type := defs.count_by_type()
 	for t: String in by_type:
 		lines.append("- %s: %d" % [t, by_type[t]])
 	lines.append("")
 	lines.append("## Fases")
 	for name in archive.list_files("levels"):
-		var lvl := OriginalLevel.parse(archive.read_file(name))
+		var lvl := OriginalLevel.parse_file(name, archive.read_file(name), defs)
 		if lvl == null:
 			lines.append("- %s: formato não reconhecido" % name)
 		else:
