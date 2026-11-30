@@ -6,6 +6,7 @@ extends RefCounted
 
 const PROJECT_ENV := preload("res://worlds/world1_village/village_night_environment.tres")
 const Surface := MaterialLibrary.Surface
+const RUBBER_COLOR := Color(0.95, 0.32, 0.38)
 const BEHAVIOR_MAP := [-1, OriginalEnemy.Behavior.PATROL, OriginalEnemy.Behavior.HOPPER, OriginalEnemy.Behavior.FLYER, OriginalEnemy.Behavior.SHUTTLE]
 
 
@@ -178,6 +179,12 @@ static func _build_custom(kind: String, pos: Vector3, yaw: float, props: Diction
 			star.position = Vector3(0, 0.2, 0)
 			ex.add_child(star)
 			node = ex
+		"rubber":
+			# Quica como o material "Gummi" do SC2 (meta "bounce", ver Santa._try_bounce).
+			var rb := _block(size, Surface.PLASTER, false)
+			rb.tint = RUBBER_COLOR
+			rb.set_meta(&"bounce", clampf(float(props.get("bounce", OriginalLevelBuilder.MAX_BOUNCE)), 0.0, 0.95))
+			node = rb
 		"jumper":
 			var j := OriginalPlatformTrigger.new()
 			j.kind = OriginalPlatformTrigger.Kind.JUMPER

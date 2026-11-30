@@ -22,7 +22,7 @@ campanha em seis mundos e um **editor de fases 3D** (no estilo Super Mario Maker
   arquivos `.sclvl` para compartilhar.
 - Configurações de áudio, vídeo (resolução e qualidade), câmera e controles;
   recordes por campanha.
-- 117 testes automatizados.
+- 119 testes automatizados.
 - **SC2**: suportado com a demo oficial gratuita (fases 000 e 001 + editor);
   formatos `.lvl`, física e peças novas decifrados. O jogo completo deve
   funcionar do mesmo jeito, mas não foi testado.
@@ -48,6 +48,8 @@ No menu principal, use **Editor de fases** (fase nova) ou **Fases
 personalizadas** → **Nova fase** / **Copiar fase original para editar**. Monte
 a fase com a biblioteca à esquerda, ajuste as propriedades à direita e aperte
 **F5** para testar. Exporte e importe arquivos `.sclvl` para compartilhar.
+Entre os objetos do projeto há um **bloco de borracha** que faz o Papai Noel
+quicar (elasticidade ajustável).
 
 ## Build para Windows
 

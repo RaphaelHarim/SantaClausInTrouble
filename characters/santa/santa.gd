@@ -236,11 +236,15 @@ func _try_bounce(impact: float) -> void:
 	var floor_obj := get_floor_object()
 	if floor_obj == null or not floor_obj.has_meta(&"bounce"):
 		return
-	var v := impact * clampf(float(floor_obj.get_meta(&"bounce")), 0.0, 1.0)
-	if v < MIN_BOUNCE_SPEED:
+	var r := clampf(float(floor_obj.get_meta(&"bounce")), 0.0, 1.0)
+	if impact * r < MIN_BOUNCE_SPEED:
 		return
-	launch(v * v / (2.0 * profile.get_jump_gravity()))
-	bounced.emit(v)
+	# Conserva a proporção de energia: a queda usa gravidade maior que a
+	# subida (fall_gravity_multiplier), então converte pela altura, não pela
+	# velocidade. Altura de volta = r² × altura da queda.
+	var fall_height := impact * impact / (2.0 * profile.get_jump_gravity() * profile.fall_gravity_multiplier)
+	launch(r * r * fall_height)
+	bounced.emit(velocity.y)
 
 
 ## Atrito da superfície sob os pés (0 = normal, 1 = gelo), lido da meta

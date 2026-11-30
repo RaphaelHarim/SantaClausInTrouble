@@ -92,6 +92,9 @@ func _add_project_entries() -> void:
 	_add("custom:checkpoint", "Ponto de salvamento", "Checkpoints", "Projeto", [], {})
 	_add("custom:exit", "Saída da fase", "Objetos interativos", "Projeto", [], {})
 	_add("custom:jumper", "Trampolim", "Objetos interativos", "Projeto", [], {})
+	_add("custom:rubber", "Bloco de borracha", "Objetos interativos", "Projeto",
+		[f_vec("size", "Tamanho"), f_float("bounce", "Elasticidade", 0.3, 0.95, 0.05)],
+		{"size": Vector3(3, 1, 3), "bounce": OriginalLevelBuilder.MAX_BOUNCE})
 	_add("custom:mover", "Plataforma móvel", "Objetos interativos", "Projeto",
 		[f_vec("size", "Tamanho"), f_vec("offset", "Destino (relativo)"), f_float("speed", "Velocidade", 0.5, 20.0), f_enum("mode", "Movimento", PackedStringArray(["Contínuo", "Ao pisar (ida e volta)"]))],
 		{"size": Vector3(3, 0.5, 3), "offset": Vector3(0, 0, 8), "speed": 3.3, "mode": 0})

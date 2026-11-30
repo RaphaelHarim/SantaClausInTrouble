@@ -43,3 +43,35 @@ func test_sideways_input_walks_straight_with_auto_camera() -> void:
 	var d := s.player.global_position - start
 	var travelled := Vector2(d.x, d.z).length()
 	assert_gt(travelled, 10.0, "andou em linha reta (%.1f m em 2,5 s)" % travelled)
+
+
+func test_rubber_block_bounces() -> void:
+	var cat := EditorCatalog.build({})
+	assert_true(cat.get_entry("custom:rubber") != null, "bloco de borracha na biblioteca")
+	assert_eq(cat.get_entry("custom:rubber").category, "Objetos interativos", "categoria")
+	var l := CustomLevel.create("Borracha")
+	l.add_object("custom:floor", Vector3.ZERO, 0.0, 1.0, {"size": Vector3(30, 1, 30), "surface": 6})
+	l.add_object("custom:rubber", Vector3(20, 0, 0), 0.0, 1.0, {"size": Vector3(3, 1, 3), "bounce": 0.8})
+	l.spawn_pos = Vector3(0, 0.2, 0)
+	var s := GameSession.new()
+	s.level_instance = CustomLevelBuilder.build(l, {})
+	s.rules = CustomLevelBuilder.make_rules(l)
+	world.add_child(s)
+	await seconds(0.5)
+	s.player.scripted_intent = PlayerIntent.new()
+	var rubber_top: float = (s.level.find_children("*", "SnowBlock", true, false).filter(
+		func(n: Node) -> bool: return n.has_meta(&"bounce"))[0] as SnowBlock).get_top_y()
+	var bounces := []
+	s.player.bounced.connect(func(v: float) -> void: bounces.append(v))
+	s.player.teleport(Transform3D(Basis.IDENTITY, Vector3(20, rubber_top + 6.0, 0)))
+	var peak := -INF
+	for i in 150:
+		await physics_frames(1)
+		if not bounces.is_empty():
+			peak = maxf(peak, s.player.global_position.y - rubber_top)
+	assert_false(bounces.is_empty(), "quicou na borracha")
+	assert_gt(peak, 2.5, "subiu de volta (%.2f m)" % peak)
+	assert_lt(peak, 6.0, "sem ganhar energia")
+	# Salva e recarrega mantendo a elasticidade.
+	var again := CustomLevel.from_dict(l.to_dict())
+	assert_almost(float(again.objects[1]["props"]["bounce"]), 0.8, 0.001, "elasticidade salva")
