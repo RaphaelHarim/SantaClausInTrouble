@@ -32,16 +32,22 @@ func refresh() -> void:
 		var available := GameData.is_available(game)
 		var status: Label = row["status"]
 		var levels: OptionButton = row["levels"]
-		status.text = "Arquivo: %s" % GameData.get_game_path(game) if available else "Arquivos do jogo não configurados."
+		var source: int = GameData.get_source(game)
+		if available:
+			status.text = "Arquivo (%s): %s" % [GameData.SOURCE_NAMES[source], GameData.get_game_path(game)]
+		else:
+			status.text = "Arquivos do jogo não configurados. Escolha o xmas.xpk ou copie o jogo para a pasta do jogo original."
 		levels.clear()
 		if available:
 			var archive := GameData.get_archive(game)
 			for f in archive.list_files("levels"):
-				if f.get_extension().to_lower() == "dat":
+				if f.get_extension().to_lower() in ["dat", "lvl"]:
 					levels.add_item("Fase %s" % f.get_file().get_basename())
 					levels.set_item_metadata(levels.item_count - 1, f)
-		for key in ["levels", "play", "inventory", "remove", "campaign", "difficulty"]:
+		for key in ["levels", "play", "inventory", "campaign", "difficulty"]:
 			(row[key] as Control).set("disabled", not available)
+		# "Remover" só desfaz uma escolha manual; os encontrados automaticamente voltam sozinhos.
+		(row["remove"] as Button).disabled = source != GameData.Source.MANUAL
 
 
 func _build() -> void:

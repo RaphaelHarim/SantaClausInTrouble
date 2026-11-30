@@ -80,6 +80,8 @@ jobs:
 
       - name: Exportar para Windows
         run: |
+          # Segurança: dados dos jogos originais nunca entram num build público.
+          if [ -e gamedata ]; then echo "::error::pasta gamedata/ presente"; exit 1; fi
           mkdir -p builds/windows
           ./godot --headless --export-release "Windows Desktop" "$EXE"
           test -s "$EXE"

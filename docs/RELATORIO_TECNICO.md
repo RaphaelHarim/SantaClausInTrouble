@@ -549,3 +549,34 @@ fases da demo e foi validado com dados sintéticos.
 borracha", objeto do projeto, sempre disponível): tamanho e elasticidade
 (0,3–0,95, padrão 0,9) editáveis, salvos no `.sclvl`. Usa o mesmo quique.
 Teste: queda de 6 m com elasticidade 0,8 volta entre 2,5 e 6 m.
+
+## Localização automática e build pessoal
+
+**Localização automática** (`GameData.auto_detect`). Ordem de prioridade:
+1. o `xmas.xpk` escolhido em "Arquivos dos jogos";
+2. dados embutidos num build pessoal (`res://gamedata/sc1|sc2/xmas.xpk`);
+3. um `xmas.xpk` na pasta do executável, nas subpastas dela ou em
+   `subpasta\Run` (estrutura da demo do SC2).
+
+O jogo de cada arquivo é identificado pelo conteúdo: fases `.lvl` ou
+`PHYSIC_BODY` indicam SC2. Se o arquivo escolhido manualmente sumir, vale o
+encontrado automaticamente. A tela "Arquivos dos jogos" mostra a origem de
+cada um, e "Remover" só desfaz uma escolha manual. A busca ao lado do
+executável só acontece num executável exportado. Validado com um build Linux
+exportado e uma pasta pessoal vazia: o menu abriu direto na cena original,
+com o `xmas.xpk` do SC1 ao lado do executável.
+
+Corrigido junto: a tela "Arquivos dos jogos" só listava fases `.dat`, e as
+fases `.lvl` do SC2 não apareciam.
+
+**Build pessoal** (`tools/build_personal.sh`). Gera, numa cópia temporária do
+projeto, um `.exe` com `gamedata/sc1` e/ou `gamedata/sc2` embutidos. O
+`xmas.xpk` vai no PCK pelo `include_filter`. As músicas vão com o importador
+"keep", que exporta o WAV como está, porque o jogo decodifica o ADPCM sozinho.
+Com o SC1 oficial e a demo do SC2, o resultado tem 149,5 MB. Conferido: as 13
+fases do SC1, as 5 da demo e a música, tudo lido de dentro do executável.
+
+Proteções contra publicar esses dados por engano:
+- `gamedata/` no `.gitignore`;
+- `gamedata/*` excluído do preset público;
+- o workflow de release falha se a pasta existir.
