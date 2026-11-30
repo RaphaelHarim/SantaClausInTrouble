@@ -436,8 +436,12 @@ inteiro de 1,35 GB. Exportação headless: `SantaClausInTrouble.exe` de 97 MB.
 Os dados do projeto ocupam só cerca de 340 KB dele: **nenhum arquivo dos jogos
 originais vai no executável**. O PCK foi verificado com o binário Linux do Godot
 (`--main-pack`), que abriu o menu principal. **Não foi testado em uma máquina
-Windows de verdade.** O ícone do `.exe` é o padrão do Godot, porque trocá-lo
-exige o `rcedit`, que não estava disponível. Os builds ficam em `builds/`,
+Windows de verdade.** O ícone do `.exe` é o do projeto
+(`assets/icons/app_icon.ico`, gerado do `icon.svg` em 16 a 256 px). O
+Godot 4.5 grava o ícone e as informações de versão no executável sem
+precisar do `rcedit`. Conferido lendo os recursos do PE: o ícone de 256 px e
+os campos de nome e versão estão lá. O mesmo ícone aparece na janela
+(`config/windows_native_icon`). Os builds ficam em `builds/`,
 pasta ignorada pelo git.
 
 **Testes**: 112 (antes 105). Novos testes: recordes (ordem, limite, nome,
