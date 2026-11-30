@@ -14,6 +14,9 @@ PHYSIC_POS				0.0 -1.50 0.0
 PHYSIC_BODY				"IceTile"
 PHYSIC_SHAPE BOX		"Ice" 1.50 1.50 1.50
 
+PHYSIC_BODY				"RubberTile"
+PHYSIC_SHAPE BOX		"Gummi" 1.50 1.50 1.50
+
 PHYSIC_BODY				"Seesaw"
 PHYSIC_SHAPE BOX		"Ramp" 2.25 1.05 6.00
 //              joint type     axis		angular limits
@@ -98,6 +101,12 @@ TYPE			BONUS
 MISC			0 0
 NOCAMERACOLLISION
 
+ELEMENT			"Rubber"
+FILE			"gfx\\q.x"
+SCALING			100
+TYPE			RECTFORM
+PHYSIC			"RubberTile"
+
 ELEMENT			"Plattform EXIT"
 FILE			"gfx\\q.x"
 RADIUS			1.35 0
@@ -111,6 +120,7 @@ MATERIAL  "Standard"    1.10                 1.10                1.00				0
 MATERIAL  "Grass"       3.35                 3.35                 10				0
 MATERIAL  "Ice"         -0.20                 -0.20               25				0
 MATERIAL  "Ramp"         0.30                 0.30                0.15				0
+MATERIAL  "Gummi"        0.50                 0.50                0.75			   2.5
 """
 
 const SFX := """Add2DSFX 0 "sfx\\klick.wav" 4
@@ -127,7 +137,8 @@ const I_PENGUIN := 7
 const I_JETI := 8
 const I_PRICKS := 10
 const I_PRESENT := 11
-const I_EXIT := 12
+const I_RUBBER := 12
+const I_EXIT := 13
 
 
 static func lvl_bytes(records: Array, paths: Dictionary) -> PackedByteArray:
@@ -171,7 +182,7 @@ func test_elements_sc2_syntax() -> void:
 	var d := ElementDefinitions.parse(ELEMENTS)
 	assert_eq(d.format, 2, "sintaxe do SC2 detectada")
 	assert_eq(d.warnings.size(), 0, "sem avisos: %s" % [d.warnings])
-	assert_eq(d.order.size(), 13, "ordem inclui separadores repetidos")
+	assert_eq(d.order.size(), 14, "ordem inclui separadores repetidos")
 	assert_eq(d.get_by_index(I_PENGUIN).name, "Penguin only walk", "índice -> elemento")
 	var log := d.get_element("Log")
 	assert_eq(log.type, ElementDefinitions.Type.SELF_ROTATING, "tipo novo")
@@ -284,3 +295,46 @@ func test_seesaw_tilts_under_weight() -> void:
 	assert_lt(sw._angle, sw.limit + 0.001, "respeita o limite")
 	sw.queue_free()
 	dummy.queue_free()
+
+
+func test_rubber_floor_bounces() -> void:
+	var a := _assets({"levels\\000.lvl": lvl_bytes([
+		[I_FLOOR, Vector3(0, 0, 0), Vector3.ZERO], [I_RUBBER, Vector3(10, 0, 0), Vector3.ZERO]], {})})
+	assert_almost(a.material_elasticity("Gummi"), 2.5, 0.001, "elasticidade lida do materials.txt")
+	assert_almost(a.material_elasticity("Grass"), 0.0, 0.001, "grama sem elasticidade")
+	var level := OriginalLevelBuilder.build(a, "levels\\000.lvl")
+	var rubber: Node = null
+	var floor: Node = null
+	for n in level.find_children("*", "", true, false):
+		if n.get_meta(&"original_element", "") == "Rubber":
+			rubber = n
+		elif n.get_meta(&"original_element", "") == "Floor":
+			floor = n
+	assert_almost(float(rubber.get_meta(&"bounce", 0.0)), OriginalLevelBuilder.MAX_BOUNCE, 0.001, "borracha quica")
+	assert_false(floor.has_meta(&"bounce"), "chão comum não quica")
+	var session := GameSession.new()
+	session.level_instance = level
+	session.rules = CampaignRules.new()
+	world.add_child(session)
+	await seconds(0.6)
+	var santa := session.player
+	santa.scripted_intent = PlayerIntent.new()
+	var bounces := []
+	santa.bounced.connect(func(v: float) -> void: bounces.append(v))
+	# Cai de 6 m sobre a borracha (x = 10 + 1: centro da malha sintética).
+	santa.teleport(Transform3D(Basis.IDENTITY, Vector3(11, 6, 0)))
+	var peak := -INF
+	for i in 150:
+		await physics_frames(1)
+		if not bounces.is_empty():
+			peak = maxf(peak, santa.global_position.y)
+	assert_eq(bounces.is_empty(), false, "quicou")
+	assert_gt(peak, 3.0, "subiu de volta (pico %.2f m)" % peak)
+	assert_lt(peak, 6.0, "sem ganhar energia")
+	# No chão comum, a mesma queda não quica.
+	bounces.clear()
+	santa.teleport(Transform3D(Basis.IDENTITY, Vector3(1, 6, 0)))
+	await seconds(1.5)
+	assert_true(bounces.is_empty(), "chão comum não quica")
+	session.queue_free()
+	await physics_frames(2)

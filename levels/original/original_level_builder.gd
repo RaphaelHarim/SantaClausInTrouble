@@ -18,6 +18,9 @@ const ENEMY_TYPES := [T.ENEMY, T.ELEVATOR_ENEMY, T.ENEMY_WALKER, T.ENEMY_SHOOTER
 ## Atrito estático dos materiais do SC2 (data\materials.txt) até onde o chão
 ## deixa de escorregar; abaixo disso vira "escorregamento" 0..1 (gelo = 1).
 const GRIP_FRICTION := 1.1
+## Restituição do quique: o PhysX combina a do chão com a do Papai Noel (0) pela
+## média e limita a 1; usamos um pouco abaixo de 1 para o quique ir morrendo.
+const MAX_BOUNCE := 0.9
 const SPAWN := Vector3(0, 1, 0)
 const SANTA_MODEL := "gfx\\weihnachtsman_000.ani"
 const SC1_PROFILE := preload("res://characters/santa/santa_movement_sc1.tres")
@@ -192,6 +195,9 @@ static func _make_element_node(assets: OriginalAssets, el: ElementDefinitions.El
 
 
 static func _add_solid(body: CollisionObject3D, assets: OriginalAssets, el: ElementDefinitions.Element, mesh: ArrayMesh, scale: Vector3) -> void:
+	var bounce := bounciness(assets, el)
+	if bounce > 0.0:
+		body.set_meta(&"bounce", bounce)
 	var cs := CollisionShape3D.new()
 	cs.shape = assets.get_collision_shape(el.file)
 	cs.scale = scale
@@ -200,6 +206,14 @@ static func _add_solid(body: CollisionObject3D, assets: OriginalAssets, el: Elem
 	mi.mesh = mesh
 	mi.scale = scale
 	body.add_child(mi)
+
+
+## Quique 0..MAX_BOUNCE do chão pelo material do PHYSIC_BODY (SC2, ex.: "Gummi").
+static func bounciness(assets: OriginalAssets, el: ElementDefinitions.Element) -> float:
+	var mat := assets.elements.get_material(el)
+	if mat == "":
+		return 0.0
+	return clampf(assets.material_elasticity(mat) * 0.5, 0.0, MAX_BOUNCE)
 
 
 ## Escorregamento 0..1 do chão: FRICTION do SC1 ou material do PHYSIC_BODY do SC2.

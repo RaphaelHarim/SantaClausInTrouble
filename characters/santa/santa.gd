@@ -14,6 +14,8 @@ extends CharacterBody3D
 
 signal jumped(is_double: bool)
 signal landed(impact_speed: float)
+## Quicou num chão elástico (velocidade de saída).
+signal bounced(speed: float)
 signal state_changed(previous: StringName, current: StringName)
 signal launched
 
@@ -224,6 +226,23 @@ func launch(height: float) -> void:
 	state_machine.transition(&"Fall")
 
 
+## Velocidade mínima de queda para quicar (abaixo disso, pousa normalmente).
+const MIN_BOUNCE_SPEED := 2.5
+
+
+## Chão elástico (meta "bounce" = restituição 0..1, ex.: material "Gummi" do
+## SC2): devolve parte da velocidade da queda para cima.
+func _try_bounce(impact: float) -> void:
+	var floor_obj := get_floor_object()
+	if floor_obj == null or not floor_obj.has_meta(&"bounce"):
+		return
+	var v := impact * clampf(float(floor_obj.get_meta(&"bounce")), 0.0, 1.0)
+	if v < MIN_BOUNCE_SPEED:
+		return
+	launch(v * v / (2.0 * profile.get_jump_gravity()))
+	bounced.emit(v)
+
+
 ## Atrito da superfície sob os pés (0 = normal, 1 = gelo), lido da meta
 ## "friction" do objeto (definida pelos elementos originais ou pelo editor).
 func get_floor_friction() -> float:
@@ -275,6 +294,7 @@ func _after_move() -> void:
 		visual.play_land(clampf(impact / profile.hard_landing_speed, 0.0, 1.5))
 		landed.emit(impact)
 		Events.player_landed.emit(self, impact)
+		_try_bounce(impact)
 	_was_on_floor = on_floor
 
 

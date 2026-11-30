@@ -518,6 +518,23 @@ trajetos, coleta de presentes e conclusão pela saída.
   formatos, mas pode ter tipos ou parâmetros que a demo não usa.
 - Rotativas, empurradores, rampas e inimigos atiradores/perseguidores
   imitam o PhysX e a IA original; não são cópias exatas.
-- Material "Gummi" (elástico) ainda não quica.
+- Material "Gummi" (elástico): **quica** (ver abaixo), mas nenhum elemento
+  da demo usa esse material; só o jogo completo deve ter peças de borracha.
 - Os trajetos dos inimigos se perdem ao copiar uma fase do SC2 para o
   editor: os inimigos viram patrulha.
+
+### Material elástico ("Gummi")
+
+A última coluna de `data\materials.txt` é a elasticidade (restituição do
+PhysX). Só o "Gummi" tem valor (2,5). Implementação: um chão com material
+elástico recebe a meta `bounce`, e o Papai Noel que cai nele com mais de
+2,5 m/s volta para cima com parte da velocidade da queda (restituição
+= elasticidade × 0,5, limitada a 0,9). O 0,5 imita a combinação por média do
+PhysX com o material do Papai Noel (0), e o limite abaixo de 1 faz o quique ir
+morrendo. Os pulos no ar se renovam a cada quique, como no trampolim.
+Teste: uma queda de 6 m na borracha volta a subir mais de 3 m; no chão comum
+não quica.
+
+**Atenção:** na demo, o "Gummi" só aparece no corpo
+`Large_Rubber_Platform`, que nenhum `ELEMENT` usa. O quique não aparece nas
+fases da demo e foi validado com dados sintéticos.

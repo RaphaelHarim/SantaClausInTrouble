@@ -17,6 +17,7 @@ var _models := {}      # caminho -> OriginalModel.Template (ou null)
 var _music: AudioStream
 var _sound_table := {}  # id (sfx.txt) -> caminho
 var _material_friction := {}  # SC2 data\materials.txt: nome -> atrito estático
+var _material_elasticity := {}  # nome -> elasticidade (restituição do PhysX)
 var _music_task := -1
 var _music_mutex := Mutex.new()
 
@@ -34,13 +35,27 @@ func _init(p_archive: XpkArchive, p_game_id: String) -> void:
 
 ## Atrito estático de um material do SC2 (1.1 = "Standard" se desconhecido).
 func material_friction(material_name: String) -> float:
-	if _material_friction.is_empty():
-		for line in archive.read_text("data\\materials.txt").split("\n"):
-			var tok := ElementDefinitions.tokenize(line.get_slice("//", 0))
-			if tok.size() >= 3 and tok[0] == "MATERIAL":
-				_material_friction[tok[1]] = tok[2].to_float()
-		_material_friction["__loaded"] = 0.0
+	_load_materials()
 	return _material_friction.get(material_name, 1.1)
+
+
+## Elasticidade de um material do SC2 (última coluna do materials.txt; 0 se desconhecido).
+func material_elasticity(material_name: String) -> float:
+	_load_materials()
+	return _material_elasticity.get(material_name, 0.0)
+
+
+## MATERIAL "nome" atrito_estático atrito_dinâmico massa elasticidade
+func _load_materials() -> void:
+	if not _material_friction.is_empty():
+		return
+	for line in archive.read_text("data\\materials.txt").split("\n"):
+		var tok := ElementDefinitions.tokenize(line.get_slice("//", 0))
+		if tok.size() >= 3 and tok[0] == "MATERIAL":
+			_material_friction[tok[1]] = tok[2].to_float()
+			if tok.size() >= 6:
+				_material_elasticity[tok[1]] = tok[5].to_float()
+	_material_friction["__loaded"] = 0.0
 
 
 ## Caminho do som de id [param id] da tabela sfx.txt ("" se não existir).
