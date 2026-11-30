@@ -1,0 +1,119 @@
+name: Release Windows
+
+# Gera o SantaClausInTrouble.exe e publica numa release do GitHub.
+#  - Ao enviar uma tag "v*" (ex.: v0.8.1), publica essa versão.
+#  - Ou manualmente: aba Actions → "Release Windows" → Run workflow.
+# O executável nunca contém arquivos dos jogos originais.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag da release (vazio = versão do project.godot, ex.: v0.8.0)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-windows-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  windows:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GODOT_VERSION: "4.5.1"
+      EXE: builds/windows/SantaClausInTrouble.exe
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Definir versão
+        id: version
+        env:
+          INPUT_TAG: ${{ github.event.inputs.tag }}
+        run: |
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            TAG="${GITHUB_REF_NAME}"
+          elif [ -n "${INPUT_TAG}" ]; then
+            TAG="${INPUT_TAG}"
+          else
+            TAG="v$(sed -n 's/^config\/version="\(.*\)"$/\1/p' project.godot)"
+          fi
+          case "$TAG" in
+            v[0-9]*.[0-9]*.[0-9]*) ;;
+            *) echo "::error::Tag inválida '$TAG' (use vX.Y.Z)"; exit 1 ;;
+          esac
+          VERSION="${TAG#v}"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Versão: $VERSION ($TAG)"
+
+      - name: Aplicar versão ao projeto e ao executável
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          sed -i "s/^config\/version=\".*\"$/config\/version=\"${VERSION}\"/" project.godot
+          sed -i "s/^application\/file_version=\".*\"$/application\/file_version=\"${VERSION}.0\"/" export_presets.cfg
+          sed -i "s/^application\/product_version=\".*\"$/application\/product_version=\"${VERSION}.0\"/" export_presets.cfg
+          grep -n "config/version" project.godot
+          grep -n "_version=" export_presets.cfg
+
+      - name: Baixar Godot ${{ env.GODOT_VERSION }}
+        run: |
+          curl -sSL -o godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q godot.zip
+          mv "Godot_v${GODOT_VERSION}-stable_linux.x86_64" godot
+
+      - name: Baixar modelo de exportação do Windows
+        run: python3 tools/ci/fetch_export_templates.py "${GODOT_VERSION}" templates/windows_release_x86_64.exe templates/windows_release_x86_64_console.exe
+
+      - name: Importar projeto
+        run: ./godot --headless --import || true
+
+      - name: Rodar testes
+        run: ./godot --headless --fixed-fps 60 res://tests/run_tests.tscn
+
+      - name: Exportar para Windows
+        run: |
+          mkdir -p builds/windows
+          ./godot --headless --export-release "Windows Desktop" "$EXE"
+          test -s "$EXE"
+          ls -la builds/windows
+
+      - name: Conferir o pacote exportado
+        run: |
+          # Abre o PCK embutido no .exe com o Godot Linux e falha se algum script não carregar.
+          ./godot --headless --main-pack "$EXE" --quit-after 120 2>&1 | tee pack.log
+          if grep -q "SCRIPT ERROR" pack.log; then
+            echo "::error::O pacote exportado tem erros de script"
+            exit 1
+          fi
+
+      - name: Guardar o executável como artefato
+        uses: actions/upload-artifact@v4
+        with:
+          name: SantaClausInTrouble-${{ steps.version.outputs.tag }}-windows
+          path: ${{ env.EXE }}
+          if-no-files-found: error
+
+      - name: Publicar release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG já existe: substituindo o executável."
+            gh release upload "$TAG" "$EXE" --clobber
+          else
+            gh release create "$TAG" "$EXE" \
+              --target "$GITHUB_SHA" \
+              --title "Santa Claus in Trouble — Reimagined ${VERSION}" \
+              --notes-file docs/RELEASE_NOTES.md
+          fi
+          gh release view "$TAG" --json url --jq .url

@@ -51,7 +51,25 @@ a fase com a biblioteca à esquerda, ajuste as propriedades à direita e aperte
 Entre os objetos do projeto há um **bloco de borracha** que faz o Papai Noel
 quicar (elasticidade ajustável).
 
-## Build para Windows
+## Baixar para jogar (Windows)
+
+Baixe o `SantaClausInTrouble.exe` da versão mais recente em
+[Releases](https://github.com/RaphaelHarim/SantaClausInTrouble/releases) e
+siga as instruções da página da release.
+
+## Publicar uma versão nova
+
+O workflow **Release Windows** (`.github/workflows/release-windows.yml`) roda
+os testes, gera o `.exe` e publica a release:
+
+- **Manual:** aba *Actions* → *Release Windows* → *Run workflow*. Sem tag
+  informada, usa a versão do `project.godot` (ex.: `v0.8.0`).
+- **Por tag:** envie uma tag `vX.Y.Z`. A versão do executável segue a tag.
+
+Rodar de novo para uma release que já existe substitui o executável dela. O
+texto da release vem de `docs/RELEASE_NOTES.md`.
+
+## Build para Windows (local)
 
 Com o Godot 4.5.1 e os modelos de exportação instalados:
 
