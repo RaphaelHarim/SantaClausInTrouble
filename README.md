@@ -10,24 +10,56 @@ campanha em seis mundos e um **editor de fases 3D** (no estilo Super Mario Maker
 > [`assets/imported/README.md`](assets/imported/README.md) para importar arquivos
 > próprios que você tenha autorização para usar.
 
-## Estado atual — Etapa 1 (Fundação) concluída
+## Estado atual — Etapa H (menu unificado e finalização)
 
-- Projeto Godot 4.5 (GDScript, Forward+, física Jolt, interpolação de física).
-- Papai Noel provisório totalmente animado (andar, correr, pular, cair, pousar,
-  derrapar, respirar, pirueta no pulo duplo).
-- Movimentação de plataforma: aceleração/desaceleração, corrida, derrapagem,
-  pulo de altura variável, *coyote time*, *buffer* de pulo, controle no ar,
-  rampas, colisões e pulo duplo opcional.
-- Câmera de terceira pessoa (mouse e analógico), colisão com cenário, zoom,
-  recentralizar e alinhamento automático.
-- Controles completos para teclado/mouse e controle Xbox (e similares).
-- Fase protótipo **"Vila Natalina — Telhados"** com cenário noturno, neve,
-  postes iluminados, casas e árvore de Natal — completável de ponta a ponta.
-- Queda no vazio com transição e reaparecimento; menu de pausa funcional.
-- Configurações persistentes (volume, câmera, vídeo) e remapeamento de teclas.
-- 41 testes automatizados (unidade + integração + bot que completa a fase).
+- **Menu principal** animado com a cena de menu do SC1 ao fundo (quando os
+  arquivos do jogo estão configurados): Campanha original, Segunda aventura,
+  Fases personalizadas, Editor de fases, Recordes, Configurações, Arquivos dos
+  jogos, Créditos e Sair.
+- **SC1 completo** a partir da sua cópia: 13 fases, modelos e animações
+  originais, inimigos, efeitos, sons e música, 4 dificuldades.
+- **Editor de fases 3D** com biblioteca unificada, teste instantâneo (F5) e
+  arquivos `.sclvl` para compartilhar.
+- Configurações de áudio, vídeo (resolução e qualidade), câmera e controles;
+  recordes por campanha.
+- 119 testes automatizados.
+- **SC2**: suportado com a demo oficial gratuita (fases 000 e 001 + editor);
+  formatos `.lvl`, física e peças novas decifrados. O jogo completo deve
+  funcionar do mesmo jeito, mas não foi testado.
 
-Veja o [roteiro completo](docs/ROADMAP.md) e a [arquitetura](docs/ARQUITETURA.md).
+Detalhes no [relatório técnico](docs/RELATORIO_TECNICO.md), no
+[roteiro](docs/ROADMAP.md) e na [arquitetura](docs/ARQUITETURA.md).
+
+## Arquivos dos jogos originais
+
+Nenhum arquivo dos jogos originais vem com o projeto. No menu principal, abra
+**Arquivos dos jogos** → **Selecionar xmas.xpk…** e escolha o `xmas.xpk` da
+pasta de instalação da sua cópia. Os arquivos são lidos direto de lá, sem
+copiar nada. Depois disso, as campanhas aparecem no menu principal.
+
+Para o SC2 sem o jogo completo, use a **demo oficial gratuita** (Internet
+Archive: `santa-claus-in-trouble-again-demo`). Instale-a e escolha o
+`xmas.xpk` da pasta `Run` da instalação. Para ter música, deixe a pasta
+`music` ao lado do `xmas.xpk`, como o instalador já faz.
+
+## Editor de fases
+
+No menu principal, use **Editor de fases** (fase nova) ou **Fases
+personalizadas** → **Nova fase** / **Copiar fase original para editar**. Monte
+a fase com a biblioteca à esquerda, ajuste as propriedades à direita e aperte
+**F5** para testar. Exporte e importe arquivos `.sclvl` para compartilhar.
+Entre os objetos do projeto há um **bloco de borracha** que faz o Papai Noel
+quicar (elasticidade ajustável).
+
+## Build para Windows
+
+Com o Godot 4.5.1 e os modelos de exportação instalados:
+
+```bash
+godot --headless --export-release "Windows Desktop" builds/windows/SantaClausInTrouble.exe
+```
+
+Isso gera um único `.exe` com tudo embutido.
 
 ## Como abrir e jogar
 

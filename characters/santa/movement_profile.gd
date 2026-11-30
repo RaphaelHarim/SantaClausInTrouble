@@ -35,9 +35,18 @@ extends Resource
 ## Tempo que um aperto de pulo "fica guardado" antes de tocar o chão.
 @export var jump_buffer_time := 0.13
 
-@export_group("Pulo duplo")
+@export_group("Pulos no ar")
 @export var double_jump_enabled := false
 @export var double_jump_height := 1.6
+## Nº de pulos no ar. Se > 0, substitui double_jump_enabled.
+@export var air_jumps := 0
+## Regra do jogo original: com N pulos no total, o k-ésimo pulo tem impulso
+## (N - k) / N do pulo do chão (ex.: 2 pulos -> 100% e 50%).
+@export var air_jump_decay := false
+
+@export_group("Gelo")
+## Fator de controle sobre gelo (atrito 1.0 no elements.txt): 0 = patina muito.
+@export var ice_control := 0.12
 
 @export_group("Aterrissagem")
 ## Velocidade de queda a partir da qual a aterrissagem é considerada "pesada".
@@ -54,3 +63,17 @@ func get_jump_velocity() -> float:
 
 func get_double_jump_velocity() -> float:
 	return sqrt(2.0 * get_jump_gravity() * double_jump_height)
+
+
+func get_max_air_jumps() -> int:
+	if air_jumps > 0:
+		return air_jumps
+	return 1 if double_jump_enabled else 0
+
+
+## Velocidade do [param index]-ésimo pulo no ar (1 = primeiro pulo no ar).
+func get_air_jump_velocity(index: int) -> float:
+	if air_jump_decay:
+		var total := get_max_air_jumps() + 1
+		return get_jump_velocity() * float(total - index) / float(total)
+	return get_double_jump_velocity()

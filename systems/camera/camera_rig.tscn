@@ -22,4 +22,4 @@ margin = 0.2
 current = true
 fov = 62.0
 near = 0.05
-far = 500.0
+far = 2000.0

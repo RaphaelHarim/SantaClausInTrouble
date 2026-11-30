@@ -53,3 +53,29 @@ func test_no_temp_file_left_behind() -> void:
 	settings.save_settings()
 	assert_true(FileAccess.file_exists(PATH), "arquivo final existe")
 	assert_false(FileAccess.file_exists(PATH + ".tmp"), "temporário removido")
+
+
+func test_video_quality_and_resolution_persist_and_clamp() -> void:
+	settings.resolution = 3
+	settings.quality = 0
+	settings.save_settings()
+	var other: Node = load("res://systems/settings/game_settings.gd").new()
+	other.file_path = PATH
+	other.load_settings()
+	assert_eq(other.resolution, 3, "resolução")
+	assert_eq(other.quality, 0, "qualidade")
+	other.free()
+	var cfg := ConfigFile.new()
+	cfg.set_value("video", "resolution", 99)
+	cfg.set_value("video", "quality", -4)
+	cfg.save(PATH)
+	settings.load_settings()
+	assert_eq(settings.resolution, 3, "resolução limitada")
+	assert_eq(settings.quality, 0, "qualidade limitada")
+	var env := Environment.new()
+	settings.quality = 2
+	settings.apply_quality_to_environment(env)
+	assert_true(env.ssao_enabled and env.glow_enabled, "alta liga SSAO e brilho")
+	settings.quality = 0
+	settings.apply_quality_to_environment(env)
+	assert_false(env.ssao_enabled or env.glow_enabled, "baixa desliga")

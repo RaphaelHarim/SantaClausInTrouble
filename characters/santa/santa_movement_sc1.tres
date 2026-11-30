@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="MovementProfile" format=3]
+
+[ext_resource type="Script" path="res://characters/santa/movement_profile.gd" id="1_profile"]
+
+[resource]
+script = ExtResource("1_profile")
+walk_speed = 6.0
+run_speed = 6.0
+ground_acceleration = 70.0
+ground_deceleration = 45.0
+skid_deceleration = 90.0
+ground_turn_rate = 18.0
+air_acceleration = 60.0
+air_deceleration = 0.0
+jump_height = 3.37
+jump_time_to_apex = 0.586
+fall_gravity_multiplier = 1.0
+jump_release_gravity_multiplier = 1.0
+max_fall_speed = 40.0
+air_jumps = 1
+air_jump_decay = true
+ice_control = 0.08

@@ -7,10 +7,11 @@ config_version=5
 
 config/name="Santa Claus in Trouble — Reimagined"
 config/description="Plataforma 3D natalino com campanha e editor de fases."
-config/version="0.1.0"
+config/version="0.8.0"
 run/main_scene="res://game/main.tscn"
 config/features=PackedStringArray("4.5", "Forward Plus")
 config/icon="res://icon.svg"
+config/windows_native_icon="res://assets/icons/app_icon.ico"
 
 [audio]
 
@@ -22,6 +23,7 @@ Events="*res://systems/core/events.gd"
 GameSettings="*res://systems/settings/game_settings.gd"
 InputConfig="*res://systems/input/input_config.gd"
 ScreenFader="*res://ui/transitions/screen_fader.gd"
+GameData="*res://systems/gamedata/game_data.gd"
 
 [display]
 

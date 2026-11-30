@@ -13,6 +13,13 @@ signal player_jumped(player: Node3D, is_double: bool)
 signal player_landed(player: Node3D, impact_speed: float)
 signal player_died(player: Node3D, cause: StringName)
 signal player_respawned(player: Node3D)
+## Algo feriu o jogador (inimigo, fogo, bola de neve).
+signal player_hurt(cause: StringName)
+
+# --- Elementos de fase ------------------------------------------------------------
+## Um coletável foi tocado; a sessão decide se ele é consumido (pickup.consume()).
+signal pickup_touched(pickup: Node3D)
+signal level_exit_reached
 
 # --- Fase / sessão -----------------------------------------------------------
 signal level_started(level: Node)

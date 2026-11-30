@@ -176,7 +176,9 @@ func _auto_align(delta: float) -> void:
 		return
 	var desired := atan2(-hv.x, -hv.y)
 	var diff := angle_difference(yaw, desired)
-	if absf(diff) > 2.2:
-		return  # andando em direção à câmera: não gira ao redor do jogador
+	if absf(diff) > 0.9:
+		# Movimento lateral ou em direção à câmera: não acompanha. Senão, com o
+		# controle relativo à câmera, andar para o lado viraria um círculo.
+		return
 	var strength := clampf(hv.length() / 8.5, 0.0, 1.0)
 	yaw = lerp_angle(yaw, desired, 1.0 - exp(-auto_align_rate * strength * delta))
