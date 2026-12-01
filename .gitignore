@@ -10,4 +10,4 @@ builds/
 .DS_Store
 Thumbs.db
 # Dados dos jogos originais (build pessoal) — NUNCA versionar
-gamedata/
+/gamedata/
