@@ -644,3 +644,49 @@ do modo clássico confere:
 - a câmera atrás do Papai Noel;
 - o pulo de 2,25 m;
 - a inclinação da câmera no ar.
+
+## Visual e sons do original, a partir do vídeo da campanha
+
+O jogador mandou um vídeo da campanha completa do SC1 (45 min, 720p). Ele foi
+baixado só no ambiente de desenvolvimento para tirar quadros e medir. A
+comparação de quadros com o nosso jogo, no mesmo ponto e na mesma resolução,
+confirmou e ajustou:
+
+- **Câmera**: no original o Papai Noel ocupa 0,23 da altura da tela, no
+  nosso 0,26, na mesma posição. Quando ele pula, o original inclina os 25°
+  previstos no código. A "segunda câmera" do código não aparece no vídeo e
+  não foi implementada.
+- **Pontuação**: presente = 10 × número da fase, segundo restante = 2 ×
+  número da fase. Exemplos do vídeo: fase 1, 80×10 + 235×2 = 1270; fase 2,
+  ×20 e ×4; fase 3, ×30 e ×6. O total no HUD só muda ao concluir a fase.
+- **HUD**:
+  - alto à esquerda, o Papai Noel dourado (de `maps\joymania.dds`) e as vidas;
+  - centro, o tempo;
+  - alto à direita, os presentes e um presente dourado;
+  - embaixo, "FASE N" à esquerda e os pontos à direita;
+  - tudo na **fonte dourada do original** (`gui\big_font.txt` +
+    `maps\big_font0N.dds`, convertida em `FontFile`; `OriginalFont`).
+- **Início da fase**: "FASE N" grande, que some depois de ~2 s.
+- **Fase concluída** (`OriginalResultScreen`): moldura dourada de
+  `maps\gui2.tga`; presentes, tempo, pontos e total contados um a um com
+  `score.wav`, na ordem do original; um clique pula a contagem.
+- **Menu principal**: faixa "CDV FunLine" e logo do jogo (`maps\sc.dds`),
+  opções na fonte dourada (laranja ao passar o mouse), logo da Joymania e o
+  cursor de mão do original (`maps\mouse.tga`).
+- **Iluminação**: topos neutros e laterais azuis. A luz ambiente vem de um
+  "céu" azul no horizonte e escuro no alto, com luz branca vinda de cima e
+  mapeamento de tons linear.
+- **Sons**: os eventos usam o id da tabela `sfx.txt`, que é o mesmo no SC1 e
+  no SC2: clique 0, presente 1, trampolim 2, pulo 3, morte 5, pontos 6,
+  savepoint 13, vida extra 14. Todos os botões tocam o `klick.wav` do
+  original (autoload `UiSfx`).
+
+Tudo isso só aparece quando os arquivos do jogo estão disponíveis. Sem eles,
+o jogo usa o visual próprio do projeto. Nenhum arquivo original foi
+adicionado ao repositório.
+
+O formato da fonte (engenharia reversa própria) é
+`Char página código u0 v0 u1 v1 a b c`: UV na página e, em frações da
+altura da célula, o espaço à esquerda, a largura e o espaço à direita. A fonte
+não tem "ã" nem "õ", que caem na fonte de reserva. Por isso os textos no
+estilo original evitam essas letras (ex.: "AJUSTES" no menu).

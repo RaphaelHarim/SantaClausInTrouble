@@ -144,3 +144,14 @@ func test_effect_definition_parse() -> void:
 	assert_almost(c.a, 128.0 / 255.0, 0.001, "alfa primeiro")
 	assert_almost(c.r, 1.0, 0.001, "vermelho")
 	assert_eq(OriginalEffect._vec(p["Gravitation"]), Vector3(0, -1, -2), "z invertido para o Godot")
+
+
+func test_original_bitmap_font() -> void:
+	var page := Image.create(512, 512, false, Image.FORMAT_RGBA8)
+	page.fill(Color(1, 0.8, 0.2))
+	var def := "Number 2\nCharRange 65 66\nChar 0 65 0.0 0.0 0.0625 0.101563 0.0 0.5 0.1\nChar 0 66 0.0625 0.0 0.125 0.101563 0.1 0.5 0.0\n"
+	var font := OriginalFont.build(def, func(_p: int) -> Image: return page)
+	assert_true(font != null, "fonte montada")
+	assert_eq(font.fixed_size, 52, "altura da célula (0,1016 × 512)")
+	assert_true(font.has_char(65) and font.has_char(66), "glifos A e B")
+	assert_gt(font.get_string_size("AB", HORIZONTAL_ALIGNMENT_LEFT, -1, 52).x, 50.0, "avanço dos glifos")

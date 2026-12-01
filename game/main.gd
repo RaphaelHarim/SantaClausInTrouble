@@ -245,6 +245,10 @@ func start_original_level(game: int, level_file: String, rules: CampaignRules = 
 		push_warning(w)
 	assets.warnings.clear()
 	var r := rules if rules else CampaignRules.new()
+	if rules == null:
+		# Fase avulsa: os pontos seguem o número da fase no arquivo (000 = fase 1).
+		var base := level_file.get_file().get_basename()
+		r.level_number = base.to_int() + 1 if base.is_valid_int() else 1
 	await _begin_session(_configure_original.bind(level, r, game, level_file),
 		start_original_level.bind(game, level_file, rules))
 
@@ -264,7 +268,14 @@ func _on_level_completed(level_score: int, game: int, level_file: String, rules:
 		"Pontos da fase: %d" % level_score,
 		"Pontuação total: %d" % rules.total_score,
 	])
-	var screen := ResultScreen.new()
+	var screen = _result_screen(game)
+	if screen is OriginalResultScreen:
+		# finish_level já avançou level_index: o número da fase concluída é ele.
+		var n := rules.level_number if rules.level_number > 0 else rules.level_index
+		screen.tally = {"presents": rules.presents_collected,
+			"presents_total": rules.presents_total, "present_value": CampaignRules.POINTS_PER_PRESENT * n,
+			"seconds": int(rules.get_time_left()), "second_value": CampaignRules.POINTS_PER_SECOND_LEFT * n,
+			"previous_total": rules.total_score - level_score}
 	if is_campaign and rules.level_index >= campaign_levels.size():
 		screen.title = "Campanha concluída!"
 		screen.buttons = [[&"menu", "Voltar ao menu"]]
@@ -283,7 +294,7 @@ func _on_level_completed(level_score: int, game: int, level_file: String, rules:
 
 
 func _on_game_over(reason: StringName, rules: CampaignRules) -> void:
-	var screen := ResultScreen.new()
+	var screen = _result_screen(campaign_game if rules == campaign_rules else _session_game())
 	screen.title = "Fim de jogo"
 	screen.lines = PackedStringArray(["O tempo acabou." if reason == &"time" else "Acabaram as vidas.",
 		"Pontuação total: %d" % rules.total_score])
@@ -296,16 +307,36 @@ func _on_game_over(reason: StringName, rules: CampaignRules) -> void:
 	await ScreenFader.fade_in(0.2)
 
 
+## Tela de resultado: no visual do original quando há arquivos do jogo.
+func _result_screen(game: int) -> Node:
+	var assets := get_assets(game) if game >= 0 else null
+	if assets:
+		var o := OriginalResultScreen.new()
+		o.assets = assets
+		return o
+	return ResultScreen.new()
+
+
+## Jogo da partida atual (pela origem dos sons da fase), ou -1.
+func _session_game() -> int:
+	if session and session.level and session.level.sound_source is OriginalAssets:
+		var id: String = (session.level.sound_source as OriginalAssets).game_id
+		for g: int in GameData.GAME_IDS:
+			if GameData.GAME_IDS[g] == id:
+				return g
+	return -1
+
+
 ## Campanhas terminadas (vencidas ou não) entram nos recordes se a pontuação
 ## couber no top 10; o nome é pedido na própria tela de resultado.
-func _offer_highscore(screen: ResultScreen, game: int, rules: CampaignRules) -> void:
+func _offer_highscore(screen: Node, game: int, rules: CampaignRules) -> void:
 	var id: String = GameData.GAME_IDS[game]
 	if not Highscores.qualifies(id, rules.total_score):
 		return
 	screen.name_prompt = "Novo recorde! Digite seu nome:"
 	screen.entered_name = Highscores.last_name
 	screen.chosen.connect(func(_c: StringName) -> void:
-		Highscores.add(id, screen.entered_name, rules.total_score, rules.difficulty))
+		Highscores.add(id, String(screen.get(&"entered_name")), rules.total_score, rules.difficulty))
 
 
 func _on_result_chosen(id: StringName, game: int, level_file: String) -> void:

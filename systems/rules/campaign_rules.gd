@@ -15,6 +15,9 @@ const PRESETS := {
 	Difficulty.HARD: {"lives": 2, "time": 320.0, "savepoints": false, "snowballs": true, "air_jumps": 1, "all_presents": true, "air_jump_penalty": false},
 	Difficulty.VERY_HARD: {"lives": 1, "time": 200.0, "savepoints": false, "snowballs": true, "air_jumps": 1, "all_presents": true, "air_jump_penalty": true},
 }
+## Pontos do original (conferidos no vídeo da campanha): cada presente vale
+## 10 × número da fase e cada segundo restante 2 × número da fase
+## (fase 1: 80 × 10 + 235 s × 2 = 1270; fase 2: × 20 e × 4; fase 3: × 30 e × 6).
 const POINTS_PER_PRESENT := 10
 const POINTS_PER_SECOND_LEFT := 2
 const AIR_JUMP_TIME_PENALTY := 5.0
@@ -28,6 +31,8 @@ var presents_total := 0
 var presents_collected := 0
 var total_score := 0
 var level_index := 0
+## Número da fase para os multiplicadores de pontos (0 = level_index + 1).
+var level_number := 0
 
 
 func _init(p_difficulty: Difficulty = Difficulty.NORMAL) -> void:
@@ -98,5 +103,20 @@ func finish_level() -> int:
 	return score
 
 
+## Número da fase atual (1, 2, 3...).
+func current_level_number() -> int:
+	return level_number if level_number > 0 else level_index + 1
+
+
+## Valor de cada presente nesta fase.
+func present_value() -> int:
+	return POINTS_PER_PRESENT * current_level_number()
+
+
+## Valor de cada segundo restante nesta fase.
+func second_value() -> int:
+	return POINTS_PER_SECOND_LEFT * current_level_number()
+
+
 func level_score() -> int:
-	return presents_collected * POINTS_PER_PRESENT + int(get_time_left()) * POINTS_PER_SECOND_LEFT
+	return presents_collected * present_value() + int(get_time_left()) * second_value()
