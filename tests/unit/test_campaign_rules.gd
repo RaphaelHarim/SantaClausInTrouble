@@ -67,3 +67,19 @@ func test_sc1_profile_matches_original_executable() -> void:
 	p = p.duplicate()
 	p.air_jumps = 2
 	assert_almost(p.get_air_jump_velocity(2), 5.5, 0.01, "fácil: cada pulo no ar com o impulso do original")
+
+func test_original_score_multiplies_by_level_number() -> void:
+	# Fase 1 do vídeo original: 80 presentes, 235 s restantes = 800 + 470 = 1270.
+	var r := CampaignRules.new()
+	r.begin_level(80)
+	for i in 80:
+		r.collect_present()
+	r.tick(r.level_time - 235.0)
+	assert_eq(r.level_score(), 1270, "fase 1: ×10 e ×2")
+	assert_eq(r.finish_level(), 1270, "soma ao total")
+	r.begin_level(96)
+	for i in 96:
+		r.collect_present()
+	r.tick(r.level_time - 289.0)
+	assert_eq(r.present_value(), 20, "fase 2: presente ×20")
+	assert_eq(r.level_score(), 96 * 20 + 289 * 4, "fase 2 do vídeo: 1920 + 1156 = 3076")

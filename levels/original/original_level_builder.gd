@@ -365,11 +365,26 @@ static func add_sky(level: Level, assets: OriginalAssets) -> void:
 static func add_lighting(level: Level) -> void:
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color(0.05, 0.07, 0.16)
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.62, 0.66, 0.8)
-	env.ambient_light_energy = 0.75
-	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.background_color = Color(0.02, 0.02, 0.05)
+	# Como no original (vídeo da campanha): laterais das plataformas azuis e
+	# topos neutros. A luz ambiente vem de um "céu" azul no horizonte e escuro
+	# no alto (só para iluminar; o fundo continua sendo a cor e o céu do jogo).
+	var sky_mat := ProceduralSkyMaterial.new()
+	sky_mat.sky_top_color = Color(0.1, 0.1, 0.14)
+	sky_mat.sky_horizon_color = Color(0.42, 0.44, 1.0)
+	sky_mat.ground_horizon_color = Color(0.42, 0.44, 1.0)
+	sky_mat.ground_bottom_color = Color(0.08, 0.08, 0.2)
+	sky_mat.sky_curve = 0.25
+	sky_mat.ground_curve = 0.25
+	sky_mat.sun_angle_max = 0.0
+	var sky := Sky.new()
+	sky.sky_material = sky_mat
+	env.sky = sky
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	env.ambient_light_sky_contribution = 1.0
+	env.ambient_light_energy = 1.0
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
+	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 	# O config.txt original liga a neblina (UseFog 1): neblina por distância.
 	env.fog_enabled = true
 	env.fog_mode = Environment.FOG_MODE_DEPTH
@@ -383,9 +398,9 @@ static func add_lighting(level: Level) -> void:
 	level.add_child(we)
 	var sun := DirectionalLight3D.new()
 	sun.name = "Light"
-	sun.light_energy = 0.9
-	sun.light_color = Color(1.0, 0.96, 0.9)
+	sun.light_energy = 0.85
+	sun.light_color = Color(1.0, 0.98, 0.95)
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 80.0
-	sun.rotation_degrees = Vector3(-55, -30, 0)
+	sun.rotation_degrees = Vector3(-78, -30, 0)
 	level.add_child(sun)

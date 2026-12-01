@@ -16,7 +16,13 @@ signal game_over(reason: StringName)
 const SANTA_SCENE := preload("res://characters/santa/santa.tscn")
 const CAMERA_SCENE := preload("res://systems/camera/camera_rig.tscn")
 
-## Sons originais (sfx.txt do SC1) por evento.
+## Número de cada evento na tabela sfx.txt (o mesmo no SC1 e no SC2; os nomes
+## dos arquivos mudam, ex.: present.wav / present_01.wav).
+const SFX_IDS := {
+	&"click": 0, &"present": 1, &"jumper": 2, &"jump": 3, &"dying": 5, &"score": 6,
+	&"savepoint": 13, &"extralife": 14,
+}
+## Reserva por nome (sfx.txt ausente) e eventos sem id comum.
 const SFX := {
 	&"jump": "sfx\\jump01.wav", &"jumper": "sfx\\jumper01.wav", &"present": "sfx\\present.wav",
 	&"extralife": "sfx\\extralife.wav", &"savepoint": "sfx\\waypoint.wav", &"dying": "sfx\\dying01.wav",
@@ -65,6 +71,8 @@ func _ready() -> void:
 	hud = GameHud.new()
 	hud.rules = rules
 	hud.level_title = level.display_name
+	if level.sound_source is OriginalAssets:
+		hud.assets = level.sound_source
 	add_child(hud)
 
 	pause_menu = PauseMenu.new()
@@ -84,6 +92,10 @@ func _ready() -> void:
 		rules.begin_level(int(level.get_meta(&"present_count", 0)))
 		if rules.snowballs_enabled():
 			_enable_snowballs(level)
+		# "LEVEL 1" grande no início, como no original.
+		var custom := String(level.level_id).begins_with("custom:")
+		hud.level_number = rules.current_level_number()
+		hud.show_banner(level.display_name.to_upper() if custom else "FASE %d" % rules.current_level_number())
 	Events.pickup_touched.connect(_on_pickup_touched)
 	Events.player_hurt.connect(_on_player_hurt)
 	Events.level_exit_reached.connect(_on_exit_reached)
@@ -274,9 +286,16 @@ static func _enable_snowballs(node: Node) -> void:
 
 
 func play_sound(id: StringName) -> void:
-	if level.sound_source == null or not SFX.has(id):
+	if level.sound_source == null:
 		return
-	var stream: AudioStream = level.sound_source.get_sound(SFX[id])
+	var path := ""
+	if SFX_IDS.has(id) and level.sound_source.has_method(&"get_sound_path"):
+		path = level.sound_source.get_sound_path(SFX_IDS[id])
+	if path == "":
+		path = SFX.get(id, "")
+	if path == "":
+		return
+	var stream: AudioStream = level.sound_source.get_sound(path)
 	if stream:
 		var p := AudioStreamPlayer.new()
 		p.stream = stream

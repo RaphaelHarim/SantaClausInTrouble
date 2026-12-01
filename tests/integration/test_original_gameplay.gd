@@ -296,3 +296,25 @@ func test_modern_option_keeps_free_camera() -> void:
 	Events.settings_changed.emit()
 	await physics_frames(2)
 	assert_true(session.camera_rig.classic, "ligar a opção troca a câmera na hora")
+
+
+func test_original_hud_and_result_screen() -> void:
+	await _start([["PRESENT A", Vector3(6, 0, 0), Vector3.ZERO]])
+	# O jogo sintético não tem gui\\big_font.txt: o HUD cai no visual moderno.
+	assert_false(session.hud._original, "sem a fonte do jogo, HUD moderno")
+	var r := OriginalResultScreen.new()
+	r.assets = session.level.sound_source
+	r.title = "Fase concluída!"
+	r.buttons = [[&"next", "Próxima fase"]]
+	r.tally = {"presents": 80, "presents_total": 80, "present_value": 10, "seconds": 235, "second_value": 2, "previous_total": 0}
+	world.add_child(r)
+	await physics_frames(2)
+	assert_eq(r._values["points"].text, "0", "contagem começa do zero")
+	r.finish_tally()
+	assert_eq(r._values["points"].text, "1270", "pontos do vídeo original")
+	assert_eq(r._details["presents_d"].text, "80 x 10 = 800", "linha de presentes")
+	assert_eq(r._details["time_d"].text, "235 s x 2 = 470", "linha de tempo")
+	var got := []
+	r.chosen.connect(func(id: StringName) -> void: got.append(id))
+	r._choose(&"next")
+	assert_eq(got, [&"next"], "botão escolhido")

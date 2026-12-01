@@ -117,6 +117,10 @@ func _build_ui() -> void:
 	_ui.theme = UiTheme.get_theme()
 	_ui.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	layer.add_child(_ui)
+	var font := OriginalFont.big_font(_menu_assets, UiTheme.get_theme().default_font) if _menu_assets else null
+	if font and _menu_assets.get_texture("sc"):
+		_build_original_ui(font)
+		return
 	var shade := ColorRect.new()
 	shade.color = Color(0.02, 0.03, 0.09, 0.55)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
@@ -148,24 +152,13 @@ func _build_ui() -> void:
 	_menu = VBoxContainer.new()
 	_menu.add_theme_constant_override("separation", 10)
 	col.add_child(_menu)
-	var entries := [
-		["Santa Claus in Trouble — Campanha original", _on_campaign.bind(GameData.Game.SC1)],
-		["Santa Claus in Trouble 2 — Segunda aventura", _on_campaign.bind(GameData.Game.SC2)],
-		["Fases personalizadas", custom_levels_requested.emit],
-		["Editor de fases", editor_requested.emit],
-		["Recordes", _show_overlay.bind("scores")],
-		["Configurações", _show_overlay.bind("settings")],
-		["Arquivos dos jogos", files_requested.emit],
-		["Créditos", _show_overlay.bind("credits")],
-		["Sair", quit_requested.emit],
-	]
 	var delay := 0.0
-	for e: Array in entries:
+	for e: Array in _entries():
 		var b := Button.new()
 		b.text = e[0]
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.custom_minimum_size = Vector2(0, 56)
-		b.pressed.connect(e[1])
+		b.pressed.connect(e[2])
 		_menu.add_child(b)
 		b.modulate.a = 0.0
 		var tw := b.create_tween()
@@ -177,6 +170,116 @@ func _build_ui() -> void:
 	_message = AcceptDialog.new()
 	_message.title = "Santa Claus in Trouble"
 	_ui.add_child(_message)
+
+
+## Itens do menu: [texto moderno, texto no estilo do original, ação].
+func _entries() -> Array:
+	return [
+		["Santa Claus in Trouble — Campanha original", "CAMPANHA ORIGINAL", _on_campaign.bind(GameData.Game.SC1)],
+		["Santa Claus in Trouble 2 — Segunda aventura", "SEGUNDA AVENTURA", _on_campaign.bind(GameData.Game.SC2)],
+		["Fases personalizadas", "FASES PERSONALIZADAS", custom_levels_requested.emit],
+		["Editor de fases", "EDITOR DE FASES", editor_requested.emit],
+		["Recordes", "RECORDES", _show_overlay.bind("scores")],
+		["Configurações", "AJUSTES", _show_overlay.bind("settings")],
+		["Arquivos dos jogos", "ARQUIVOS DOS JOGOS", files_requested.emit],
+		["Créditos", "CRÉDITOS", _show_overlay.bind("credits")],
+		["Sair", "SAIR", quit_requested.emit],
+	]
+
+
+## Visual do menu do jogo original (vídeo da campanha): faixa "CDV FunLine" no
+## alto, logo do jogo, opções na fonte dourada embaixo à esquerda (laranja ao
+## passar o mouse) e logo da Joymania no canto. Tudo lido da cópia do jogador.
+func _build_original_ui(font: Font) -> void:
+	var sc := _menu_assets.get_texture("sc")
+	var bar := ColorRect.new()
+	bar.color = Color(0.04, 0.04, 0.05)
+	bar.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	bar.offset_bottom = 66
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ui.add_child(bar)
+	var funline := _atlas(sc, Rect2(0, 0, 418, 42), Vector2(627, 63))
+	funline.position = Vector2(0, 2)
+	_ui.add_child(funline)
+	var cdv := _atlas(sc, Rect2(300, 44, 118, 44), Vector2(177, 66))
+	_ui.add_child(cdv)
+	cdv.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	cdv.offset_left = -197
+	cdv.offset_right = -20
+	cdv.offset_bottom = 66
+	var logo := _atlas(sc, Rect2(0, 90, 458, 166), Vector2(596, 216))
+	logo.position = Vector2(24, 80)
+	_ui.add_child(logo)
+	var sub := Label.new()
+	sub.text = "Reimagined"
+	sub.add_theme_font_override("font", font)
+	sub.add_theme_font_size_override("font_size", 34)
+	sub.position = Vector2(372, 286)
+	sub.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ui.add_child(sub)
+	var joy_tex := _menu_assets.get_texture("joymania")
+	if joy_tex:
+		var joy := _atlas(joy_tex, Rect2(4, 6, 248, 58), Vector2(248, 58))
+		_ui.add_child(joy)
+		joy.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+		joy.offset_left = -268
+		joy.offset_top = -78
+		joy.offset_right = -20
+		joy.offset_bottom = -20
+	var copy := Label.new()
+	copy.text = "Jogo original (c) 2002 CDV Software Entertainment AG / Joymania Development"
+	copy.add_theme_font_size_override("font_size", 18)
+	copy.add_theme_color_override("font_color", Color(0.8, 0.8, 0.85, 0.8))
+	_ui.add_child(copy)
+	copy.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	copy.offset_left = 24
+	copy.offset_top = -34
+	copy.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	OriginalCursor.apply(_menu_assets)
+	_menu = VBoxContainer.new()
+	_menu.add_theme_constant_override("separation", -6)
+	_ui.add_child(_menu)
+	_menu.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	_menu.offset_left = 28
+	_menu.offset_bottom = -52
+	_menu.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	var delay := 0.0
+	for e: Array in _entries():
+		var b := Button.new()
+		b.text = e[1]
+		b.flat = true
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.add_theme_font_override("font", font)
+		b.add_theme_font_size_override("font_size", 42)
+		for state in ["font_hover_color", "font_focus_color", "font_hover_pressed_color", "font_pressed_color"]:
+			b.add_theme_color_override(state, Color(1.0, 0.42, 0.25))
+		b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+		b.pressed.connect(e[2])
+		_menu.add_child(b)
+		b.modulate.a = 0.0
+		var tw := b.create_tween()
+		tw.tween_interval(delay)
+		tw.tween_property(b, "modulate:a", 1.0, 0.35)
+		delay += 0.05
+	(_menu.get_child(0) as Button).call_deferred(&"grab_focus")
+	_build_difficulty_panel()
+	_message = AcceptDialog.new()
+	_message.title = "Santa Claus in Trouble"
+	_ui.add_child(_message)
+
+
+static func _atlas(tex: Texture2D, region: Rect2, size: Vector2) -> TextureRect:
+	var at := AtlasTexture.new()
+	at.atlas = tex
+	at.region = region
+	var r := TextureRect.new()
+	r.texture = at
+	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	r.stretch_mode = TextureRect.STRETCH_SCALE
+	r.size = size
+	r.custom_minimum_size = size
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return r
 
 
 func _build_difficulty_panel() -> void:
