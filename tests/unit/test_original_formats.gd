@@ -155,3 +155,33 @@ func test_original_bitmap_font() -> void:
 	assert_eq(font.fixed_size, 52, "altura da célula (0,1016 × 512)")
 	assert_true(font.has_char(65) and font.has_char(66), "glifos A e B")
 	assert_gt(font.get_string_size("AB", HORIZONTAL_ALIGNMENT_LEFT, -1, 52).x, 50.0, "avanço dos glifos")
+
+
+static func _ico_8bpp() -> PackedByteArray:
+	# Ícone 4×4, 8 bits, paleta de 2 cores (0 = vermelho, 1 = azul); máscara
+	# AND deixa o pixel do canto (0, 0) transparente.
+	var dib := StreamPeerBuffer.new()
+	dib.put_u32(40); dib.put_32(4); dib.put_32(8); dib.put_u16(1); dib.put_u16(8)
+	dib.put_u32(0); dib.put_u32(0); dib.put_32(0); dib.put_32(0); dib.put_u32(2); dib.put_u32(0)
+	dib.put_data(PackedByteArray([0, 0, 255, 0, 255, 0, 0, 0]))  # BGRA: vermelho, azul
+	for y in 4:  # de baixo para cima: linha de cima (y=3 na leitura) é a última
+		dib.put_data(PackedByteArray([0, 1, 0, 0]) if y == 3 else PackedByteArray([0, 0, 0, 0]))
+	for y in 4:
+		dib.put_data(PackedByteArray([0x80, 0, 0, 0]) if y == 3 else PackedByteArray([0, 0, 0, 0]))
+	var body := dib.data_array
+	var ico := StreamPeerBuffer.new()
+	ico.put_u16(0); ico.put_u16(1); ico.put_u16(1)
+	ico.put_u8(4); ico.put_u8(4); ico.put_u8(0); ico.put_u8(0); ico.put_u16(1); ico.put_u16(8)
+	ico.put_u32(body.size()); ico.put_u32(22)
+	ico.put_data(body)
+	return ico.data_array
+
+
+func test_ico_reader() -> void:
+	var img := IcoFile.load_largest(_ico_8bpp())
+	assert_true(img != null, "ícone lido")
+	assert_eq(img.get_size(), Vector2i(4, 4), "tamanho")
+	assert_almost(img.get_pixel(0, 0).a, 0.0, 0.01, "máscara AND: transparente")
+	assert_almost(img.get_pixel(1, 0).b, 1.0, 0.01, "linha de cima: azul (índice 1)")
+	assert_almost(img.get_pixel(1, 3).r, 1.0, 0.01, "demais: vermelho (índice 0)")
+	assert_true(IcoFile.load_largest(PackedByteArray([1, 2, 3])) == null, "lixo recusado")

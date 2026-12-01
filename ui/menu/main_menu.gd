@@ -236,6 +236,7 @@ func _build_original_ui(font: Font) -> void:
 	copy.offset_top = -34
 	copy.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	OriginalCursor.apply(_menu_assets)
+	OriginalUi.apply_window_icon(_menu_assets)
 	_menu = VBoxContainer.new()
 	_menu.add_theme_constant_override("separation", -6)
 	_ui.add_child(_menu)
