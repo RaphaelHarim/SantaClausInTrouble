@@ -29,6 +29,8 @@ var _waiting_pad := false
 var _wait_label: Label
 var _bind_list: VBoxContainer
 var _tabs: TabContainer
+## Arquivos do jogo para o visual do original (null = visual do projeto).
+var _original: OriginalAssets
 
 
 func _ready() -> void:
@@ -44,13 +46,26 @@ func _ready() -> void:
 	add_child(center)
 	var col := VBoxContainer.new()
 	col.custom_minimum_size = Vector2(1100, 760)
-	center.add_child(col)
-	var title := Label.new()
-	title.text = "Configurações"
-	title.theme_type_variation = &"TitleLabel"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	col.add_child(title)
+	# Com os arquivos do jogo: painel do original (moldura dourada, ícone do
+	# jogo e título na fonte dourada), como a tela "Options" de 2002.
+	_original = OriginalUi.assets()
+	if _original and OriginalUi.font(_original):
+		dim.color.a = 0.6
+		var frame := OriginalUi.frame(_original, 52, 30)
+		center.add_child(frame)
+		OriginalUi.frame_body(frame).add_child(col)
+		col.add_child(OriginalUi.title_row(_original, "AJUSTES", 60))
+	else:
+		_original = null
+		center.add_child(col)
+		var title := Label.new()
+		title.text = "Configurações"
+		title.theme_type_variation = &"TitleLabel"
+		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		col.add_child(title)
 	_tabs = TabContainer.new()
+	if _original:
+		_tabs.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	col.add_child(_tabs)
 	_build_audio()
@@ -60,12 +75,15 @@ func _ready() -> void:
 	var bottom := HBoxContainer.new()
 	bottom.alignment = BoxContainer.ALIGNMENT_CENTER
 	col.add_child(bottom)
-	var reset := Button.new()
-	reset.text = "Restaurar padrões"
+	var reset := OriginalUi.gold_button(_original, "RESTAURAR", 42) if _original else Button.new()
+	if not _original:
+		reset.text = "Restaurar padrões"
+	reset.tooltip_text = "Restaurar padrões"
 	reset.pressed.connect(_on_reset)
 	bottom.add_child(reset)
-	var back := Button.new()
-	back.text = "Voltar"
+	var back := OriginalUi.gold_button(_original, "VOLTAR", 42) if _original else Button.new()
+	if not _original:
+		back.text = "Voltar"
 	back.pressed.connect(close)
 	bottom.add_child(back)
 	back.call_deferred(&"grab_focus")

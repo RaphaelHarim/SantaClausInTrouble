@@ -45,6 +45,10 @@ add_game() {  # $1 = sc1|sc2, $2 = pasta de origem
   [ -n "$xpk" ] || { echo "xmas.xpk não encontrado em: $src" >&2; exit 1; }
   mkdir -p "$P/gamedata/$id"
   cp "$xpk" "$P/gamedata/$id/xmas.xpk"
+  # Ícone do jogo (Game.ico): ícone da janela e do executável pessoal.
+  for ic in Game.ico game.ico GAME.ICO; do
+    [ -f "$src/$ic" ] && cp "$src/$ic" "$P/gamedata/$id/Game.ico" && break
+  done
   if [ -d "$src/music" ]; then
     mkdir -p "$P/gamedata/$id/music"
     for w in "$src/music"/*.wav "$src/music"/*.WAV; do
@@ -62,6 +66,12 @@ add_game() {  # $1 = sc1|sc2, $2 = pasta de origem
 # Preset só desta cópia: inclui gamedata/ (o preset público o exclui).
 sed -i 's#^include_filter=""#include_filter="gamedata/*"#; s#, gamedata/\*##' "$P/export_presets.cfg"
 sed -i 's#^application/product_name="\(.*\)"#application/product_name="\1 (cópia pessoal)"#' "$P/export_presets.cfg"
+for id in sc1 sc2; do
+  if [ -f "$P/gamedata/$id/Game.ico" ]; then
+    sed -i "s#^application/icon=\".*\"#application/icon=\"res://gamedata/$id/Game.ico\"#" "$P/export_presets.cfg"
+    break
+  fi
+done
 
 "$GODOT" --headless --path "$P" --import >/dev/null 2>&1 || true
 "$GODOT" --headless --path "$P" --export-release "Windows Desktop" "$OUT"

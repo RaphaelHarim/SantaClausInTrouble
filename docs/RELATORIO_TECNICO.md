@@ -690,3 +690,20 @@ O formato da fonte (engenharia reversa própria) é
 altura da célula, o espaço à esquerda, a largura e o espaço à direita. A fonte
 não tem "ã" nem "õ", que caem na fonte de reserva. Por isso os textos no
 estilo original evitam essas letras (ex.: "AJUSTES" no menu).
+
+### Recordes, Ajustes e ícone do jogo
+
+- **Recordes** e **Ajustes** usam o painel do original quando os arquivos do
+  jogo estão disponíveis (`OriginalUi`):
+  - moldura dourada de `gui2.tga`;
+  - título na fonte dourada, com o **ícone do jogo** ao lado;
+  - nos Recordes, a lista numerada com o nome entre asteriscos e os pontos
+    em verde, como no painel "HIGHSCORES" de 2002.
+
+  Nos Ajustes, as abas e os controles por dentro continuam os mesmos.
+- **Ícone do jogo**: `Game.ico` da pasta do jogo original (ao lado do
+  `xmas.xpk`), lido com um leitor próprio de `.ico` (`IcoFile`: BMP de
+  4/8/24/32 bits com máscara AND, ou PNG embutido). Ele aparece nos títulos
+  e como ícone da janela. No executável pessoal (`tools/build_personal.sh`)
+  vira também o ícone do `.exe`. Não entra no repositório nem no build
+  público.
