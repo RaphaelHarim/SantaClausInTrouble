@@ -35,6 +35,22 @@ extends Node3D
 @export var auto_align_delay := 1.3
 @export var auto_align_rate := 1.4
 
+## Câmera clássica dos jogos originais (executável do SC1, modo 0): fica num
+## deslocamento fixo (0; 3; −6,5) a partir do ponto 1 m acima do Papai Noel,
+## acompanha a direção dele (taxa 5/s), inclina mais 25° enquanto ele está no
+## ar (40°/s) e usa campo de visão vertical de 0,9 rad. Usada com o controle
+## clássico (tanque); o mouse gira o Papai Noel, não a câmera.
+const CLASSIC_OFFSET := Vector2(3.0, 6.5)      # altura, distância para trás
+const CLASSIC_TARGET_OFFSET := Vector3(0.0, 1.0, 0.0)
+const CLASSIC_YAW_RATE := 5.0
+const CLASSIC_AIR_TILT_DEG := 25.0
+const CLASSIC_TILT_RATE_DEG := 40.0
+const CLASSIC_FOV_DEG := 51.566  # 0,9 rad
+
+var classic := false
+var _classic_tilt := 0.0
+var _modern := {}
+
 var yaw := 0.0
 var pitch := 0.0
 var distance := 7.0
@@ -74,7 +90,8 @@ func snap_to_target(behind_yaw: float = NAN) -> void:
 		return
 	if not is_nan(behind_yaw):
 		yaw = behind_yaw
-		pitch = deg_to_rad(default_pitch_deg)
+		pitch = _classic_base_pitch() if classic else deg_to_rad(default_pitch_deg)
+		_classic_tilt = 0.0
 	var p := target.global_position + target_offset
 	_ref_y = p.y
 	global_position = p
@@ -82,11 +99,55 @@ func snap_to_target(behind_yaw: float = NAN) -> void:
 	spring_arm.spring_length = distance
 
 
+## Liga/desliga a câmera clássica (guarda e restaura os ajustes modernos).
+func set_classic(on: bool) -> void:
+	if on == classic:
+		return
+	classic = on
+	if on:
+		_modern = {"fov": camera.fov, "offset": target_offset, "distance": _target_distance}
+		camera.fov = CLASSIC_FOV_DEG
+		target_offset = CLASSIC_TARGET_OFFSET
+		_target_distance = CLASSIC_OFFSET.length()
+		distance = _target_distance
+		_classic_tilt = 0.0
+		pitch = _classic_base_pitch()
+	elif not _modern.is_empty():
+		camera.fov = _modern["fov"]
+		target_offset = _modern["offset"]
+		_target_distance = _modern["distance"]
+		pitch = deg_to_rad(default_pitch_deg)
+
+
+static func _classic_base_pitch() -> float:
+	return -atan2(CLASSIC_OFFSET.x, CLASSIC_OFFSET.y)
+
+
+func _process_classic(delta: float) -> void:
+	var behind := _yaw_behind_target()
+	yaw += angle_difference(yaw, behind) * (1.0 - exp(-CLASSIC_YAW_RATE * delta))
+	var airborne := target is CharacterBody3D and not (target as CharacterBody3D).is_on_floor()
+	var tilt_goal := deg_to_rad(CLASSIC_AIR_TILT_DEG) if airborne else 0.0
+	_classic_tilt = move_toward(_classic_tilt, tilt_goal, deg_to_rad(CLASSIC_TILT_RATE_DEG) * delta)
+	pitch = _classic_base_pitch() - _classic_tilt
+	distance = lerpf(distance, _target_distance, 1.0 - exp(-10.0 * delta))
+	spring_arm.spring_length = distance
+	_apply_rotation()
+	# Preso ao Papai Noel, sem atraso de posição (como no original).
+	global_position = target.get_global_transform_interpolated().origin + target_offset
+
+
 func reset_behind_target() -> void:
 	_reset_active = true
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if classic and event is InputEventMouseMotion:
+		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and target is Santa:
+			var rel_x := (event as InputEventMouseMotion).relative.x
+			var sens_x := deg_to_rad(GameSettings.mouse_sensitivity)
+			(target as Santa).add_turn(-rel_x * sens_x * (-1.0 if GameSettings.invert_camera_x else 1.0))
+		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		var rel := (event as InputEventMouseMotion).relative
 		var sens := deg_to_rad(GameSettings.mouse_sensitivity)
@@ -103,6 +164,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	if target == null or not is_instance_valid(target):
+		return
+	if classic:
+		_process_classic(delta)
 		return
 	var look := Input.get_vector(&"camera_left", &"camera_right", &"camera_up", &"camera_down")
 	if look != Vector2.ZERO:

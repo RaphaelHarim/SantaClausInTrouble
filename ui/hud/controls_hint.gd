@@ -3,6 +3,8 @@ extends CanvasLayer
 ## Dica discreta de controles no início da fase; some sozinha.
 
 @export var display_time := 7.0
+## Controle clássico (tanque) das fases originais.
+var classic := false
 
 var _label: Label
 
@@ -12,7 +14,10 @@ func _ready() -> void:
 	_label = Label.new()
 	_label.theme = UiTheme.get_theme()
 	_label.theme_type_variation = &"HintLabel"
-	_label.text = "WASD mover  •  Espaço pular  •  Shift correr  •  Mouse câmera  •  Esc pausa"
+	if classic:
+		_label.text = "W/S andar  •  A/D ou mouse girar  •  Espaço pular  •  Esc pausa  •  (controle clássico: mude em Configurações)"
+	else:
+		_label.text = "WASD mover  •  Espaço pular  •  Shift correr  •  Mouse câmera  •  Esc pausa"
 	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	_label.grow_horizontal = Control.GROW_DIRECTION_BOTH

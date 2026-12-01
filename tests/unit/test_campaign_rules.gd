@@ -55,12 +55,15 @@ func test_time_runs_out_and_air_jump_penalty() -> void:
 	assert_false(r.tick(196.0), "tempo esgotado")
 
 
-func test_air_jump_decay_profile() -> void:
+func test_sc1_profile_matches_original_executable() -> void:
+	# Valores lidos do SantaClausInTrouble.exe (ver relatório técnico).
 	var p := load("res://characters/santa/santa_movement_sc1.tres") as MovementProfile
-	assert_almost(p.get_jump_velocity(), 11.5, 0.02, "impulso do pulo original ≈ 11,5")
-	assert_almost(p.get_jump_gravity(), 19.62, 0.05, "gravidade original ≈ 2×9,81")
-	assert_almost(p.get_air_jump_velocity(1), p.get_jump_velocity() * 0.5, 0.001, "2º pulo = 50%")
+	assert_almost(p.get_jump_gravity(), 12.5, 0.01, "gravidade 12,5")
+	assert_almost(p.get_jump_velocity(), 7.5, 0.01, "impulso do pulo 7,5")
+	assert_almost(p.get_air_jump_velocity(1), 5.5, 0.01, "pulo no ar 5,5")
+	assert_almost(p.walk_speed, 5.0, 0.001, "velocidade máxima 5")
+	assert_almost(p.turn_speed_deg, 110.0, 0.001, "giro 110°/s")
+	assert_true(p.tank_controls, "controle clássico")
 	p = p.duplicate()
 	p.air_jumps = 2
-	assert_almost(p.get_air_jump_velocity(1), p.get_jump_velocity() * 2.0 / 3.0, 0.001, "pulo triplo: 2/3")
-	assert_almost(p.get_air_jump_velocity(2), p.get_jump_velocity() / 3.0, 0.001, "pulo triplo: 1/3")
+	assert_almost(p.get_air_jump_velocity(2), 5.5, 0.01, "fácil: cada pulo no ar com o impulso do original")

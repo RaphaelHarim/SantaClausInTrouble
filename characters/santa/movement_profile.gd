@@ -44,6 +44,16 @@ extends Resource
 ## (N - k) / N do pulo do chão (ex.: 2 pulos -> 100% e 50%).
 @export var air_jump_decay := false
 
+@export_group("Controle clássico (tanque)")
+## Controle dos jogos originais: esquerda/direita giram o Papai Noel e
+## frente/trás andam na direção para onde ele olha (a câmera vai atrás).
+## Só vale com a opção "Controles e câmera clássicos" ligada.
+@export var tank_controls := false
+## Giro máximo, aceleração e desaceleração do giro (graus/s, graus/s²).
+@export var turn_speed_deg := 110.0
+@export var turn_acceleration_deg := 3000.0
+@export var turn_deceleration_deg := 2000.0
+
 @export_group("Gelo")
 ## Fator de controle sobre gelo (atrito 1.0 no elements.txt): 0 = patina muito.
 @export var ice_control := 0.12

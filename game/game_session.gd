@@ -76,7 +76,9 @@ func _ready() -> void:
 	var debug := DebugOverlay.new()
 	debug.player = player
 	add_child(debug)
-	add_child(ControlsHint.new())
+	var hint := ControlsHint.new()
+	hint.classic = player.uses_tank_controls()
+	add_child(hint)
 
 	if rules:
 		rules.begin_level(int(level.get_meta(&"present_count", 0)))
@@ -90,14 +92,23 @@ func _ready() -> void:
 
 	_apply_quality()
 	Events.settings_changed.connect(_apply_quality)
+	Events.settings_changed.connect(_apply_camera_style)
 
 	var spawn := level.get_spawn_transform()
 	player.teleport(spawn)
 	camera_rig.set_target(player)
+	_apply_camera_style()
 	camera_rig.snap_to_target(player.facing_yaw)
 	_capture_mouse(true)
 	Events.player_spawned.emit(player)
 	Events.level_started.emit(level)
+
+
+## Câmera clássica (perseguição do original) quando o Papai Noel usa o
+## controle clássico; senão, a câmera moderna.
+func _apply_camera_style() -> void:
+	if camera_rig and player:
+		camera_rig.set_classic(player.uses_tank_controls())
 
 
 ## Aplica a qualidade gráfica ao ambiente da fase (SSAO, brilho, sombras).

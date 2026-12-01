@@ -580,3 +580,67 @@ Proteções contra publicar esses dados por engano:
 - `gamedata/` no `.gitignore`;
 - `gamedata/*` excluído do preset público;
 - o workflow de release falha se a pasta existir.
+
+## Física, câmera e animações do executável original (SC1)
+
+Depois do retorno do jogador ("está muito rápido e a câmera está estranha"),
+os valores foram lidos do próprio `SantaClausInTrouble.exe` (x86, 2002) por
+desmontagem. Nenhuma das constantes que usávamos do ReverseSanta (9,81 / 19,62
+/ 11,5 / 17,5) existe no executável: eram estimativas da reimplementação.
+
+**Jogador** (classe criada em `0x40c7fa`, construtor `0x403d70`, física
+`0x404320`, controle `0x404a10`):
+
+| | Original | Antes (ReverseSanta) |
+|---|---|---|
+| Gravidade | 12,5 m/s² (`0x404424`) | 19,62 |
+| Pulo | +7,5 m/s → 2,25 m, ápice 0,6 s | 11,5 → 3,37 m |
+| Pulo no ar | zera a vertical, +5,5 m/s (1,21 m), 1 vez | 50% do pulo |
+| Velocidade máxima | 5 m/s (campo `+0x40`) | 6 |
+| Andar | força 150 na direção do Papai Noel, limitada a 5 | — |
+| Frear | 5 m/s² sem tecla + atrito do chão (10; gelo 1) | 45 |
+| Giro | ±3000°/s² até 110°/s; solta: 2000°/s² | relativo à câmera |
+| Mouse | gira o Papai Noel | gira a câmera |
+| Escala do modelo | 0,015 | 0,014 |
+
+**Animações** (`0x404850`): andar, pular, ápice, queda e "olhar em volta" a
+**0,5×**; parado a 1,0×; transições de 0,1–0,3 s. Os inimigos animados
+também tocam a 0,5× (`0x4095d7`). O tempo é convertido em ticks com 4800/s,
+o mesmo valor que usávamos.
+
+**Câmera** (`0x4033a0`, modo escolhido pelo estado do jogo em `0x40caa0`):
+- **jogando (modo 0)**: ponto de mira 1 m acima do Papai Noel. A câmera fica
+  no deslocamento (0; 3; −6,5) girado pela direção dele, e sua direção segue
+  a dele com taxa 5/s. Enquanto ele está no ar, inclina mais 25° (40°/s).
+  Campo de visão vertical de 0,9 rad (≈ 52°);
+- modos 1/2: câmera diagonal (±1, 1, ±1) × distância (3–200, padrão 6), do
+  editor interno dos desenvolvedores;
+- modo 3: cena com campo de visão de 1,4 rad;
+- modo 4: órbita da cena final (fase 010).
+
+**Implementação.** Novo modo "Controles e câmera clássicos" (Configurações →
+Câmera; ligado por padrão nas fases originais e nas fases personalizadas com o
+cenário original):
+- perfil `santa_movement_sc1.tres` com os valores acima;
+- controle "tanque" (`Santa.uses_tank_controls`);
+- `CameraRig.set_classic`;
+- animações a 0,5×.
+
+Desligando a opção, voltam o controle relativo à câmera e a câmera livre, já
+com a física do original. Também foi corrigido `OriginalModel.play`: a
+velocidade ia para `custom_speed` na primeira vez e para `speed_scale` nas
+seguintes, e as duas se multiplicavam.
+
+**Em aberto.** No modo 0, depois de 20 s seguidos jogando, o código troca para
+uma segunda câmera, mais próxima: deslocamento (0; 2,2; −3) girado pela
+direção + 90°, com aproximação a 4 m/s. Do jeito que a desmontagem está
+lida, isso daria uma vista lateral, o que não parece certo. Por isso só a
+primeira câmera foi implementada, até confirmar no jogo original.
+
+**Testes**: 124. O teste do perfil confere os valores do executável. O teste
+do modo clássico confere:
+- o giro de 110°/s;
+- o andar para a frente a 5 m/s;
+- a câmera atrás do Papai Noel;
+- o pulo de 2,25 m;
+- a inclinação da câmera no ar.

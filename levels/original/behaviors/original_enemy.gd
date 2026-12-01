@@ -21,6 +21,7 @@ extends Node3D
 enum Behavior { PATROL, HOPPER, FLYER, SHUTTLE, PATH, SHOOTER, CHASER, STATIC }
 
 const LOOKAHEAD := 1.5
+const ANIM_SPEED := 0.5
 const WORLD_MASK := 1
 
 var behavior: Behavior = Behavior.PATROL
@@ -123,7 +124,8 @@ func _physics_process(delta: float) -> void:
 			moving = _hopping
 		elif behavior == Behavior.STATIC:
 			moving = false
-		animated.play(walk_clip if moving else idle_clip, 0.2)
+		# O original toca as animações dos inimigos a 0,5× (0x4095d7).
+		animated.play(walk_clip if moving else idle_clip, 0.2, ANIM_SPEED)
 
 
 func _patrol(delta: float) -> void:
