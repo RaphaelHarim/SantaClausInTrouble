@@ -731,3 +731,35 @@ abaixo do chão da fase), o original toca o som 5 (`dying01.wav`, o grito),
 troca para a animação 8 e tira a vida 1,5 s depois. O nosso jogo faz o
 mesmo: `Level.void_height` = chão mais baixo − 1 m, e `VOID_FALL_TIME` =
 1,5 s na `GameSession`.
+
+## Inimigos e NPCs como no original (corvos, trolls, bonecos de neve)
+
+Comportamento e sons conferidos no executável do SC1 (rotinas de inimigo em
+0x409940–0x4099f3, tabela `sfx.txt`) e no vídeo da campanha:
+
+| Personagem | Movimento | Som (regra do original) | Alcance 3D (sfx.txt) |
+|---|---|---|---|
+| Troll | anda de bloco em bloco | a cada bloco andado, 3 em 8 de chance de `goblin01–03` | 55 |
+| Boneco de neve | **salta** de bloco em bloco, arco de `JUMPHEIGHT` (4 m), reiniciando a animação de pulo | `snow01` em **todo** salto | 80 |
+| Corvo (RABE ELEVATOR) | vai e volta no trajeto | `crow01–03` (1 em 2) nas pontas do trajeto | 70 |
+| Corvo andando (RABE) | anda de bloco em bloco, 1 m acima do chão (`VERTICALOFFSET`) | `crow01–03`, 3 em 8 por bloco (desvio documentado: o original usa o grunhido para todo andador) | 70 |
+
+- Os sons deixaram de ser de um relógio aleatório: são ligados aos eventos
+  (passo, salto, ponta do trajeto). O SC2 continua com sons de ambiente em
+  intervalos, como nas suas fichas `SOUND`.
+- O salto procura a próxima peça **na mesma altura** a 3 m (depois 2 e 4 m), nas
+  quatro direções, como o original ("plataforma na mesma altura a até 4 m").
+- `OriginalModel.restart()` reinicia a animação em cada salto;
+  `OriginalAssets.get_sound_range*()` lê o alcance (4º campo de `Add3DSFX`).
+- Conferido em todas as fases reais do SC1: 83 trolls, 20 bonecos de neve, 96 corvos de
+  trajeto e 2 corvos andando; em 20 s de simulação todos os bonecos de neve
+  saltaram (≈15 saltos cada) e os trolls grunhiram.
+
+### No editor
+
+"Comportamento" dos inimigos (índices fixos, fases salvas continuam valendo):
+Padrão do elemento (as regras acima) · Patrulha · Perseguir o jogador ·
+Voar em círculos · Vai e volta (A↔B) · **Pular de bloco em bloco** · **Parado**.
+Novo campo **Altura do salto (m)**. Os sons e animações valem também no teste
+da fase. "Perseguir o jogador" agora usa o perseguidor real (antes era o salto
+aproximado) e arremessa bolas de neve quando marcado.

@@ -16,6 +16,7 @@ var _sounds := {}      # caminho -> AudioStream
 var _models := {}      # caminho -> OriginalModel.Template (ou null)
 var _music: AudioStream
 var _sound_table := {}  # id (sfx.txt) -> caminho
+var _sound_range := {}  # id -> alcance 3D (4º campo de Add3DSFX)
 var _material_friction := {}  # SC2 data\materials.txt: nome -> atrito estático
 var _material_elasticity := {}  # nome -> elasticidade (restituição do PhysX)
 var _music_task := -1
@@ -31,6 +32,8 @@ func _init(p_archive: XpkArchive, p_game_id: String) -> void:
 		var tok := ElementDefinitions.tokenize(line)
 		if tok.size() >= 3 and tok[0].begins_with("Add") and tok[1].is_valid_int():
 			_sound_table[tok[1].to_int()] = tok[2]
+			if tok[0] == "Add3DSFX" and tok.size() >= 5:
+				_sound_range[tok[1].to_int()] = tok[4].to_float()
 
 
 ## Atrito estático de um material do SC2 (1.1 = "Standard" se desconhecido).
@@ -56,6 +59,19 @@ func _load_materials() -> void:
 			if tok.size() >= 6:
 				_material_elasticity[tok[1]] = tok[5].to_float()
 	_material_friction["__loaded"] = 0.0
+
+
+## Alcance 3D do som [param id] (sfx.txt), ou [param default].
+func get_sound_range(id: int, default: float = 60.0) -> float:
+	return _sound_range.get(id, default)
+
+
+## Alcance 3D do som de caminho [param path] (sfx.txt), ou [param default].
+func get_sound_range_for_path(path: String, default: float = 60.0) -> float:
+	for id: int in _sound_table:
+		if String(_sound_table[id]).to_lower() == path.to_lower():
+			return _sound_range.get(id, default)
+	return default
 
 
 ## Caminho do som de id [param id] da tabela sfx.txt ("" se não existir).

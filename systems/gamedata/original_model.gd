@@ -59,6 +59,17 @@ func play(index: int, blend: float = 0.15, speed: float = 1.0) -> bool:
 	return true
 
 
+## Toca [param index] desde o começo, mesmo se já estiver tocando
+## (ex.: cada salto do boneco de neve).
+func restart(index: int, blend: float = 0.05, speed: float = 1.0) -> bool:
+	if index < 0 or index >= animation_count:
+		return false
+	player.play(StringName("anim_%d" % index), blend)
+	player.seek(0.0, true)
+	player.speed_scale = speed
+	return true
+
+
 func get_length(index: int) -> float:
 	var a := player.get_animation(StringName("anim_%d" % index))
 	return a.length if a else 0.0

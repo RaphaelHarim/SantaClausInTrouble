@@ -11,7 +11,8 @@ const CATEGORIES: PackedStringArray = [
 ]
 const SURFACES: PackedStringArray = ["Pedras", "Pedra", "Tijolos", "Telhas", "Madeira", "Reboco", "Neve", "Gelo", "Ferro", "Madeira pintada", "Pinheiro"]
 const DIFFICULTIES: PackedStringArray = ["Fácil", "Normal", "Difícil", "Muito difícil"]
-const BEHAVIORS: PackedStringArray = ["Padrão do elemento", "Patrulha", "Perseguir o jogador", "Voar em círculos", "Vai e volta (A↔B)"]
+const BEHAVIORS: PackedStringArray = ["Padrão do elemento", "Patrulha", "Perseguir o jogador", "Voar em círculos", "Vai e volta (A↔B)",
+	"Pular de bloco em bloco", "Parado"]
 
 class Entry:
 	var id := ""
@@ -156,8 +157,10 @@ func _add_original_entries(assets: OriginalAssets, game: String, source: String)
 					cat = "Inimigos (%s)" % source
 					fields = [f_enum("behavior", "Comportamento", BEHAVIORS), f_float("speed", "Velocidade", 0.2, 15.0),
 						f_float("detection", "Área de detecção (m)", 1.0, 60.0, 0.5), f_vec("offset", "Patrulha até (relativo)"),
+						f_float("hop", "Altura do salto (m)", 0.5, 8.0, 0.5),
 						f_bool("snowballs", "Arremessa bolas de neve"), f_enum("min_difficulty", "Aparece a partir de", DIFFICULTIES)]
 					defaults = {"behavior": 0, "speed": el.speed, "detection": 14.0, "offset": Vector3(6, 0, 0),
+						"hop": el.jump_height if el.jump_height > 0.0 else (4.0 if upper.begins_with("SCHNEEMANN") else 2.0),
 						"snowballs": upper.begins_with("SCHNEEMANN") or el.type == T.ENEMY_SHOOTER, "min_difficulty": 0}
 					if el.type == T.ENEMY_SHOOTER or el.type == T.ENEMY_CHASER:
 						defaults["detection"] = el.attack_range if el.attack_range > 0.0 else 30.0

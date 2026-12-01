@@ -5,11 +5,18 @@ extends Node3D
 ##  - PATROL (Troll): portado do ReverseSanta (level.cc, MIT): anda em frente
 ##    enquanto houver chão e nenhum obstáculo 1,5 m adiante; senão testa as
 ##    direções em passos de 90°.
-##  - HOPPER (Boneco de neve): APROXIMADO — o ReverseSanta não implementa.
-##    Pula na direção do jogador sem sair da plataforma; arremessa bolas de
-##    neve quando a dificuldade ativa essa regra.
-##  - FLYER (Corvo): APROXIMADO — circula no ar sobre o ponto inicial.
-##  - SHUTTLE (variantes "ELEVATOR"): vai e volta entre A e B (como elevador).
+##  - HOPPER (Boneco de neve): como no original (vídeo + executável), anda de
+##    bloco em bloco em SALTOS com arco de JUMPHEIGHT, reiniciando a animação
+##    de pulo e tocando snow01.wav a cada salto; arremessa bolas de neve quando
+##    a dificuldade ativa essa regra.
+##  - FLYER: circula no ar sobre o ponto inicial (opção do editor).
+##  - SHUTTLE (variantes "ELEVATOR"): vai e volta entre A e B (como elevador);
+##    o corvo grasna nas pontas do trajeto.
+##
+## Sons (SC1, como no executável 0x409940–0x4099f3): ligados aos passos, não a
+## um relógio. Troll: a cada bloco andado, 3 em 8 de chance de goblin01–03;
+## boneco de neve: snow01 em todo salto; corvo: crow01–03 (1 em 2) nas pontas
+## do trajeto. Alcance 3D da tabela sfx.txt.
 ##  - PATH (SC2): segue em laço o trajeto gravado na fase (pinguins, corvos…).
 ##  - SHOOTER (SC2, ENEMY_SHOOT): parado, vira para o jogador ao alcance e
 ##    arremessa o projétil (CHILD) a cada MISC 0 segundos.
@@ -40,6 +47,17 @@ var path := PackedVector3Array()
 var shoot_interval := 2.0
 var sound_paths: PackedStringArray = []
 var sound_source: Object
+## Sons ligados a eventos (passo, salto, ponta do trajeto), como no SC1.
+## false = sons de ambiente em intervalos aleatórios (SC2).
+var event_sounds := false
+## Chance de tocar o som em cada evento.
+var sound_chance := 0.375
+## Alcance do som 3D (m), da tabela sfx.txt.
+var sound_range := 60.0
+## Tamanho de um "bloco" (passo da patrulha e distância de cada salto).
+var step_length := 3.0
+## Quantos sons de evento já foram disparados (diagnóstico e testes).
+var sound_events := 0
 var model: Node3D
 ## Modelo animado (se houver .ani): anda com walk_clip, parado com idle_clip.
 var animated: OriginalModel
@@ -56,6 +74,13 @@ var _sound_timer := 3.0
 var _audio: AudioStreamPlayer3D
 var _hurt_area: Area3D
 var _path_index := 1
+var _step_dist := 0.0
+var _hop_t := -1.0
+var _hop_dur := 1.0
+var _hop_from := Vector3.ZERO
+var _hop_to := Vector3.ZERO
+var _hop_wait := 0.0
+var _shuttle_dir := 0.0
 
 
 func _ready() -> void:
@@ -89,8 +114,8 @@ func _ready() -> void:
 	if not sound_paths.is_empty() and sound_source:
 		_audio = AudioStreamPlayer3D.new()
 		_audio.bus = &"SFX"
-		_audio.max_distance = 60.0
-		_audio.unit_size = 6.0
+		_audio.max_distance = sound_range
+		_audio.unit_size = 8.0
 		add_child(_audio)
 	_sound_timer = randf_range(2.0, 8.0)
 
@@ -102,6 +127,7 @@ func _on_body_entered(body: Node3D) -> void:
 
 func _physics_process(delta: float) -> void:
 	_time += delta
+	var prev := position
 	match behavior:
 		Behavior.PATROL:
 			_patrol(delta)
@@ -117,10 +143,19 @@ func _physics_process(delta: float) -> void:
 			_shooter(delta)
 		Behavior.CHASER:
 			_chase(delta)
-	_ambient_sound(delta)
+	if not event_sounds or behavior in [Behavior.STATIC, Behavior.SHOOTER]:
+		_ambient_sound(delta)
+	elif behavior in [Behavior.FLYER, Behavior.PATH, Behavior.CHASER]:
+		# Sem passos discretos: um evento de som a cada dois blocos percorridos.
+		_step_dist += position.distance_to(prev)
+		if _step_dist >= step_length * 2.0:
+			_step_dist = 0.0
+			_event_sound()
 	if animated:
 		var moving := _walking if behavior == Behavior.PATROL else true
-		if behavior in [Behavior.HOPPER, Behavior.CHASER]:
+		if behavior == Behavior.HOPPER:
+			moving = _hop_t >= 0.0
+		elif behavior == Behavior.CHASER:
 			moving = _hopping
 		elif behavior == Behavior.STATIC:
 			moving = false
@@ -142,31 +177,73 @@ func _patrol(delta: float) -> void:
 		return
 	position += _dir * speed * delta
 	_face(_dir, delta)
+	_step_dist += speed * delta
+	if _step_dist >= step_length:
+		_step_dist -= step_length
+		_event_sound()
 
 
+## Boneco de neve: saltos de um bloco ao seguinte, com arco de hop_height.
 func _hopper(delta: float) -> void:
-	var player := _player()
-	_hopping = false
-	if animated == null:
-		var hop := absf(sin(_time * 4.0)) * minf(hop_height * 0.15, 0.6)
-		if model:
-			model.position.y = hop
-	if player == null:
+	if _hop_t >= 0.0:
+		_hop_t = minf(_hop_t + delta / _hop_dur, 1.0)
+		var f := _hop_t
+		position = _hop_from.lerp(_hop_to, f) + Vector3.UP * (4.0 * hop_height * f * (1.0 - f))
+		_face(_hop_to - _hop_from, delta)
+		if f >= 1.0:
+			_hop_t = -1.0
+			_hop_wait = 0.12
 		return
-	var to := player.global_position - global_position
-	to.y = 0.0
-	var dist := to.length()
-	if dist < detection_range and dist > 0.5:
-		var d := to / dist
-		_face(d, delta)
-		if dist > radius and _can_walk(d):
-			position += d * speed * 0.6 * delta
-			_hopping = true
-		if throws_snowballs:
+	var player := _player()
+	if throws_snowballs and player:
+		var to := player.global_position - global_position
+		if to.length() < detection_range:
+			_face(to, delta)
 			_throw_timer -= delta
 			if _throw_timer <= 0.0:
 				_throw_timer = 3.0
 				_throw_snowball(player)
+	_hop_wait -= delta
+	if _hop_wait > 0.0:
+		return
+	# Como o original: a próxima peça na mesma altura a até 4 m.
+	for dist: float in [step_length, step_length * 0.67, step_length * 1.33]:
+		for i in 4:
+			var d := _dir.rotated(Vector3.UP, i * PI * 0.5)
+			var target: Variant = _hop_target(d, dist)
+			if target != null:
+				_dir = d
+				_start_hop(target)
+				return
+	_hop_wait = 0.5  # sem para onde pular: espera e tenta de novo
+
+
+func _start_hop(target: Vector3) -> void:
+	_hop_from = position
+	_hop_to = target
+	_hop_dur = maxf(_hop_from.distance_to(_hop_to) / maxf(speed, 0.3), 0.35)
+	_hop_t = 0.0
+	if animated:
+		animated.restart(walk_clip, 0.05, ANIM_SPEED)
+	_event_sound()
+
+
+## Destino de um salto na direção [param d]: o chão a um bloco de distância,
+## na mesma altura (como o original, que só passa entre peças de mesma altura).
+func _hop_target(d: Vector3, dist: float) -> Variant:
+	if not is_inside_tree():
+		return null
+	var space := get_world_3d().direct_space_state
+	var ahead := global_position + d * dist
+	var top := maxf(hop_height, 1.0) + 1.0
+	var q := PhysicsRayQueryParameters3D.create(ahead + Vector3.UP * top, ahead + Vector3.DOWN * 1.5, WORLD_MASK)
+	var hit := space.intersect_ray(q)
+	if hit.is_empty():
+		return null
+	var p: Vector3 = hit["position"]
+	if absf(p.y - global_position.y) > 1.0:
+		return null
+	return get_parent().to_local(p) if get_parent() is Node3D else p
 
 
 func _flyer(delta: float) -> void:
@@ -186,6 +263,11 @@ func _shuttle(delta: float) -> void:
 	_t += delta * speed / (2.0 * length)
 	position = point_a.lerp(point_b, 0.5 * (1.0 + sin(TAU * _t)))
 	_face(position - prev, delta)
+	# Pontas do trajeto: o sentido inverte (o corvo grasna).
+	var dir := signf(cos(TAU * _t))
+	if _shuttle_dir != 0.0 and dir != _shuttle_dir:
+		_event_sound()
+	_shuttle_dir = dir
 
 
 func _follow_path(delta: float) -> void:
@@ -232,6 +314,11 @@ func _chase(delta: float) -> void:
 		if _can_walk(d):
 			position += d * speed * delta
 			_hopping = true
+		if throws_snowballs:
+			_throw_timer -= delta
+			if _throw_timer <= 0.0:
+				_throw_timer = 3.0
+				_throw_snowball(player)
 
 
 ## Há chão adiante e nada bloqueando? (mesma ideia do CheckForward do ReverseSanta)
@@ -268,6 +355,18 @@ func _throw_snowball(target: Node3D) -> void:
 	get_parent().add_child(ball)
 	ball.global_position = from
 	ball.launch_towards(aim)
+
+
+## Som de um evento (passo, salto, ponta do trajeto) com a chance do original.
+func _event_sound() -> void:
+	if sound_paths.is_empty() or randf() >= sound_chance:
+		return
+	sound_events += 1
+	if _audio == null:
+		return
+	_audio.stream = sound_source.get_sound(sound_paths[randi() % sound_paths.size()])
+	if _audio.stream:
+		_audio.play()
 
 
 func _ambient_sound(delta: float) -> void:
