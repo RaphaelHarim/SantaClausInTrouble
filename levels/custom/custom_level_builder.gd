@@ -7,7 +7,9 @@ extends RefCounted
 const PROJECT_ENV := preload("res://worlds/world1_village/village_night_environment.tres")
 const Surface := MaterialLibrary.Surface
 const RUBBER_COLOR := Color(0.95, 0.32, 0.38)
-const BEHAVIOR_MAP := [-1, OriginalEnemy.Behavior.PATROL, OriginalEnemy.Behavior.HOPPER, OriginalEnemy.Behavior.FLYER, OriginalEnemy.Behavior.SHUTTLE]
+## Índices de EditorCatalog.BEHAVIORS (fases salvas guardam o índice).
+const BEHAVIOR_MAP := [-1, OriginalEnemy.Behavior.PATROL, OriginalEnemy.Behavior.CHASER, OriginalEnemy.Behavior.FLYER,
+	OriginalEnemy.Behavior.SHUTTLE, OriginalEnemy.Behavior.HOPPER, OriginalEnemy.Behavior.STATIC]
 
 
 ## [param assets]: {"sc1": OriginalAssets, ...}. [param preview]: objetos

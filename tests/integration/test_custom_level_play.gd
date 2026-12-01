@@ -75,3 +75,14 @@ func test_rubber_block_bounces() -> void:
 	# Salva e recarrega mantendo a elasticidade.
 	var again := CustomLevel.from_dict(l.to_dict())
 	assert_almost(float(again.objects[1]["props"]["bounce"]), 0.8, 0.001, "elasticidade salva")
+
+
+func test_editor_enemy_behaviors_map_to_runtime() -> void:
+	# Cada opção do editor tem um comportamento real (índices fixos: fases salvas).
+	assert_eq(CustomLevelBuilder.BEHAVIOR_MAP.size(), EditorCatalog.BEHAVIORS.size(), "uma entrada por opção")
+	assert_eq(CustomLevelBuilder.BEHAVIOR_MAP[1], OriginalEnemy.Behavior.PATROL)
+	assert_eq(CustomLevelBuilder.BEHAVIOR_MAP[2], OriginalEnemy.Behavior.CHASER, "Perseguir o jogador")
+	assert_eq(CustomLevelBuilder.BEHAVIOR_MAP[3], OriginalEnemy.Behavior.FLYER)
+	assert_eq(CustomLevelBuilder.BEHAVIOR_MAP[4], OriginalEnemy.Behavior.SHUTTLE)
+	assert_eq(CustomLevelBuilder.BEHAVIOR_MAP[5], OriginalEnemy.Behavior.HOPPER, "Pular de bloco em bloco")
+	assert_eq(CustomLevelBuilder.BEHAVIOR_MAP[6], OriginalEnemy.Behavior.STATIC, "Parado")

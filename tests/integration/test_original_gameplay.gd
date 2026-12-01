@@ -53,6 +53,21 @@ RADIUS	1.6
 SPEED	1.9
 SCALING	0.1
 
+ELEMENT	"SCHNEEMANN"
+TYPE	ENEMY
+FILE	"gfx\\q.x"
+RADIUS	1.6
+SPEED	2.0
+JUMPHEIGHT	4.0
+SCALING	0.1
+
+ELEMENT	"RABE ELEVATOR"
+TYPE	ELEVATORENEMY
+FILE	"gfx\\q.x"
+RADIUS	1.0
+SPEED	4.0
+SCALING	0.1
+
 ELEMENT	"Mover LARGE"
 TYPE	MOVER
 FILE	"gfx\\q.x"
@@ -221,6 +236,49 @@ func test_troll_patrol_stays_on_ground() -> void:
 	var p := enemy.global_position
 	assert_gt(p.distance_to(start), 0.5, "patrulhou")
 	assert_true(p.x > -10.0 and p.x < 30.0 and absf(p.z) < 20.0, "continua sobre o chão (%s)" % p)
+
+
+func test_troll_grunts_on_steps() -> void:
+	await _start([["TROLL", Vector3(20, 0, 0), Vector3.ZERO]])
+	var enemy := _find(OriginalEnemy) as OriginalEnemy
+	assert_eq(enemy.behavior, OriginalEnemy.Behavior.PATROL, "troll anda de bloco em bloco")
+	assert_true(enemy.event_sounds, "sons ligados aos passos (SC1)")
+	assert_true(String(enemy.sound_paths[0]).contains("goblin"), "grunhido do troll")
+	assert_almost(enemy.sound_chance, 0.375, 0.001, "3 em 8 por bloco, como no executável")
+	enemy.sound_chance = 1.0
+	await seconds(4.0)
+	assert_gt(enemy.sound_events, 0, "grunhiu ao andar")
+
+
+func test_snowman_hops_with_sound() -> void:
+	await _start([["SCHNEEMANN", Vector3(20, 0, 0), Vector3.ZERO]])
+	var enemy := _find(OriginalEnemy) as OriginalEnemy
+	assert_eq(enemy.behavior, OriginalEnemy.Behavior.HOPPER, "boneco de neve pula")
+	assert_true(String(enemy.sound_paths[0]).contains("snow01"), "som de neve")
+	var ground := 0.0  # o chão sintético fica em y = 0
+	var peak := ground
+	var landings := 0
+	var start := enemy.global_position
+	for i in 240:
+		await physics_frames(1)
+		peak = maxf(peak, enemy.global_position.y)
+		if absf(enemy.global_position.y - ground) < 0.05:
+			landings += 1
+	assert_gt(peak - ground, 2.5, "salto alto (JUMPHEIGHT 4): %.2f m" % (peak - ground))
+	assert_gt(landings, 0, "volta ao chão entre os saltos")
+	assert_gt(enemy.sound_events, 1, "snow01 a cada salto")
+	var moved := enemy.global_position - start
+	assert_gt(Vector2(moved.x, moved.z).length(), 2.0, "saiu do lugar")
+
+
+func test_raven_caws_at_route_ends() -> void:
+	await _start([["RABE ELEVATOR", Vector3(0, 3, 10), Vector3(0, 3, 16)]])
+	var enemy := _find(OriginalEnemy) as OriginalEnemy
+	assert_eq(enemy.behavior, OriginalEnemy.Behavior.SHUTTLE)
+	assert_true(String(enemy.sound_paths[0]).contains("crow"), "grasnado do corvo")
+	enemy.sound_chance = 1.0
+	await seconds(4.0)
+	assert_gt(enemy.sound_events, 0, "grasnou na ponta do trajeto")
 
 
 func test_ice_slides_further() -> void:

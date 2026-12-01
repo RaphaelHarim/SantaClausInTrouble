@@ -258,16 +258,28 @@ static func _make_enemy(assets: OriginalAssets, el: ElementDefinitions.Element, 
 		e.behavior = OriginalEnemy.Behavior.HOPPER
 	elif upper.begins_with("RAVEN"):
 		e.behavior = OriginalEnemy.Behavior.FLYER
-	elif upper.begins_with("RABE"):
-		e.behavior = OriginalEnemy.Behavior.FLYER
-	elif upper.begins_with("SCHNEEMANN"):
+	elif upper.begins_with("SCHNEEMANN") or (el.jump_height > 0.0 and el.format != 2):
+		# Executável: inimigo com JUMPHEIGHT anda de bloco em bloco em saltos.
 		e.behavior = OriginalEnemy.Behavior.HOPPER
+		e.hop_height = el.jump_height if el.jump_height > 0.0 else 4.0
 	else:
+		# Troll e corvo (RABE: VERTICAL_OFFSET 1) andam de bloco em bloco.
 		e.behavior = OriginalEnemy.Behavior.PATROL
-	if upper.begins_with("RABE"):
-		e.sound_paths = PackedStringArray(["sfx\\crow01.wav", "sfx\\crow02.wav", "sfx\\crow03.wav"])
-	elif upper.begins_with("TROLL"):
-		e.sound_paths = PackedStringArray(["sfx\\goblin01.wav", "sfx\\goblin02.wav", "sfx\\goblin03.wav"])
+	# Sons do SC1 ligados a eventos (passo, salto, ponta do trajeto), como no
+	# executável: troll 3/8 por bloco; boneco de neve sempre no salto; corvo 1/2
+	# nas pontas do trajeto de elevador.
+	if el.format != 2:
+		e.event_sounds = true
+		if upper.begins_with("RABE"):
+			e.sound_paths = PackedStringArray(["sfx\\crow01.wav", "sfx\\crow02.wav", "sfx\\crow03.wav"])
+			e.sound_chance = 0.5 if e.behavior == OriginalEnemy.Behavior.SHUTTLE else 0.375
+		elif e.behavior == OriginalEnemy.Behavior.HOPPER or upper.begins_with("SCHNEEMANN"):
+			e.sound_paths = PackedStringArray(["sfx\\snow01.wav"])
+			e.sound_chance = 1.0 if e.behavior == OriginalEnemy.Behavior.HOPPER else 0.5
+		else:
+			e.sound_paths = PackedStringArray(["sfx\\goblin01.wav", "sfx\\goblin02.wav", "sfx\\goblin03.wav"])
+			e.sound_chance = 0.375 if e.behavior == OriginalEnemy.Behavior.PATROL else 0.5
+		e.sound_range = assets.get_sound_range_for_path(e.sound_paths[0], 60.0)
 	if not el.sounds.is_empty():
 		# SC2: SOUND evento id valor, com id da tabela sfx.txt (evento 0 = ambiente).
 		var paths: PackedStringArray = []
