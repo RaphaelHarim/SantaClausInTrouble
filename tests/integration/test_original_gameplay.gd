@@ -90,7 +90,17 @@ func _start(objects: Array, difficulty: CampaignRules.Difficulty = CampaignRules
 	session.player.scripted_intent = PlayerIntent.new()
 
 
+var _classic_was := true
+
+
+func before_each() -> void:
+	# Estes testes andam em direções do mundo: controle moderno (relativo à câmera).
+	_classic_was = GameSettings.classic_controls
+	GameSettings.classic_controls = false
+
+
 func after_each() -> void:
+	GameSettings.classic_controls = _classic_was
 	DirAccess.remove_absolute(PATH)
 	ScreenFader.fade_in(0.0)
 
@@ -193,7 +203,7 @@ func test_mover_round_trip_on_step() -> void:
 	var mover := _find(OriginalMover) as OriginalMover
 	assert_false(mover.is_moving(), "parado até alguém subir")
 	_place_player(mover.global_position + Vector3.UP * 0.5)
-	await seconds(0.5)
+	await seconds(0.8)
 	assert_true(mover.is_moving(), "ativado ao pisar")
 	assert_gt(mover.global_position.distance_to(Vector3(-6, 0.5, 10)), 0.3, "saiu de A")
 	# Quem continua em cima reativa o mover (como no ReverseSanta): desce dele.
@@ -229,4 +239,60 @@ func test_ice_slides_further() -> void:
 		distances.append(Vector2(d.x, d.z).length())
 		session.queue_free()
 		await physics_frames(2)
-	assert_gt(distances[1], distances[0] * 3.0, "desliza no gelo (%.2f vs %.2f m)" % [distances[1], distances[0]])
+	# Original: frenagem 5 + atrito 10 no chão normal, 5 + 1 no gelo (2,5×).
+	assert_gt(distances[1], distances[0] * 2.0, "desliza no gelo (%.2f vs %.2f m)" % [distances[1], distances[0]])
+
+
+func test_classic_controls_and_camera() -> void:
+	GameSettings.classic_controls = true
+	await _start([])
+	var santa := session.player
+	var rig := session.camera_rig
+	assert_true(santa.uses_tank_controls(), "controle clássico nas fases originais")
+	assert_true(rig.classic, "câmera clássica")
+	assert_almost(rig.camera.fov, CameraRig.CLASSIC_FOV_DEG, 0.01, "campo de visão 0,9 rad")
+	var intent := santa.scripted_intent
+	_place_player(Vector3(0, 0.05, 0))
+	await seconds(0.3)
+	var yaw0 := santa.facing_yaw
+	# Esquerda gira no lugar (110°/s, com aceleração de 3000°/s²).
+	intent.move = Vector2(-1, 0)
+	await seconds(1.0)
+	intent.move = Vector2.ZERO
+	var turned := rad_to_deg(angle_difference(yaw0, santa.facing_yaw))
+	assert_gt(turned, 95.0, "girou para a esquerda (%.1f°)" % turned)
+	assert_lt(turned, 115.0, "no máximo 110°/s (%.1f°)" % turned)
+	assert_lt(Vector2(santa.velocity.x, santa.velocity.z).length(), 0.5, "girar não anda")
+	await seconds(1.2)
+	assert_lt(absf(angle_difference(rig.yaw, santa.facing_yaw)), 0.05, "câmera foi para trás do Papai Noel")
+	# Frente anda para onde ele olha, a 5 m/s.
+	var p0 := santa.global_position
+	intent.move = Vector2(0, -1)
+	await seconds(1.0)
+	intent.move = Vector2.ZERO
+	var d := santa.global_position - p0
+	var fwd := Vector3(0, 0, -1).rotated(Vector3.UP, santa.facing_yaw)
+	assert_gt(d.dot(fwd), 4.0, "andou para a frente (%.2f m)" % d.dot(fwd))
+	assert_lt(Vector2(d.x, d.z).length(), 5.2, "velocidade máxima 5 m/s")
+	# Pulo do original: 2,25 m; a câmera inclina no ar.
+	await seconds(0.6)
+	var y0 := santa.global_position.y
+	var peak := y0
+	intent.jump_held = true
+	for i in 50:
+		await physics_frames(1)
+		peak = maxf(peak, santa.global_position.y)
+	intent.jump_held = false
+	assert_almost(peak - y0, 2.25, 0.12, "altura do pulo do original")
+	assert_lt(rig.pitch, CameraRig._classic_base_pitch() - 0.1, "câmera inclina com ele no ar")
+
+
+func test_modern_option_keeps_free_camera() -> void:
+	GameSettings.classic_controls = false
+	await _start([])
+	assert_false(session.player.uses_tank_controls(), "controle moderno")
+	assert_false(session.camera_rig.classic, "câmera livre")
+	GameSettings.classic_controls = true
+	Events.settings_changed.emit()
+	await physics_frames(2)
+	assert_true(session.camera_rig.classic, "ligar a opção troca a câmera na hora")

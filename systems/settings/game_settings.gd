@@ -35,6 +35,9 @@ var invert_camera_x := false
 var invert_camera_y := false
 ## Câmera se alinha suavemente atrás do Papai Noel quando ele corre.
 var auto_camera := true
+## Nas fases dos jogos originais: controle "tanque" e câmera de perseguição
+## como no original (ver MovementProfile.tank_controls).
+var classic_controls := true
 
 # --- Depuração ---------------------------------------------------------------
 var show_debug := false
@@ -43,7 +46,7 @@ var show_debug := false
 const SCHEMA := {
 	"audio": ["master_volume", "music_volume", "sfx_volume"],
 	"video": ["fullscreen", "vsync", "resolution", "quality"],
-	"camera": ["mouse_sensitivity", "stick_sensitivity", "invert_camera_x", "invert_camera_y", "auto_camera"],
+	"camera": ["mouse_sensitivity", "stick_sensitivity", "invert_camera_x", "invert_camera_y", "auto_camera", "classic_controls"],
 	"debug": ["show_debug"],
 }
 

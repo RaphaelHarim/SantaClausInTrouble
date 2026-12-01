@@ -167,6 +167,8 @@ func _build_camera() -> void:
 	_check(p, "Inverter eixo horizontal", GameSettings.invert_camera_x, func(on: bool) -> void: GameSettings.invert_camera_x = on)
 	_check(p, "Inverter eixo vertical", GameSettings.invert_camera_y, func(on: bool) -> void: GameSettings.invert_camera_y = on)
 	_check(p, "Câmera automática atrás do Papai Noel", GameSettings.auto_camera, func(on: bool) -> void: GameSettings.auto_camera = on)
+	_check(p, "Controles e câmera clássicos nas fases originais (como no jogo de 2002)", GameSettings.classic_controls,
+		func(on: bool) -> void: GameSettings.classic_controls = on)
 
 
 func _build_controls() -> void:

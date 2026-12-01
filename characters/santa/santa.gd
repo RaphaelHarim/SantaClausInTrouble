@@ -38,6 +38,10 @@ var _launched := false  # subida de trampolim: soltar o botão não corta a altu
 var is_running := false
 var is_skidding := false
 var facing_yaw := 0.0
+## Controle clássico (tanque): velocidade de giro atual (rad/s) e giro pedido
+## pelo mouse neste quadro (rad).
+var turn_velocity := 0.0
+var _pending_turn := 0.0
 
 var _was_on_floor := false
 var _prev_velocity := Vector3.ZERO
@@ -107,9 +111,25 @@ func _update_timers(delta: float) -> void:
 
 # --- API usada pelos estados ----------------------------------------------------
 
-## Direção desejada no mundo (relativa à câmera). O comprimento preserva a
-## intensidade do analógico (0..1).
+## Controle clássico ativo? (perfil dos jogos originais + opção ligada)
+func uses_tank_controls() -> bool:
+	return profile.tank_controls and GameSettings.classic_controls
+
+
+## Giro extra pedido pelo mouse no controle clássico (como no original, o
+## mouse gira o Papai Noel e a câmera vai atrás).
+func add_turn(radians: float) -> void:
+	_pending_turn += radians
+
+
+## Direção desejada no mundo. Modo moderno: relativa à câmera. Controle
+## clássico: para onde o Papai Noel olha (frente/trás). O comprimento preserva
+## a intensidade do analógico (0..1).
 func get_move_direction() -> Vector3:
+	if uses_tank_controls():
+		if absf(intent.move.y) < 0.01:
+			return Vector3.ZERO
+		return Vector3(0, 0, -1).rotated(Vector3.UP, facing_yaw) * -intent.move.y
 	if intent.move == Vector2.ZERO:
 		return Vector3.ZERO
 	var yaw := view_reference.global_rotation.y if view_reference else 0.0
@@ -145,7 +165,7 @@ func apply_horizontal_movement(delta: float, on_ground: bool) -> void:
 	elif on_ground:
 		var dir_n := dir / dir.length()
 		var desired := get_target_speed() * strength
-		if speed > profile.walk_speed * 0.6 and horizontal.dot(dir_n) < -0.5 * speed:
+		if not uses_tank_controls() and speed > profile.walk_speed * 0.6 and horizontal.dot(dir_n) < -0.5 * speed:
 			# Inversão brusca: derrapa até parar antes de virar.
 			is_skidding = true
 			horizontal = horizontal.move_toward(Vector3.ZERO, profile.skid_deceleration * delta)
@@ -272,12 +292,29 @@ func get_floor_object() -> Object:
 	return null
 
 
+## Giro do controle clássico, com os valores do original: acelera até
+## turn_speed_deg e desacelera ao soltar.
+func _update_tank_turn(delta: float) -> void:
+	var input := -intent.move.x
+	var max_rate := deg_to_rad(profile.turn_speed_deg)
+	if absf(input) > 0.01:
+		turn_velocity = clampf(turn_velocity + input * deg_to_rad(profile.turn_acceleration_deg) * delta,
+			-max_rate * absf(input), max_rate * absf(input))
+	else:
+		turn_velocity = move_toward(turn_velocity, 0.0, deg_to_rad(profile.turn_deceleration_deg) * delta)
+	facing_yaw = wrapf(facing_yaw + turn_velocity * delta + _pending_turn, -PI, PI)
+	_pending_turn = 0.0
+	visual.rotation.y = facing_yaw
+
+
 ## Reposiciona o personagem (spawn, checkpoint, respawn) zerando todo o estado.
 func teleport(xform: Transform3D) -> void:
 	global_transform = Transform3D(Basis.IDENTITY, xform.origin)
 	facing_yaw = xform.basis.get_euler().y
 	visual.rotation.y = facing_yaw
 	velocity = Vector3.ZERO
+	turn_velocity = 0.0
+	_pending_turn = 0.0
 	coyote_timer = 0.0
 	jump_buffer_timer = 0.0
 	is_skidding = false
@@ -303,6 +340,9 @@ func _after_move() -> void:
 
 
 func _update_facing(delta: float) -> void:
+	if uses_tank_controls():
+		_update_tank_turn(delta)
+		return
 	if is_skidding:
 		return  # continua olhando para a direção antiga enquanto derrapa
 	var look := get_move_direction()

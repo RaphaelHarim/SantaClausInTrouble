@@ -112,6 +112,13 @@ Isso gera um único `.exe` com tudo embutido.
 | Pausa | Esc / P | Start |
 | Painel de depuração | F3 | — |
 
+**Fases dos jogos originais — controle clássico** (padrão, como no jogo de
+2002): W/S andam para a frente e para trás, A/D (ou o mouse) giram o Papai
+Noel, e a câmera fica atrás dele, inclinando quando ele pula. A física
+(gravidade, pulo, velocidade, giro) e a velocidade das animações vêm do
+executável original. Para usar o controle moderno nessas fases, desligue
+**Configurações → Câmera → Controles e câmera clássicos**.
+
 ## Testes
 
 Os testes rodam o motor de verdade (sem janela), simulando a física quadro a quadro.

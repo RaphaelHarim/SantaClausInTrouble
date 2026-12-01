@@ -51,10 +51,11 @@ func play(index: int, blend: float = 0.15, speed: float = 1.0) -> bool:
 	if index < 0 or index >= animation_count:
 		return false
 	var anim_name := StringName("anim_%d" % index)
+	# A velocidade vai sempre em speed_scale: misturar com o custom_speed do
+	# play() multiplicaria as duas.
 	if player.current_animation != anim_name or not player.is_playing():
-		player.play(anim_name, blend, speed)
-	else:
-		player.speed_scale = speed
+		player.play(anim_name, blend)
+	player.speed_scale = speed
 	return true
 
 

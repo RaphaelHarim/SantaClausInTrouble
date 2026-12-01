@@ -2,21 +2,31 @@
 
 [ext_resource type="Script" path="res://characters/santa/movement_profile.gd" id="1_profile"]
 
+; Valores do executável original do SC1 (engenharia reversa própria, ver
+; docs/RELATORIO_TECNICO.md, "Física e câmera do executável original"):
+; gravidade 12,5; pulo 7,5 m/s (2,25 m, ápice 0,6 s); pulo no ar 5,5 m/s
+; (1,21 m); velocidade máxima 5; aceleração 150 menos atrito 10; frenagem
+; 5 + atrito 10; giro 110°/s (aceleração 3000, desaceleração 2000).
 [resource]
 script = ExtResource("1_profile")
-walk_speed = 6.0
-run_speed = 6.0
-ground_acceleration = 70.0
-ground_deceleration = 45.0
-skid_deceleration = 90.0
+walk_speed = 5.0
+run_speed = 5.0
+ground_acceleration = 140.0
+ground_deceleration = 15.0
+skid_deceleration = 140.0
 ground_turn_rate = 18.0
-air_acceleration = 60.0
+air_acceleration = 150.0
 air_deceleration = 0.0
-jump_height = 3.37
-jump_time_to_apex = 0.586
+jump_height = 2.25
+jump_time_to_apex = 0.6
 fall_gravity_multiplier = 1.0
 jump_release_gravity_multiplier = 1.0
 max_fall_speed = 40.0
+double_jump_height = 1.21
 air_jumps = 1
-air_jump_decay = true
-ice_control = 0.08
+air_jump_decay = false
+tank_controls = true
+turn_speed_deg = 110.0
+turn_acceleration_deg = 3000.0
+turn_deceleration_deg = 2000.0
+ice_control = 0.4
