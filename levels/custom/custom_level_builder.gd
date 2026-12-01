@@ -70,6 +70,7 @@ static func build(data: CustomLevel, assets: Dictionary, preview: bool = false, 
 	level.add_child(spawn)
 	level.spawn_point = spawn
 	level.kill_height = lowest - 15.0
+	level.void_height = lowest - 1.0
 	level.set_meta(&"present_count", presents)
 	return level
 

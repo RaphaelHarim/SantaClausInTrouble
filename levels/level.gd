@@ -10,6 +10,14 @@ extends Node3D
 @export var display_name := ""
 ## Abaixo desta altura o jogador é considerado caído no vazio.
 @export var kill_height := -10.0
+## Abaixo desta altura não há mais chão onde pousar: começa a queda no vazio
+## (grito e animação de queda; o original perde a vida 1,5 s depois).
+## NAN = igual a kill_height (grito e renascimento juntos).
+@export var void_height := NAN
+
+
+func get_void_height() -> float:
+	return void_height if not is_nan(void_height) else kill_height
 @export var spawn_point: Node3D
 ## Física do Papai Noel nesta fase (null = perfil padrão do personagem).
 @export var movement_profile: MovementProfile

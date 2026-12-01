@@ -318,3 +318,22 @@ func test_original_hud_and_result_screen() -> void:
 	r.chosen.connect(func(id: StringName) -> void: got.append(id))
 	r._choose(&"next")
 	assert_eq(got, [&"next"], "botão escolhido")
+
+
+func test_void_fall_screams_then_respawns() -> void:
+	await _start([])
+	var level := session.level
+	assert_almost(level.get_void_height(), -1.0, 0.01, "como no original: 1 m abaixo do chão")
+	var lives := session.rules.lives
+	# Fora do chão (o chão sintético vai de x −1 a 3): cai no vazio.
+	_place_player(Vector3(30, 0.0, 30))
+	var started := -1
+	for i in 90:
+		await physics_frames(1)
+		if started < 0 and session._void_time >= 0.0:
+			started = i
+	assert_gt(started, 0.0, "começou a queda no vazio")
+	assert_eq(session.rules.lives, lives, "ainda não perdeu a vida logo no grito")
+	await seconds(2.0)
+	assert_eq(session.rules.lives, lives - 1, "uma vida a menos")
+	assert_lt(session._void_time, 0.0, "estado da queda limpo ao renascer")
