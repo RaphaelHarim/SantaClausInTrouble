@@ -707,3 +707,27 @@ estilo original evitam essas letras (ex.: "AJUSTES" no menu).
   e como ícone da janela. No executável pessoal (`tools/build_personal.sh`)
   vira também o ícone do `.exe`. Não entra no repositório nem no build
   público.
+
+### Animações de pulo e queda e o grito no vazio (executável original)
+
+A tabela de estados da animação do jogador (`0x404908`, usada por
+`0x404850`) define:
+
+| Estado | Animação |
+|---|---|
+| parado | 1 (1,0×), com variações 5 e 7 (0,5×) |
+| andando para a frente ou para trás | 0 (0,5×) |
+| girando no lugar | 1 (1,0×) |
+| subindo (vy > 0) | 2 (0,5×) |
+| descendo (vy < 0) | 3 (0,5×) |
+| caindo no vazio | 8 (0,5×) |
+
+As animações 4 e 6 não são usadas, e o pulo duplo não tem animação própria.
+A identificação anterior, feita só olhando as animações, usava a 6 para
+"queda" e a 8 para "pulo duplo". Isso foi corrigido com base no código.
+
+**Queda no vazio** (`0x404320`): quando o Papai Noel passa de y < −1 (1 m
+abaixo do chão da fase), o original toca o som 5 (`dying01.wav`, o grito),
+troca para a animação 8 e tira a vida 1,5 s depois. O nosso jogo faz o
+mesmo: `Level.void_height` = chão mais baixo − 1 m, e `VOID_FALL_TIME` =
+1,5 s na `GameSession`.

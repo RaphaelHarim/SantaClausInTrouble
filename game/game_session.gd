@@ -42,6 +42,10 @@ var pause_menu: PauseMenu
 var hud: GameHud
 var finished := false
 var _respawning := false
+## Queda no vazio em andamento (tempo desde o grito).
+var _void_time := -1.0
+## Como no original (campo +0x55 do jogador): perde a vida 1,5 s depois do grito.
+const VOID_FALL_TIME := 1.5
 var _music_player: AudioStreamPlayer
 var _music_poll := 0.0
 
@@ -143,7 +147,18 @@ func _exit_tree() -> void:
 func _physics_process(delta: float) -> void:
 	if finished or _respawning:
 		return
-	if player.global_position.y < level.kill_height:
+	if _void_time < 0.0 and player.global_position.y < level.get_void_height():
+		# Caiu abaixo do chão da fase: grito do Papai Noel e animação de queda.
+		_void_time = 0.0
+		play_sound(&"dying")
+		if player.visual.has_method(&"play_void_fall"):
+			player.visual.play_void_fall()
+	if _void_time >= 0.0:
+		_void_time += delta
+		if _void_time >= VOID_FALL_TIME or player.global_position.y < level.kill_height:
+			_kill_player(&"fall")
+			return
+	elif player.global_position.y < level.kill_height:
 		_kill_player(&"fall")
 		return
 	var floor := player.get_floor_object()
@@ -270,6 +285,9 @@ func _kill_player(cause: StringName) -> void:
 	if rules and cause == &"time":
 		rules.elapsed = 0.0
 	player.teleport(level.get_respawn_transform())
+	_void_time = -1.0
+	if player.visual.has_method(&"reset_pose"):
+		player.visual.reset_pose()
 	camera_rig.snap_to_target(player.facing_yaw)
 	await ScreenFader.fade_in(0.35)
 	player.input_enabled = true

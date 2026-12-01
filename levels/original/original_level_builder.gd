@@ -88,6 +88,8 @@ static func build(assets: OriginalAssets, level_file: String) -> Level:
 	level.add_child(spawn)
 	level.spawn_point = spawn
 	level.kill_height = (lowest if lowest != INF else 0.0) - 15.0
+	# Original: o grito e a queda começam 1 m abaixo do chão da fase (y < −1).
+	level.void_height = (lowest if lowest != INF else 0.0) - 1.0
 	level.set_meta(&"present_count", present_count)
 	level.movement_profile = SC1_PROFILE
 	level.sound_source = assets
