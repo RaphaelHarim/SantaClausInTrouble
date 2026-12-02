@@ -20,7 +20,7 @@ const CAMERA_SCENE := preload("res://systems/camera/camera_rig.tscn")
 ## dos arquivos mudam, ex.: present.wav / present_01.wav).
 const SFX_IDS := {
 	&"click": 0, &"present": 1, &"jumper": 2, &"jump": 3, &"dying": 5, &"score": 6,
-	&"savepoint": 13, &"extralife": 14,
+	&"savepoint": 13, &"extralife": 14, &"present_b": 16, &"present_c": 17,
 }
 ## Reserva por nome (sfx.txt ausente) e eventos sem id comum.
 const SFX := {
@@ -93,7 +93,7 @@ func _ready() -> void:
 	add_child(hint)
 
 	if rules:
-		rules.begin_level(int(level.get_meta(&"present_count", 0)))
+		rules.begin_level(int(level.get_meta(&"present_count", 0)), level.get_meta(&"present_tiers", []))
 		if rules.snowballs_enabled():
 			_enable_snowballs(level)
 		# "LEVEL 1" grande no início, como no original.
@@ -217,8 +217,10 @@ func _on_pickup_touched(pickup: Node3D) -> void:
 	match p.kind:
 		OriginalPickup.Kind.PRESENT:
 			if rules:
-				rules.collect_present()
-			play_sound(&"present")
+				rules.collect_present(p.tier)
+			# SC2: um som por tipo (present_01/02/03); sem ele, o som comum.
+			if p.tier == 0 or not play_sound([&"present", &"present_b", &"present_c"][p.tier]):
+				play_sound(&"present")
 			p.consume()
 		OriginalPickup.Kind.EXTRA_LIFE:
 			if rules and not rules.savepoints_enabled():
@@ -303,17 +305,19 @@ static func _enable_snowballs(node: Node) -> void:
 		_enable_snowballs(c)
 
 
-func play_sound(id: StringName) -> void:
+func play_sound(id: StringName) -> bool:
 	if level.sound_source == null:
-		return
+		return false
 	var path := ""
 	if SFX_IDS.has(id) and level.sound_source.has_method(&"get_sound_path"):
 		path = level.sound_source.get_sound_path(SFX_IDS[id])
 	if path == "":
 		path = SFX.get(id, "")
 	if path == "":
-		return
+		return false
 	var stream: AudioStream = level.sound_source.get_sound(path)
+	if stream == null:
+		return false
 	if stream:
 		var p := AudioStreamPlayer.new()
 		p.stream = stream
@@ -321,6 +325,7 @@ func play_sound(id: StringName) -> void:
 		add_child(p)
 		p.finished.connect(p.queue_free)
 		p.play()
+	return true
 
 
 func _on_restart() -> void:

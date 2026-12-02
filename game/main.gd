@@ -14,7 +14,8 @@ var _assets := {}  # GameData.Game -> OriginalAssets (cache por jogo)
 
 # Campanha em andamento
 var campaign_game := -1
-var campaign_levels: PackedStringArray = []
+## Fases da campanha em andamento: [jogo, arquivo] (a unificada mistura os dois).
+var campaign_steps: Array = []
 var campaign_rules: CampaignRules
 ## A partida avulsa atual foi aberta pela tela "Arquivos dos jogos".
 var _from_files := false
@@ -202,20 +203,43 @@ static func campaign_level_list(assets: OriginalAssets) -> PackedStringArray:
 	return out
 
 
+## Fases de uma campanha: [jogo, arquivo]. A unificada (GameData.CAMPAIGN_BOTH)
+## é a do SC1 seguida da do SC2; precisa dos dois jogos.
+func campaign_steps_for(campaign: int) -> Array:
+	var by_game := {}
+	for g: int in [GameData.Game.SC1, GameData.Game.SC2]:
+		var a := get_assets(g)
+		if a:
+			by_game[g] = a
+	return build_campaign_steps(campaign, by_game)
+
+
+## [param assets_by_game]: Game -> OriginalAssets. Vazio se faltar um jogo.
+static func build_campaign_steps(campaign: int, assets_by_game: Dictionary) -> Array:
+	var games := [GameData.Game.SC1, GameData.Game.SC2] if campaign == GameData.CAMPAIGN_BOTH else [campaign]
+	var out := []
+	for g: int in games:
+		if not assets_by_game.has(g):
+			return []
+		for f in campaign_level_list(assets_by_game[g]):
+			out.append([g, f])
+	return out
+
+
 func start_campaign(game: int, difficulty: int) -> void:
-	var assets := get_assets(game)
-	if assets == null:
+	var steps := campaign_steps_for(game)
+	if steps.is_empty():
 		return
 	_from_files = false
 	campaign_game = game
-	campaign_levels = campaign_level_list(assets)
+	campaign_steps = steps
 	campaign_rules = CampaignRules.new(difficulty as CampaignRules.Difficulty)
 	await _play_campaign_level()
 
 
 func _play_campaign_level() -> void:
-	var file := campaign_levels[campaign_rules.level_index]
-	await start_original_level(campaign_game, file, campaign_rules)
+	var step: Array = campaign_steps[campaign_rules.level_index]
+	await start_original_level(step[0], step[1], campaign_rules)
 
 
 ## Fase de uma cena do projeto (protótipo).
@@ -261,7 +285,7 @@ func _configure_original(s: GameSession, level: Level, r: CampaignRules, game: i
 
 
 func _on_level_completed(level_score: int, game: int, level_file: String, rules: CampaignRules) -> void:
-	var is_campaign := rules == campaign_rules and campaign_game == game
+	var is_campaign := rules == campaign_rules and campaign_game >= 0
 	var lines := PackedStringArray([
 		"Presentes: %d/%d" % [rules.presents_collected, rules.presents_total],
 		"Bônus de tempo: %d s" % int(rules.get_time_left()),
@@ -275,26 +299,34 @@ func _on_level_completed(level_score: int, game: int, level_file: String, rules:
 		screen.tally = {"presents": rules.presents_collected,
 			"presents_total": rules.presents_total, "present_value": CampaignRules.POINTS_PER_PRESENT * n,
 			"seconds": int(rules.get_time_left()), "second_value": CampaignRules.POINTS_PER_SECOND_LEFT * n,
-			"previous_total": rules.total_score - level_score}
-	if is_campaign and rules.level_index >= campaign_levels.size():
+			"previous_total": rules.total_score - level_score,
+			"presents_points": level_score - int(rules.get_time_left()) * CampaignRules.POINTS_PER_SECOND_LEFT * n}
+		if rules.has_tiers():
+			screen.tally["tiers"] = rules.tier_collected
+			screen.tally["tier_totals"] = rules.tier_totals
+			screen.tally["tier_values"] = CampaignRules.TIER_POINTS.map(func(v: int) -> int: return v * n)
+	if is_campaign and rules.level_index >= campaign_steps.size():
 		screen.title = "Campanha concluída!"
 		screen.buttons = [[&"menu", "Voltar ao menu"]]
 	elif is_campaign:
 		screen.title = "Fase concluída!"
+		var next_game: int = campaign_steps[rules.level_index][0]
+		if next_game != game:
+			screen.title = "Primeira aventura concluída! Agora: %s" % GameData.CAMPAIGN_TITLES[next_game]
 		screen.buttons = [[&"next", "Próxima fase"], [&"menu", "Voltar ao menu"]]
 	else:
 		screen.title = "Fase concluída!"
 		screen.buttons = [[&"again", "Jogar novamente"], [&"menu", "Voltar ao menu"]]
 	screen.lines = lines
-	if is_campaign and rules.level_index >= campaign_levels.size():
-		_offer_highscore(screen, game, rules)
+	if is_campaign and rules.level_index >= campaign_steps.size():
+		_offer_highscore(screen, campaign_game, rules)
 	screen.chosen.connect(_on_result_chosen.bind(game, level_file))
 	add_child(screen)
 	await ScreenFader.fade_in(0.2)
 
 
 func _on_game_over(reason: StringName, rules: CampaignRules) -> void:
-	var screen = _result_screen(campaign_game if rules == campaign_rules else _session_game())
+	var screen = _result_screen(_session_game())
 	screen.title = "Fim de jogo"
 	screen.lines = PackedStringArray(["O tempo acabou." if reason == &"time" else "Acabaram as vidas.",
 		"Pontuação total: %d" % rules.total_score])
@@ -330,7 +362,7 @@ func _session_game() -> int:
 ## Campanhas terminadas (vencidas ou não) entram nos recordes se a pontuação
 ## couber no top 10; o nome é pedido na própria tela de resultado.
 func _offer_highscore(screen: Node, game: int, rules: CampaignRules) -> void:
-	var id: String = GameData.GAME_IDS[game]
+	var id: String = GameData.CAMPAIGN_IDS[game]
 	if not Highscores.qualifies(id, rules.total_score):
 		return
 	screen.name_prompt = "Novo recorde! Digite seu nome:"

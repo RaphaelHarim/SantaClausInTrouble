@@ -240,6 +240,12 @@ func test_build_sc2_level() -> void:
 	assert_eq(a.list_levels(), PackedStringArray(["levels\\000.lvl", "levels\\100.lvl"]), "fases .lvl listadas")
 	assert_eq(Main.campaign_level_list(a), PackedStringArray(["levels\\000.lvl"]), "campanha: só fases com saída")
 	assert_eq(a.get_sound_path(22), "sfx\\goblin01.wav", "tabela sfx.txt")
+	# Campanha unificada: fases do SC1 e depois as do SC2, numa partida só.
+	var sc1 := {GameData.Game.SC1: a, GameData.Game.SC2: a}
+	var both := Main.build_campaign_steps(GameData.CAMPAIGN_BOTH, sc1)
+	assert_eq(both, [[GameData.Game.SC1, "levels\\000.lvl"], [GameData.Game.SC2, "levels\\000.lvl"]], "SC1 e depois SC2")
+	assert_eq(Main.build_campaign_steps(GameData.CAMPAIGN_BOTH, {GameData.Game.SC1: a}), [], "precisa dos dois jogos")
+	assert_eq(Main.build_campaign_steps(GameData.Game.SC2, {GameData.Game.SC2: a}).size(), 1, "campanha de um jogo só")
 	var level := OriginalLevelBuilder.build(a, "levels\\000.lvl")
 	assert_true(level != null, "montada")
 	for w in a.warnings:

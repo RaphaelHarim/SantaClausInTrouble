@@ -8,6 +8,8 @@ extends Area3D
 enum Kind { PRESENT, EXTRA_LIFE, SAVEPOINT }
 
 var kind: Kind = Kind.PRESENT
+## Tipo do presente (SC2: "MISC 0 0|1|2" = PRESENT A/B/C; o SC1 só tem o 0).
+var tier := 0
 var radius := 1.0
 var visual: Node3D
 var consumed := false

@@ -83,3 +83,31 @@ func test_original_score_multiplies_by_level_number() -> void:
 	r.tick(r.level_time - 289.0)
 	assert_eq(r.present_value(), 20, "fase 2: presente ×20")
 	assert_eq(r.level_score(), 96 * 20 + 289 * 4, "fase 2 do vídeo: 1920 + 1156 = 3076")
+
+
+func test_sc2_present_tiers_score() -> void:
+	# Executável do SC2: A = 10, B = 40, C = 90 × número da fase; segundo = 2 × fase.
+	var r := CampaignRules.new(CampaignRules.Difficulty.NORMAL)
+	r.level_number = 2
+	r.begin_level(100, [60, 30, 10])
+	assert_true(r.has_tiers(), "fase com três tipos")
+	r.collect_present(0)
+	r.collect_present(1)
+	r.collect_present(2)
+	r.collect_present(2)
+	assert_eq(r.tier_collected, [1, 1, 2])
+	assert_eq(r.presents_collected, 4)
+	assert_eq(r.presents_score(), 1 * 20 + 1 * 80 + 2 * 180)
+	r.elapsed = r.level_time - 10.0
+	assert_eq(r.level_score(), 460 + 10 * 4)
+
+
+func test_present_tier_from_misc() -> void:
+	var defs := ElementDefinitions.parse("ELEMENT \"PRESENT C\"\nFILE \"gfx\\\\p.x\"\nTYPE BONUS\nMISC 0 2\n\nELEMENT \"P\"\nFILE \"gfx\\\\p.x\"\nTYPE BONUS\n")
+	assert_eq(OriginalLevelBuilder.present_tier(defs.get_element("PRESENT C")), 2, "MISC 0 2 = tipo C")
+	assert_eq(OriginalLevelBuilder.present_tier(defs.get_element("P")), 0, "sem MISC = tipo A (SC1)")
+	var sc1 := CampaignRules.new()
+	sc1.begin_level(5)
+	assert_false(sc1.has_tiers(), "SC1: um tipo só")
+	sc1.collect_present()
+	assert_eq(sc1.presents_score(), 10, "presente do SC1 vale 10 × fase")

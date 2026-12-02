@@ -41,8 +41,8 @@ func _build_original(center: CenterContainer) -> void:
 	tabs.alignment = BoxContainer.ALIGNMENT_CENTER
 	tabs.add_theme_constant_override("separation", 50)
 	col.add_child(tabs)
-	for game: int in [GameData.Game.SC1, GameData.Game.SC2]:
-		var b := OriginalUi.gold_button(_assets, "CAMPANHA %d" % (game + 1), 38)
+	for game: int in [GameData.Game.SC1, GameData.Game.SC2, GameData.CAMPAIGN_BOTH]:
+		var b := OriginalUi.gold_button(_assets, "AS DUAS" if game == GameData.CAMPAIGN_BOTH else "CAMPANHA %d" % (game + 1), 38)
 		b.pressed.connect(func() -> void:
 			_game = game
 			_fill_original())
@@ -63,7 +63,7 @@ func _build_original(center: CenterContainer) -> void:
 func _fill_original() -> void:
 	for c in _list.get_children():
 		c.queue_free()
-	var entries := Highscores.get_entries(GameData.GAME_IDS[_game])
+	var entries := Highscores.get_entries(GameData.CAMPAIGN_IDS[_game])
 	if entries.is_empty():
 		var l := OriginalUi.gold_label(_assets, "SEM RECORDES AINDA", 40)
 		_list.add_child(l)
@@ -100,9 +100,9 @@ func _build_modern(center: CenterContainer) -> void:
 	var tabs := TabContainer.new()
 	tabs.custom_minimum_size = Vector2(0, 560)
 	col.add_child(tabs)
-	for game: int in [GameData.Game.SC1, GameData.Game.SC2]:
+	for game: int in [GameData.Game.SC1, GameData.Game.SC2, GameData.CAMPAIGN_BOTH]:
 		var page := VBoxContainer.new()
-		page.name = "Campanha 1" if game == GameData.Game.SC1 else "Campanha 2"
+		page.name = ["Campanha 1", "Campanha 2", "As duas aventuras"][game]
 		tabs.add_child(page)
 		var grid := GridContainer.new()
 		grid.columns = 5
@@ -113,7 +113,7 @@ func _build_modern(center: CenterContainer) -> void:
 			l.text = h
 			l.add_theme_color_override("font_color", UiTheme.GOLD)
 			grid.add_child(l)
-		var entries := Highscores.get_entries(GameData.GAME_IDS[game])
+		var entries := Highscores.get_entries(GameData.CAMPAIGN_IDS[game])
 		for i in entries.size():
 			var e: Dictionary = entries[i]
 			for v in [str(i + 1), e["name"], str(e["score"]), CampaignRules.DIFFICULTY_NAMES[e["difficulty"]], e["date"]]:

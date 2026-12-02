@@ -19,6 +19,15 @@ const GAME_TITLES := {
 	Game.SC1: "Santa Claus in Trouble (2002)",
 	Game.SC2: "Santa Claus in Trouble... again! (2004)",
 }
+## Campanhas: as dos dois jogos e a unificada ("as duas aventuras": todas as
+## fases do SC1 e depois todas as do SC2, numa só partida).
+const CAMPAIGN_BOTH := 2
+const CAMPAIGN_IDS := {Game.SC1: "sc1", Game.SC2: "sc2", CAMPAIGN_BOTH: "both"}
+const CAMPAIGN_TITLES := {
+	Game.SC1: "Santa Claus in Trouble (2002)",
+	Game.SC2: "Santa Claus in Trouble... again! (2004)",
+	CAMPAIGN_BOTH: "As duas aventuras (2002 + 2004)",
+}
 const DEFAULT_PATH := "user://gamedata.cfg"
 ## Dados embutidos num build pessoal (ver tools/build_personal.sh).
 const EMBEDDED_DIR := "res://gamedata"

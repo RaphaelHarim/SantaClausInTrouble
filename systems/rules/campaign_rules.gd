@@ -19,6 +19,9 @@ const PRESETS := {
 ## 10 × número da fase e cada segundo restante 2 × número da fase
 ## (fase 1: 80 × 10 + 235 s × 2 = 1270; fase 2: × 20 e × 4; fase 3: × 30 e × 6).
 const POINTS_PER_PRESENT := 10
+## Presentes do SC2 por tipo (executável da demo, tela de resultado 0x401030):
+## A = 10, B = 40 e C = 90 × número da fase. O SC1 só tem o tipo A.
+const TIER_POINTS := [10, 40, 90]
 const POINTS_PER_SECOND_LEFT := 2
 const AIR_JUMP_TIME_PENALTY := 5.0
 
@@ -29,6 +32,9 @@ var level_time := 0.0
 var elapsed := 0.0
 var presents_total := 0
 var presents_collected := 0
+## Por tipo (A, B, C): quantos há na fase e quantos foram pegos.
+var tier_totals := [0, 0, 0]
+var tier_collected := [0, 0, 0]
 var total_score := 0
 var level_index := 0
 ## Número da fase para os multiplicadores de pontos (0 = level_index + 1).
@@ -41,9 +47,11 @@ func _init(p_difficulty: Difficulty = Difficulty.NORMAL) -> void:
 	lives = config["lives"]
 
 
-func begin_level(present_count: int) -> void:
+func begin_level(present_count: int, tiers: Array = []) -> void:
 	presents_total = present_count
 	presents_collected = 0
+	tier_totals = tiers.duplicate() if tiers.size() == 3 else [present_count, 0, 0]
+	tier_collected = [0, 0, 0]
 	elapsed = 0.0
 	level_time = config["time"]
 
@@ -58,8 +66,12 @@ func tick(delta: float) -> bool:
 	return elapsed < level_time
 
 
-func collect_present() -> void:
-	presents_collected = mini(presents_collected + 1, presents_total)
+func collect_present(tier: int = 0) -> void:
+	if presents_collected >= presents_total:
+		return
+	presents_collected += 1
+	tier = clampi(tier, 0, 2)
+	tier_collected[tier] += 1
 
 
 func collect_life() -> void:
@@ -108,9 +120,21 @@ func current_level_number() -> int:
 	return level_number if level_number > 0 else level_index + 1
 
 
-## Valor de cada presente nesta fase.
-func present_value() -> int:
-	return POINTS_PER_PRESENT * current_level_number()
+## Valor de cada presente (tipo A por padrão) nesta fase.
+func present_value(tier: int = 0) -> int:
+	return TIER_POINTS[clampi(tier, 0, 2)] * current_level_number()
+
+
+## Há presentes de mais de um tipo nesta fase (SC2)?
+func has_tiers() -> bool:
+	return tier_totals[1] + tier_totals[2] > 0
+
+
+func presents_score() -> int:
+	var s := 0
+	for t in 3:
+		s += tier_collected[t] * present_value(t)
+	return s
 
 
 ## Valor de cada segundo restante nesta fase.
@@ -119,4 +143,4 @@ func second_value() -> int:
 
 
 func level_score() -> int:
-	return presents_collected * present_value() + int(get_time_left()) * second_value()
+	return presents_score() + int(get_time_left()) * second_value()
