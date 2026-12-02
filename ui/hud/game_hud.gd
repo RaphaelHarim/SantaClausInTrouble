@@ -21,11 +21,12 @@ var _score: Label
 var _title: Label
 var _message: Label
 var _message_tween: Tween
-## Contadores por tipo de presente (SC2: A, B e C). Cores = cor média da
-## textura de cada modelo (present_a creme, present_b azul, present_c laranja).
-var _tier_row: HBoxContainer
+## Contadores por tipo de presente (SC2: A, B e C = roxos, amarelos e
+## coloridos, como na ajuda do Santa Claus in Trouble HD), empilhados no canto
+## direito como no HD.
+var _tier_row: VBoxContainer
 var _tier_labels: Array[Label] = []
-const TIER_COLORS := [Color(1.0, 0.93, 0.74), Color(0.45, 0.72, 1.0), Color(1.0, 0.68, 0.35)]
+const TIER_COLORS := [Color(0.82, 0.5, 1.0), Color(1.0, 0.9, 0.3), Color(0.5, 1.0, 0.7)]
 
 
 func _ready() -> void:
@@ -107,8 +108,8 @@ func _build_original(root: Control, font: Font) -> void:
 ## Linha com os três tipos de presente embaixo do total, no canto direito.
 func _build_tiers() -> void:
 	var root := get_child(0) as Control
-	_tier_row = HBoxContainer.new()
-	_tier_row.add_theme_constant_override("separation", 14)
+	_tier_row = VBoxContainer.new()
+	_tier_row.add_theme_constant_override("separation", -2)
 	_tier_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(_tier_row)
 	_tier_row.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
@@ -117,7 +118,8 @@ func _build_tiers() -> void:
 	_tier_row.offset_top = 128 if _original else 118
 	for t in 3:
 		var l := Label.new()
-		l.add_theme_font_size_override("font_size", 30)
+		l.add_theme_font_size_override("font_size", 28)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		l.add_theme_color_override("font_color", TIER_COLORS[t])
 		l.add_theme_constant_override("outline_size", 6)
 		l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.7))
@@ -190,7 +192,8 @@ func _process(_delta: float) -> void:
 		if _tier_row == null:
 			_build_tiers()
 		for t in 3:
-			_tier_labels[t].text = "%s %d/%d" % [["A", "B", "C"][t], rules.tier_collected[t], rules.tier_totals[t]]
+			var done: bool = rules.tier_totals[t] > 0 and rules.tier_collected[t] >= rules.tier_totals[t]
+			_tier_labels[t].text = "%s%d/%d %s" % ["✓ " if done else "", rules.tier_collected[t], rules.tier_totals[t], CampaignRules.TIER_NAMES[t]]
 	var t := int(ceil(rules.get_time_left()))
 	if _original:
 		_lives.text = str(rules.lives)

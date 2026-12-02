@@ -93,7 +93,8 @@ func _ready() -> void:
 	add_child(hint)
 
 	if rules:
-		rules.begin_level(int(level.get_meta(&"present_count", 0)), level.get_meta(&"present_tiers", []))
+		rules.begin_level(int(level.get_meta(&"present_count", 0)), level.get_meta(&"present_tiers", []),
+			float(level.get_meta(&"time_limit", -1.0)))
 		if rules.snowballs_enabled():
 			_enable_snowballs(level)
 		# "LEVEL 1" grande no início, como no original.
@@ -216,8 +217,9 @@ func _on_pickup_touched(pickup: Node3D) -> void:
 	var p := pickup as OriginalPickup
 	match p.kind:
 		OriginalPickup.Kind.PRESENT:
-			if rules:
-				rules.collect_present(p.tier)
+			if rules and rules.collect_present(p.tier):
+				hud.show_message("Todos os presentes %s! Vida extra!" % CampaignRules.TIER_NAMES[p.tier])
+				play_sound(&"extralife")
 			# SC2: um som por tipo (present_01/02/03); sem ele, o som comum.
 			if p.tier == 0 or not play_sound([&"present", &"present_b", &"present_c"][p.tier]):
 				play_sound(&"present")

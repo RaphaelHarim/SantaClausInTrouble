@@ -94,6 +94,9 @@ static func build(assets: OriginalAssets, level_file: String) -> Level:
 	level.void_height = (lowest if lowest != INF else 0.0) - 1.0
 	level.set_meta(&"present_count", present_count)
 	level.set_meta(&"present_tiers", present_tiers)
+	var base := level_file.get_file().get_basename()
+	if assets.game_id == "sc2" and base.is_valid_int():
+		level.set_meta(&"time_limit", CampaignRules.sc2_level_time(base.to_int()))
 	level.movement_profile = SC1_PROFILE
 	level.sound_source = assets
 	level.music_source = assets

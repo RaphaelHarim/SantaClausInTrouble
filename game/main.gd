@@ -301,6 +301,13 @@ func _on_level_completed(level_score: int, game: int, level_file: String, rules:
 			"seconds": int(rules.get_time_left()), "second_value": CampaignRules.POINTS_PER_SECOND_LEFT * n,
 			"previous_total": rules.total_score - level_score,
 			"presents_points": level_score - int(rules.get_time_left()) * CampaignRules.POINTS_PER_SECOND_LEFT * n}
+		var lid := "%s:%s" % [GameData.GAME_IDS.get(game, "?"), level_file.get_file().get_basename()]
+		var used := rules.elapsed
+		var had_best := BestTimes.get_best(lid, rules.difficulty) >= 0.0
+		# "Novo recorde" só quando bate um tempo anterior (a 1ª vez só registra).
+		screen.tally["new_best"] = BestTimes.submit(lid, rules.difficulty, used) and had_best
+		screen.tally["level_time"] = used
+		screen.tally["best_time"] = BestTimes.get_best(lid, rules.difficulty)
 		if rules.has_tiers():
 			screen.tally["tiers"] = rules.tier_collected
 			screen.tally["tier_totals"] = rules.tier_totals

@@ -111,3 +111,56 @@ func test_present_tier_from_misc() -> void:
 	assert_false(sc1.has_tiers(), "SC1: um tipo só")
 	sc1.collect_present()
 	assert_eq(sc1.presents_score(), 10, "presente do SC1 vale 10 × fase")
+
+
+func test_hd_extra_life_for_each_complete_tier() -> void:
+	# Ajuda do HD: todos os 60 roxos, 30 amarelos ou 10 coloridos = vida extra.
+	var r := CampaignRules.new(CampaignRules.Difficulty.NORMAL)
+	r.begin_level(6, [3, 2, 1])
+	var lives := r.lives
+	assert_false(r.collect_present(0))
+	assert_false(r.collect_present(0))
+	assert_true(r.collect_present(0), "último roxo")
+	assert_eq(r.lives, lives + 1)
+	assert_true(r.collect_present(2), "único colorido")
+	assert_eq(r.lives, lives + 2)
+	var sc1 := CampaignRules.new()
+	sc1.begin_level(1)
+	var l1 := sc1.lives
+	assert_false(sc1.collect_present(), "SC1 sem tipos: sem vida extra")
+	assert_eq(sc1.lives, l1)
+
+
+func test_sc2_level_time_from_exe_table() -> void:
+	assert_almost(CampaignRules.sc2_level_time(0), 720.0, 0.01, "fase 000: 12 min")
+	assert_almost(CampaignRules.sc2_level_time(10), 1500.0, 0.01, "fase 010: 25 min")
+	assert_eq(CampaignRules.sc2_level_time(99), -1.0, "fora da tabela")
+	var normal := CampaignRules.new(CampaignRules.Difficulty.NORMAL)
+	normal.begin_level(1, [], 720.0)
+	assert_almost(normal.level_time, 720.0, 0.01)
+	var easy := CampaignRules.new(CampaignRules.Difficulty.EASY)
+	easy.begin_level(1, [], 720.0)
+	assert_almost(easy.level_time, 720.0 * 600.0 / 420.0, 0.01, "fácil escala o tempo")
+
+
+func test_best_times() -> void:
+	var old := BestTimes.file_path
+	BestTimes.file_path = "user://test_best_times.cfg"
+	DirAccess.remove_absolute(BestTimes.file_path)
+	assert_eq(BestTimes.get_best("sc2:000", 1), -1.0)
+	assert_true(BestTimes.submit("sc2:000", 1, 300.0), "primeiro tempo")
+	assert_false(BestTimes.submit("sc2:000", 1, 320.0), "mais lento não vale")
+	assert_true(BestTimes.submit("sc2:000", 1, 250.0), "mais rápido")
+	assert_almost(BestTimes.get_best("sc2:000", 1), 250.0, 0.01)
+	assert_eq(BestTimes.get_best("sc2:000", 2), -1.0, "por dificuldade")
+	DirAccess.remove_absolute(BestTimes.file_path)
+	BestTimes.file_path = old
+
+
+func test_tier_count_is_capped() -> void:
+	var r := CampaignRules.new()
+	r.begin_level(3, [1, 1, 1])
+	r.collect_present(1)
+	assert_false(r.collect_present(1), "não passa do total do tipo")
+	assert_eq(r.tier_collected, [0, 1, 0])
+	assert_eq(r.presents_collected, 1)
