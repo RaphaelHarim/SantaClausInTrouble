@@ -8,6 +8,9 @@ const PROJECT_ENV := preload("res://worlds/world1_village/village_night_environm
 const Surface := MaterialLibrary.Surface
 const RUBBER_COLOR := Color(0.95, 0.32, 0.38)
 ## Índices de EditorCatalog.BEHAVIORS (fases salvas guardam o índice).
+## Cores dos presentes próprios por tipo (roxo, amarelo, colorido).
+const TIER_BOX := [Color(0.5, 0.2, 0.75), Color(0.95, 0.8, 0.15), Color(0.1, 0.75, 0.55)]
+const TIER_RIBBON := [Color(1.0, 0.82, 0.3), Color(0.2, 0.4, 0.9), Color(0.95, 0.2, 0.3)]
 const BEHAVIOR_MAP := [-1, OriginalEnemy.Behavior.PATROL, OriginalEnemy.Behavior.CHASER, OriginalEnemy.Behavior.FLYER,
 	OriginalEnemy.Behavior.SHUTTLE, OriginalEnemy.Behavior.HOPPER, OriginalEnemy.Behavior.STATIC]
 
@@ -216,6 +219,11 @@ static func _build_custom(kind: String, pos: Vector3, yaw: float, props: Diction
 				if kind == "extralife":
 					gift.box_color = Color(0.15, 0.6, 0.25)
 					gift.ribbon_color = Color(0.95, 0.95, 0.9)
+				else:
+					# Tipos do SC2/HD: roxo, amarelo e colorido.
+					p.tier = clampi(int(props.get("tier", 0)), 0, 2)
+					gift.box_color = TIER_BOX[p.tier]
+					gift.ribbon_color = TIER_RIBBON[p.tier]
 				visual = gift
 			p.add_child(visual)
 			p.visual = visual

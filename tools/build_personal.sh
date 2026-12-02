@@ -64,7 +64,7 @@ add_game() {  # $1 = sc1|sc2, $2 = pasta de origem
 [ -n "$SC2" ] && add_game sc2 "$SC2"
 
 # Preset só desta cópia: inclui gamedata/ (o preset público o exclui).
-sed -i 's#^include_filter=""#include_filter="gamedata/*"#; s#, gamedata/\*##' "$P/export_presets.cfg"
+sed -i 's#^include_filter="\([^"]*\)"#include_filter="\1, gamedata/*"#; s#, gamedata/\*"$#, gamedata/*"#; s#exclude_filter="\(.*\), gamedata/\*#exclude_filter="\1#' "$P/export_presets.cfg"
 sed -i 's#^application/product_name="\(.*\)"#application/product_name="\1 (cópia pessoal)"#' "$P/export_presets.cfg"
 for id in sc1 sc2; do
   if [ -f "$P/gamedata/$id/Game.ico" ]; then

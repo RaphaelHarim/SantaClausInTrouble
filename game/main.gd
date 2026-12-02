@@ -100,6 +100,7 @@ func show_my_levels() -> void:
 	_close_tools()
 	if launcher:
 		launcher.visible = false
+	LevelStore.install_examples()
 	my_levels = MyLevelsScreen.new()
 	var assets := available_assets()
 	my_levels.available_games = PackedStringArray(assets.keys())

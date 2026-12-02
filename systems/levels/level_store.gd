@@ -23,6 +23,31 @@ static func ensure_dir() -> void:
 	DirAccess.make_dir_recursive_absolute(directory)
 
 
+## Fases de exemplo que vêm com o jogo (tools/make_example_levels.py).
+static var examples_dir := "res://levels/examples"
+## Registro dos exemplos já instalados: apagados pelo jogador não voltam.
+static var examples_record := "user://examples_installed.cfg"
+
+
+## Copia para a pasta de fases os exemplos ainda não instalados. Retorna quantos.
+static func install_examples() -> int:
+	ensure_dir()
+	var cfg := ConfigFile.new()
+	cfg.load(examples_record)
+	var n := 0
+	for f in DirAccess.get_files_at(examples_dir):
+		if f.get_extension() != EXTENSION:
+			continue
+		var l := CustomLevel.from_json(FileAccess.get_file_as_string(examples_dir.path_join(f)))
+		if l == null or cfg.get_value("installed", l.id, false):
+			continue
+		if write_file(path_for(l), l.to_json()) == OK:
+			cfg.set_value("installed", l.id, true)
+			n += 1
+	cfg.save(examples_record)
+	return n
+
+
 static func path_for(level: CustomLevel) -> String:
 	return directory.path_join("%s.%s" % [level.id, EXTENSION])
 
