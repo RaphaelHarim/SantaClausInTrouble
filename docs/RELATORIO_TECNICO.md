@@ -763,3 +763,45 @@ Voar em círculos · Vai e volta (A↔B) · **Pular de bloco em bloco** · **Par
 Novo campo **Altura do salto (m)**. Os sons e animações valem também no teste
 da fase. "Perseguir o jogador" agora usa o perseguidor real (antes era o salto
 aproximado) e arremessa bolas de neve quando marcado.
+
+## As duas aventuras numa campanha só + presentes A/B/C do SC2
+
+### Campanha unificada
+Nova opção no menu: **AS DUAS AVENTURAS**. É uma partida só (vidas, tempo e
+pontos contínuos) com todas as fases jogáveis do SC1 e depois todas as do SC2;
+precisa dos arquivos dos dois jogos. A numeração das fases continua (a 1ª do SC2
+é a fase 11 com o SC1 completo), e com ela os multiplicadores de pontos. Ao trocar de
+jogo, a tela de resultado avisa ("Primeira aventura concluída!"). Recordes em
+tabela própria ("AS DUAS"). Com o SC1 completo e a demo do SC2: 10 + 2 = 12 fases.
+
+O editor já juntava os objetos dos dois jogos numa mesma fase (catálogo com SC1
+e SC2 lado a lado; cada objeto é montado com os arquivos do seu jogo).
+
+### Presentes por tipo (executável da demo do SC2)
+- Ao pegar um presente (0x405c34), o jogo lê o valor de `MISC 0 n` do elemento
+  (0 = PRESENT A, 1 = B, 2 = C), toca `present_01/02/03.wav` (ids 1/16/17 do
+  `sfx.txt`) e soma num contador por tipo (`+0x125600 + 4·n`; totais da fase
+  em `+0x1255f4`).
+- Tela de resultado (0x401030), com n = número da fase:
+  A = **10·n**, B = **40·n**, C = **90·n** por presente; segundo restante = **2·n**
+  (igual ao SC1).
+- As fases da demo têm 60 A + 30 B + 10 C; o SC1 só tem o tipo A, então nada muda
+  nele.
+- HUD: "A x/60 B y/30 C z/10" embaixo do total quando a fase tem mais de um
+  tipo; a contagem final mostra a conta por tipo. As cores das letras são a cor
+  média da textura de cada modelo (creme, azul, laranja). O ícone `present_ui.dds`
+  não foi usado porque não deu para confirmar qual desenho é de qual tipo.
+
+### O vídeo de referência (Santa Claus in Trouble HD)
+O vídeo indicado é o **Santa Claus in Trouble HD** (remasterização, "100%
+Complete"), não o "...again!" de 2004. O YouTube bloqueou o vídeo para este
+ambiente e só liberou as miniaturas de pré-visualização (159×90, uma a cada
+≈10 s). Nelas se vê: menu "Start Game / Leaderboards / Options / Help /
+Credits", seleção de fase "Prologue, Level 1–4", resultado com três contadores
+de presentes + tempo + bônus, e mundos de pedra/castelo, floresta verde com
+tocos, cogumelos e gelo com buracos, telhados da cidade com lampiões, e um mundo
+de blocos de brinquedo no espaço. O autosplitter público do HD
+(helo1223/santa-claus-hd-autosplit) confirma a estrutura: um modo com 10 fases
+(mundo 0) e outro com 5 mundos × 4 fases. Nada do HD foi copiado: os três
+contadores de presentes vieram do executável do SC2, e o resto do HD depende de
+arquivos que não temos.

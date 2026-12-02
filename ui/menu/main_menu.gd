@@ -177,6 +177,7 @@ func _entries() -> Array:
 	return [
 		["Santa Claus in Trouble — Campanha original", "CAMPANHA ORIGINAL", _on_campaign.bind(GameData.Game.SC1)],
 		["Santa Claus in Trouble 2 — Segunda aventura", "SEGUNDA AVENTURA", _on_campaign.bind(GameData.Game.SC2)],
+		["As duas aventuras — campanha completa (1 + 2)", "AS DUAS AVENTURAS", _on_campaign.bind(GameData.CAMPAIGN_BOTH)],
 		["Fases personalizadas", "FASES PERSONALIZADAS", custom_levels_requested.emit],
 		["Editor de fases", "EDITOR DE FASES", editor_requested.emit],
 		["Recordes", "RECORDES", _show_overlay.bind("scores")],
@@ -320,15 +321,18 @@ func _build_difficulty_panel() -> void:
 
 
 func _on_campaign(game: int) -> void:
-	var id: String = GameData.GAME_IDS[game]
-	if not assets.has(id):
-		_message.dialog_text = "%s precisa dos arquivos da sua cópia do jogo.\nAbra \"Arquivos dos jogos\" e selecione o xmas.xpk." % GameData.GAME_TITLES[game]
-		_message.popup_centered()
-		return
-	if Main.campaign_level_list(assets[id]).is_empty():
-		_message.dialog_text = "Nenhuma fase jogável foi encontrada nos arquivos de %s." % GameData.GAME_TITLES[game]
-		_message.popup_centered()
-		return
+	var games := [GameData.Game.SC1, GameData.Game.SC2] if game == GameData.CAMPAIGN_BOTH else [game]
+	for g: int in games:
+		var id: String = GameData.GAME_IDS[g]
+		if not assets.has(id):
+			_message.dialog_text = "%s precisa dos arquivos da sua cópia de %s.\nAbra \"Arquivos dos jogos\" e selecione o xmas.xpk." % [
+				GameData.CAMPAIGN_TITLES[game], GameData.GAME_TITLES[g]]
+			_message.popup_centered()
+			return
+		if Main.campaign_level_list(assets[id]).is_empty():
+			_message.dialog_text = "Nenhuma fase jogável foi encontrada nos arquivos de %s." % GameData.GAME_TITLES[g]
+			_message.popup_centered()
+			return
 	_pending_game = game
 	_difficulty_panel.visible = true
 	var options := _difficulty_panel.find_child("Options", true, false)

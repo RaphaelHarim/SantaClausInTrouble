@@ -25,6 +25,7 @@ static func build(data: CustomLevel, assets: Dictionary, preview: bool = false, 
 	level.add_child(objects)
 	var lowest := data.spawn_pos.y
 	var presents := 0
+	var tiers := [0, 0, 0]
 	for o in data.objects:
 		if int(o["props"].get("min_difficulty", 0)) > diff and not preview:
 			continue
@@ -37,6 +38,7 @@ static func build(data: CustomLevel, assets: Dictionary, preview: bool = false, 
 		lowest = minf(lowest, (o["pos"] as Vector3).y)
 		if node is OriginalPickup and (node as OriginalPickup).kind == OriginalPickup.Kind.PRESENT:
 			presents += 1
+			tiers[(node as OriginalPickup).tier] += 1
 
 	var sc1: OriginalAssets = assets.get("sc1")
 	var use_sc1 := sc1 != null and data.environment != "project"
@@ -74,6 +76,7 @@ static func build(data: CustomLevel, assets: Dictionary, preview: bool = false, 
 	level.kill_height = lowest - 15.0
 	level.void_height = lowest - 1.0
 	level.set_meta(&"present_count", presents)
+	level.set_meta(&"present_tiers", tiers)
 	return level
 
 

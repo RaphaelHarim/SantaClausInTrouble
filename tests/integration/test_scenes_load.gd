@@ -67,6 +67,9 @@ func test_main_scene_shows_main_menu_and_navigates() -> void:
 	main.main_menu._on_campaign(GameData.Game.SC2)
 	assert_true(main.main_menu._message.visible, "aviso de arquivos ausentes")
 	main.main_menu._message.hide()
+	main.main_menu._on_campaign(GameData.CAMPAIGN_BOTH)
+	assert_true(main.main_menu._message.visible, "as duas aventuras pedem os dois jogos")
+	main.main_menu._message.hide()
 	# Arquivos dos jogos e volta
 	main.main_menu.files_requested.emit()
 	await seconds(0.8)

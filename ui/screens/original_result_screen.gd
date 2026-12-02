@@ -165,11 +165,20 @@ func _build_tally(col: VBoxContainer) -> void:
 			_values[key] = v
 	var p: int = tally.get("presents", 0)
 	var s: int = tally.get("seconds", 0)
-	var pts := p * int(tally.get("present_value", 0)) + s * int(tally.get("second_value", 0))
+	var present_pts: int = tally.get("presents_points", p * int(tally.get("present_value", 0)))
+	var pts := present_pts + s * int(tally.get("second_value", 0))
+	var present_detail := "%d x %d = %d" % [p, tally.get("present_value", 0), present_pts]
+	if tally.has("tiers"):
+		# SC2: cada tipo tem seu valor (A, B, C).
+		var parts: PackedStringArray = []
+		for t in 3:
+			if int(tally["tier_totals"][t]) > 0:
+				parts.append("%s %d x %d" % [["A", "B", "C"][t], tally["tiers"][t], tally["tier_values"][t]])
+		present_detail = "%s = %d" % [" + ".join(parts), present_pts]
 	var prev: int = tally.get("previous_total", 0)
 	_steps = [
 		["presents", 0, p, func(x: int) -> String: return "%d/%d" % [x, tally.get("presents_total", p)],
-			"presents_d", "%d x %d = %d" % [p, tally.get("present_value", 0), p * int(tally.get("present_value", 0))]],
+			"presents_d", present_detail],
 		["time", 0, s, func(x: int) -> String: return "%d:%02d" % [x / 60, x % 60],
 			"time_d", "%d s x %d = %d" % [s, tally.get("second_value", 0), s * int(tally.get("second_value", 0))]],
 		["points", 0, pts, func(x: int) -> String: return str(x), "", ""],

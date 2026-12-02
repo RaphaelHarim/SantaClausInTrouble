@@ -50,6 +50,7 @@ static func build(assets: OriginalAssets, level_file: String) -> Level:
 	var groups := {}
 	var lowest := INF
 	var present_count := 0
+	var present_tiers := [0, 0, 0]
 	for p in data.placements:
 		var el := assets.elements.get_element(p.element)
 		if el == null:
@@ -74,6 +75,7 @@ static func build(assets: OriginalAssets, level_file: String) -> Level:
 			lowest = minf(lowest, xform.origin.y)
 		if el.type == T.BONUS:
 			present_count += 1
+			present_tiers[present_tier(el)] += 1
 		node.set_meta(&"original_element", p.element)
 		node.set_meta(&"original_type", el.type)
 		node.set_meta(&"original_pos_b", OriginalLevel.to_godot(p.pos_b))
@@ -91,6 +93,7 @@ static func build(assets: OriginalAssets, level_file: String) -> Level:
 	# Original: o grito e a queda começam 1 m abaixo do chão da fase (y < −1).
 	level.void_height = (lowest if lowest != INF else 0.0) - 1.0
 	level.set_meta(&"present_count", present_count)
+	level.set_meta(&"present_tiers", present_tiers)
 	level.movement_profile = SC1_PROFILE
 	level.sound_source = assets
 	level.music_source = assets
@@ -183,6 +186,8 @@ static func _make_element_node(assets: OriginalAssets, el: ElementDefinitions.El
 			pick.kind = {T.BONUS: OriginalPickup.Kind.PRESENT, T.EXTRALIFE: OriginalPickup.Kind.EXTRA_LIFE,
 				T.SAVEPOINT: OriginalPickup.Kind.SAVEPOINT}[el.type]
 			pick.radius = maxf(el.radius, 0.6)
+			if el.type == T.BONUS:
+				pick.tier = present_tier(el)
 			var mi := MeshInstance3D.new()
 			mi.mesh = mesh
 			mi.scale = scale
@@ -194,6 +199,12 @@ static func _make_element_node(assets: OriginalAssets, el: ElementDefinitions.El
 	deco.mesh = mesh
 	deco.transform = Transform3D(rot.scaled(scale), pos_a)
 	return deco
+
+
+## Tipo do presente: o executável do SC2 lê o valor de "MISC 0 n" (0 = A, 1 = B, 2 = C) para
+## escolher o som (present_01/02/03) e o contador; vale 10, 40 ou 90 × fase.
+static func present_tier(el: ElementDefinitions.Element) -> int:
+	return clampi(int(el.misc.get(0, 0.0)), 0, 2)
 
 
 static func _add_solid(body: CollisionObject3D, assets: OriginalAssets, el: ElementDefinitions.Element, mesh: ArrayMesh, scale: Vector3) -> void:
