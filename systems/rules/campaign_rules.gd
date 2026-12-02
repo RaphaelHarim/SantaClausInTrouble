@@ -22,6 +22,13 @@ const POINTS_PER_PRESENT := 10
 ## Presentes do SC2 por tipo (executável da demo, tela de resultado 0x401030):
 ## A = 10, B = 40 e C = 90 × número da fase. O SC1 só tem o tipo A.
 const TIER_POINTS := [10, 40, 90]
+## Nomes dos tipos como na tela de ajuda do Santa Claus in Trouble HD.
+const TIER_NAMES := ["roxos", "amarelos", "coloridos"]
+## Tempo de cada fase do SC2 em minutos (executável da demo, tabela 0x4a2080 × 60).
+const SC2_LEVEL_MINUTES := [12.0, 16.0, 14.0, 15.0, 15.0, 16.0, 15.0, 15.0, 15.0, 15.0, 25.0, 25.0, 15.0]
+## Tempo do Normal; as outras dificuldades escalam o tempo próprio da fase na
+## mesma proporção dos presets.
+const NORMAL_TIME := 420.0
 const POINTS_PER_SECOND_LEFT := 2
 const AIR_JUMP_TIME_PENALTY := 5.0
 
@@ -47,13 +54,16 @@ func _init(p_difficulty: Difficulty = Difficulty.NORMAL) -> void:
 	lives = config["lives"]
 
 
-func begin_level(present_count: int, tiers: Array = []) -> void:
+## [param base_time]: tempo da fase no Normal (ex.: fases do SC2); < 0 = preset.
+func begin_level(present_count: int, tiers: Array = [], base_time: float = -1.0) -> void:
 	presents_total = present_count
 	presents_collected = 0
 	tier_totals = tiers.duplicate() if tiers.size() == 3 else [present_count, 0, 0]
 	tier_collected = [0, 0, 0]
 	elapsed = 0.0
 	level_time = config["time"]
+	if base_time > 0.0:
+		level_time = base_time * float(config["time"]) / NORMAL_TIME
 
 
 func get_time_left() -> float:
@@ -66,12 +76,27 @@ func tick(delta: float) -> bool:
 	return elapsed < level_time
 
 
-func collect_present(tier: int = 0) -> void:
+## Retorna true se este presente completou o seu tipo (regra do HD: pegar
+## todos os roxos, todos os amarelos ou todos os coloridos dá uma vida extra).
+func collect_present(tier: int = 0) -> bool:
 	if presents_collected >= presents_total:
-		return
-	presents_collected += 1
+		return false
 	tier = clampi(tier, 0, 2)
+	if has_tiers() and tier_collected[tier] >= tier_totals[tier]:
+		return false
+	presents_collected += 1
 	tier_collected[tier] += 1
+	if has_tiers() and tier_collected[tier] == tier_totals[tier]:
+		lives += 1
+		return true
+	return false
+
+
+## Tempo da fase do SC2 (no Normal) pelo número do arquivo; -1 se não houver.
+static func sc2_level_time(file_index: int) -> float:
+	if file_index < 0 or file_index >= SC2_LEVEL_MINUTES.size():
+		return -1.0
+	return SC2_LEVEL_MINUTES[file_index] * 60.0
 
 
 func collect_life() -> void:

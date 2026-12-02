@@ -787,21 +787,32 @@ e SC2 lado a lado; cada objeto é montado com os arquivos do seu jogo).
   (igual ao SC1).
 - As fases da demo têm 60 A + 30 B + 10 C; o SC1 só tem o tipo A, então nada muda
   nele.
-- HUD: "A x/60 B y/30 C z/10" embaixo do total quando a fase tem mais de um
-  tipo; a contagem final mostra a conta por tipo. As cores das letras são a cor
-  média da textura de cada modelo (creme, azul, laranja). O ícone `present_ui.dds`
-  não foi usado porque não deu para confirmar qual desenho é de qual tipo.
+- HUD: contadores empilhados no canto direito, como no HD ("4/60 roxos",
+  "30/30 amarelos" com ✓, "1/10 coloridos"); a tela de resultado tem uma linha
+  por tipo com a conta.
 
 ### O vídeo de referência (Santa Claus in Trouble HD)
-O vídeo indicado é o **Santa Claus in Trouble HD** (remasterização, "100%
-Complete"), não o "...again!" de 2004. O YouTube bloqueou o vídeo para este
-ambiente e só liberou as miniaturas de pré-visualização (159×90, uma a cada
-≈10 s). Nelas se vê: menu "Start Game / Leaderboards / Options / Help /
-Credits", seleção de fase "Prologue, Level 1–4", resultado com três contadores
-de presentes + tempo + bônus, e mundos de pedra/castelo, floresta verde com
-tocos, cogumelos e gelo com buracos, telhados da cidade com lampiões, e um mundo
-de blocos de brinquedo no espaço. O autosplitter público do HD
-(helo1223/santa-claus-hd-autosplit) confirma a estrutura: um modo com 10 fases
-(mundo 0) e outro com 5 mundos × 4 fases. Nada do HD foi copiado: os três
-contadores de presentes vieram do executável do SC2, e o resto do HD depende de
-arquivos que não temos.
+O vídeo indicado é o **Santa Claus in Trouble HD** ("100% Complete", 2h13),
+remasterização do SC2. Primeiro só as miniaturas do YouTube estavam disponíveis;
+depois o usuário mandou o vídeo inteiro (720p) pelo Drive, analisado quadro a
+quadro (um a cada 30 s, com ampliação das telas de ajuda e de resultado).
+
+O que o vídeo confirma:
+- **Os tipos de presente são os do SC2**: a ajuda do HD fala em 60 presentes
+  roxos (A), 30 amarelos (B) e 10 coloridos (C) por fase. A tela de resultado
+  do Prólogo fase 1 mostra 60 + 30 + 6 = **2.340 pontos** = 60·10 + 30·40 + 6·90,
+  a mesma fórmula do executável do SC2.
+- **Regra nova do HD** (não está no executável da demo de 2004): pegar todos de
+  um tipo na fase dá **uma vida extra** (até 3 por fase). Implementada só nas
+  fases com os três tipos; o SC1 não muda.
+- **Melhor tempo por fase** ("Best Time" ao lado do resultado): implementado
+  (`BestTimes`, user://best_times.cfg, por fase e dificuldade).
+- **Tempo de cada fase**: o HUD do HD começa com 9 a 12 min. O executável do SC2
+  tem a tabela por fase (0x4a2080, minutos: 12, 16, 14, 15, 15, 16, 15, 15, 15,
+  15, 25, 25, 15). As fases do SC2 usam esse tempo no Normal, e as outras
+  dificuldades escalam na proporção dos presets.
+- Outros elementos do HD: placa "DANGER" de aviso e o pulo duplo, que o jogo já
+  tem. Os mundos que aparecem são Prologue, Nasty Woods, Frosty Heights, Modern
+  Times e um mundo de castelo. Não foram recriados: as fases e modelos do HD não
+  estão nos arquivos do jogador, e reconstruí-los a partir do vídeo seria copiar
+  outro jogo.

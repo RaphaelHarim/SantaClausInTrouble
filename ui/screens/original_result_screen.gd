@@ -146,8 +146,39 @@ func _build_tally(col: VBoxContainer) -> void:
 	grid.add_theme_constant_override("h_separation", 40)
 	grid.add_theme_constant_override("v_separation", 2)
 	col.add_child(grid)
-	for item: Array in [["presents", "Presentes coletados:"], ["presents_d", ""], ["time", "Tempo restante:"],
-			["time_d", ""], ["points", "Pontos:"], ["total", "Total de pontos:"]]:
+	var p: int = tally.get("presents", 0)
+	var s: int = tally.get("seconds", 0)
+	var present_pts: int = tally.get("presents_points", p * int(tally.get("present_value", 0)))
+	var pts := present_pts + s * int(tally.get("second_value", 0))
+	var prev: int = tally.get("previous_total", 0)
+	var rows: Array = []   # [chave, rótulo]
+	_steps = []
+	if tally.has("tiers"):
+		# SC2/HD: uma linha por tipo (roxos, amarelos, coloridos), cada um com seu valor.
+		for t in 3:
+			var total: int = tally["tier_totals"][t]
+			if total <= 0:
+				continue
+			var got: int = tally["tiers"][t]
+			var val: int = tally["tier_values"][t]
+			var key := "tier%d" % t
+			rows.append([key, "Presentes %s:" % CampaignRules.TIER_NAMES[t]])
+			rows.append([key + "_d", ""])
+			_steps.append([key, 0, got, func(x: int) -> String: return "%d/%d%s" % [x, total, "  ✓" if x >= total else ""],
+				key + "_d", "%d x %d = %d" % [got, val, got * val]])
+	else:
+		rows.append(["presents", "Presentes coletados:"])
+		rows.append(["presents_d", ""])
+		_steps.append(["presents", 0, p, func(x: int) -> String: return "%d/%d" % [x, tally.get("presents_total", p)],
+			"presents_d", "%d x %d = %d" % [p, tally.get("present_value", 0), present_pts]])
+	rows.append_array([["time", "Tempo restante:"], ["time_d", ""], ["points", "Pontos:"], ["total", "Total de pontos:"]])
+	_steps.append_array([
+		["time", 0, s, func(x: int) -> String: return "%d:%02d" % [x / 60, x % 60],
+			"time_d", "%d s x %d = %d" % [s, tally.get("second_value", 0), s * int(tally.get("second_value", 0))]],
+		["points", 0, pts, func(x: int) -> String: return str(x), "", ""],
+		["total", prev, prev + pts, func(x: int) -> String: return str(x), "", ""],
+	])
+	for item: Array in rows:
 		var key: String = item[0]
 		var label := Label.new()
 		label.text = item[1]
@@ -163,32 +194,27 @@ func _build_tally(col: VBoxContainer) -> void:
 			_details[key] = v
 		else:
 			_values[key] = v
-	var p: int = tally.get("presents", 0)
-	var s: int = tally.get("seconds", 0)
-	var present_pts: int = tally.get("presents_points", p * int(tally.get("present_value", 0)))
-	var pts := present_pts + s * int(tally.get("second_value", 0))
-	var present_detail := "%d x %d = %d" % [p, tally.get("present_value", 0), present_pts]
-	if tally.has("tiers"):
-		# SC2: cada tipo tem seu valor (A, B, C).
-		var parts: PackedStringArray = []
-		for t in 3:
-			if int(tally["tier_totals"][t]) > 0:
-				parts.append("%s %d x %d" % [["A", "B", "C"][t], tally["tiers"][t], tally["tier_values"][t]])
-		present_detail = "%s = %d" % [" + ".join(parts), present_pts]
-	var prev: int = tally.get("previous_total", 0)
-	_steps = [
-		["presents", 0, p, func(x: int) -> String: return "%d/%d" % [x, tally.get("presents_total", p)],
-			"presents_d", present_detail],
-		["time", 0, s, func(x: int) -> String: return "%d:%02d" % [x / 60, x % 60],
-			"time_d", "%d s x %d = %d" % [s, tally.get("second_value", 0), s * int(tally.get("second_value", 0))]],
-		["points", 0, pts, func(x: int) -> String: return str(x), "", ""],
-		["total", prev, prev + pts, func(x: int) -> String: return str(x), "", ""],
-	]
+	if tally.has("level_time"):
+		# Como no HD: tempo da fase e o melhor tempo já feito nela.
+		var bt := Label.new()
+		var used: float = tally["level_time"]
+		var best: float = tally.get("best_time", used)
+		bt.text = "Tempo da fase %s   ·   Melhor tempo %s%s" % [_clock(used), _clock(best),
+			"  (novo recorde!)" if tally.get("new_best", false) else ""]
+		bt.add_theme_color_override("font_color", LABEL_COLOR)
+		bt.add_theme_font_size_override("font_size", 30)
+		bt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		col.add_child(bt)
 	for st: Array in _steps:
 		(_values[st[0]] as Label).text = (st[3] as Callable).call(st[1])
 	_done = false
 	_step = 0
 	_t = 0.0
+
+
+static func _clock(sec: float) -> String:
+	var t := int(sec)
+	return "%d:%02d" % [t / 60, t % 60]
 
 
 func _process(delta: float) -> void:
