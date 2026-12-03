@@ -48,6 +48,8 @@ var _grid: MeshInstance3D
 var _session: GameSession
 var _test_camera_xform: Transform3D
 var ui: LevelEditorUI
+## Miniaturas 3D da biblioteca.
+var thumbnails: EditorThumbnails
 
 
 ## [param data]: fase a editar (null = nova). [param p_assets]: {"sc1": OriginalAssets}.
@@ -79,6 +81,9 @@ func _ready() -> void:
 	add_child(_overlay)
 	_grid = _make_grid()
 	add_child(_grid)
+	thumbnails = EditorThumbnails.new()
+	thumbnails.assets = assets
+	add_child(thumbnails)
 	ui = LevelEditorUI.new()
 	ui.editor = self
 	add_child(ui)
@@ -165,12 +170,31 @@ func place(entry_id: String, pos: Vector3) -> int:
 	var entry := catalog.get_entry(entry_id)
 	if entry == null:
 		return 0
+	if entry.prefab:
+		return _place_prefab(entry.prefab, pos)
 	_push_undo()
 	var uid := level.add_object(entry_id, snap_vec(pos), 0.0, 1.0, entry.defaults)
 	rebuild_object(uid)
 	select([uid])
 	_mark_dirty()
 	return uid
+
+
+## Plataforma pronta: todas as peças, agrupadas, com o topo na altura do cursor.
+func _place_prefab(pf: PlatformPrefabs.Prefab, pos: Vector3) -> int:
+	_push_undo()
+	var at := snap_vec(pos)
+	var g := level.next_group
+	level.next_group += 1
+	var uids: Array[int] = []
+	for o in pf.objects:
+		var uid := level.add_object(o["type"], at + (o["pos"] as Vector3), float(o["yaw"]), 1.0, o["props"])
+		level.find(uid)["group"] = g
+		rebuild_object(uid)
+		uids.append(uid)
+	select(uids)
+	_mark_dirty()
+	return uids[0] if not uids.is_empty() else 0
 
 
 func select(uids: Array, additive: bool = false) -> void:

@@ -184,7 +184,7 @@ func _build_library() -> void:
 	panel.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
 	panel.offset_top = 64
 	panel.offset_bottom = -40
-	panel.offset_right = 340
+	panel.offset_right = 360
 	var v := VBoxContainer.new()
 	panel.add_child(v)
 	var t := Label.new()
@@ -200,6 +200,15 @@ func _build_library() -> void:
 	v.add_child(_search)
 	_items = ItemList.new()
 	_items.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	# Grade de miniaturas 3D (EditorThumbnails), duas por linha.
+	_items.icon_mode = ItemList.ICON_MODE_TOP
+	_items.max_columns = 2
+	_items.same_column_width = true
+	_items.fixed_column_width = 150
+	_items.fixed_icon_size = Vector2i(144, 108)
+	_items.max_text_lines = 3
+	_items.add_theme_font_size_override("font_size", 15)
+	editor.thumbnails.ready_for.connect(_on_thumbnail)
 	_items.item_selected.connect(_on_item_selected)
 	v.add_child(_items)
 	_tool_label = Label.new()
@@ -230,12 +239,23 @@ func _fill_items() -> void:
 	_items.clear()
 	var cat: String = _category.get_item_metadata(_category.selected) if _category.selected >= 0 else ""
 	var list := editor.catalog.in_category(cat, _search.text)
+	editor.thumbnails.clear_queue()
 	for e in list:
-		_items.add_item("%s  [%s]" % [e.name, e.source])
+		_items.add_item("%s  [%s]" % [e.name, e.source], editor.thumbnails.get_cached(e.id))
 		_items.set_item_metadata(_items.item_count - 1, e.id)
+		_items.set_item_tooltip(_items.item_count - 1, e.name)
+		if editor.thumbnails.get_cached(e.id) == null:
+			editor.thumbnails.request(e)
 	if list.is_empty():
 		_items.add_item("(vazio — %s)" % ("configure o jogo original na tela inicial" if cat.contains("SC") else "nada encontrado"))
 		_items.set_item_disabled(0, true)
+
+
+func _on_thumbnail(entry_id: String, tex: Texture2D) -> void:
+	for i in _items.item_count:
+		if _items.get_item_metadata(i) == entry_id:
+			_items.set_item_icon(i, tex)
+			return
 
 
 func _on_item_selected(i: int) -> void:
