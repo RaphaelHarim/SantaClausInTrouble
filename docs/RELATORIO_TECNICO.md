@@ -816,3 +816,30 @@ O que o vídeo confirma:
   Times e um mundo de castelo. Não foram recriados: as fases e modelos do HD não
   estão nos arquivos do jogador, e reconstruí-los a partir do vídeo seria copiar
   outro jogo.
+
+## Fases de exemplo do editor
+
+Quatro fases de desenho próprio, inspiradas nos **tipos** de mundo do HD, sem
+copiar nenhuma fase dele: floresta de tocos, lago congelado com buracos,
+telhados da vila e fortaleza. Cada uma tem 60 presentes roxos, 30 amarelos e
+10 coloridos, uma saída e inimigos do SC1 (trolls, bonecos de neve, corvos).
+
+| Fase | Destaques |
+|---|---|
+| Exemplo 1 — Bosque dos Tocos | escada de tocos, pontes, desvio com amarelos, trampolim até a torre dos coloridos |
+| Exemplo 2 — Lago Congelado | placas de gelo escorregadias com buracos, bonecos de neve saltando, corvos cruzando, ilhas laterais |
+| Exemplo 3 — Telhados da Vila | telhados em escada, chaminé, praça com trolls, plataforma móvel até a torre |
+| Exemplo 4 — Fortaleza de Pedra | corredor com fogueiras, muralha em degraus, elevador "ao pisar", passarela e torre |
+
+- Geradas por `tools/make_example_levels.py` em `levels/examples/*.sclvl`, com
+  degraus de até 0,8 m e vãos de até 2 m no caminho principal. Medidas: pulo
+  ~2,2 m, pulo duplo ~3,4 m, trampolim ~7,8 m.
+- Vão no executável (`include_filter`) e são copiadas uma vez para "Fases
+  personalizadas" (`LevelStore.install_examples`). As que o jogador apagar não
+  voltam (registro em user://examples_installed.cfg).
+- O presente próprio do editor ganhou o campo **Tipo** (roxo, amarelo,
+  colorido), então as regras do HD valem também em fases feitas só com peças
+  do projeto.
+- Conferido no motor do jogo: todos os presentes, a saída, os trampolins e os
+  inimigos de chão ficam sobre chão firme. Os únicos objetos sem chão embaixo
+  são os corvos, que voam. Teste: `tests/integration/test_example_levels.gd`.

@@ -1,0 +1,2098 @@
+{
+	"format": "sclvl",
+	"version": 1,
+	"id": "exemplo-3-telhados",
+	"name": "Exemplo 3 — Telhados da Vila",
+	"description": "Uma vila de noite: pule pelos telhados planos, chaminés e postes acesos. Trolls guardam as praças, corvos voam entre as casas e uma plataforma móvel leva à torre.",
+	"author": "Exemplo do projeto",
+	"difficulty": 1,
+	"environment": "auto",
+	"music": true,
+	"time_limit": 480.0,
+	"require_all_presents": false,
+	"spawn": {
+		"pos": [
+			0.0,
+			1.0,
+			3.4
+		],
+		"yaw": 0.0
+	},
+	"next_uid": 129,
+	"next_group": 1,
+	"objects": [
+		{
+			"uid": 1,
+			"type": "custom:floor",
+			"pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"size": {
+					"v3": [
+						8.0,
+						1.0,
+						8.0
+					]
+				},
+				"surface": 0,
+				"snow_cap": false,
+				"ice": false
+			},
+			"group": 0
+		},
+		{
+			"uid": 2,
+			"type": "custom:present",
+			"pos": [
+				-2.25,
+				0.0,
+				0.5
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 0
+			},
+			"group": 0
+		},
+		{
+			"uid": 3,
+			"type": "custom:present",
+			"pos": [
+				-0.75,
+				0.0,
+				0.5
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 0
+			},
+			"group": 0
+		},
+		{
+			"uid": 4,
+			"type": "custom:present",
+			"pos": [
+				0.75,
+				0.0,
+				0.5
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 0
+			},
+			"group": 0
+		},
+		{
+			"uid": 5,
+			"type": "custom:present",
+			"pos": [
+				2.25,
+				0.0,
+				0.5
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 0
+			},
+			"group": 0
+		},
+		{
+			"uid": 6,
+			"type": "custom:lamp",
+			"pos": [
+				-3.5,
+				0.0,
+				-3.5
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 7,
+			"type": "custom:lamp",
+			"pos": [
+				3.5,
+				0.0,
+				-3.5
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 8,
+			"type": "custom:pillar",
+			"pos": [
+				0.0,
+				0.8,
+				-8.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"size": {
+					"v3": [
+						4.5,
+						8.8,
+						4.5
+					]
+				},
+				"surface": 3,
+				"snow_cap": true,
+				"ice": false
+			},
+			"group": 0
+		},
+		{
+			"uid": 9,
+			"type": "custom:present",
+			"pos": [
+				-1.0499999999999998,
+				0.8,
+				-8.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 0
+			},
+			"group": 0
+		},
+		{
+			"uid": 10,
+			"type": "custom:present",
+			"pos": [
+				-0.3500000000000001,
+				0.8,
+				-8.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 0
+			},
+			"group": 0
+		},
+		{
+			"uid": 11,
+			"type": "custom:present",
+			"pos": [
+				0.3500000000000001,
+				0.8,
+				-8.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 0
+			},
+			"group": 0
+		},
+		{
+			"uid": 12,
+			"type": "custom:present",
+			"pos": [
+				1.0499999999999998,
+				0.8,
+				-8.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 0
+			},
+			"group": 0
+		},
+		{
+			"uid": 13,
+			"type": "custom:pillar",
+			"pos": [
+				0.0,
+				1.6,
+				-14.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"size": {
+					"v3": [
+						4.5,
+						9.6,
+						4.5
+					]
+				},
+				"surface": 3,
+				"snow_cap": true,
+				"ice": false
+			},
+			"group": 0
+		},
+		{
+			"uid": 14,
+			"type": "custom:present",
+			"pos": [
+				-1.0499999999999998,
+				1.6,
+				-14.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 0
+			},
+			"group": 0
+		},
+		{
+			"uid": 15,
+			"type": "custom:present",
+			"pos": [
+				-0.3500000000000001,
+				1.6,
+				-14.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 0
+			},
+			"group": 0
+		},
+		{
+			"uid": 16,
+			"type": "custom:present",
+			"pos": [
+				0.3500000000000001,
+				1.6,
+				-14.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 0
+			},
+			"group": 0
+		},
+		{
+			"uid": 17,
+			"type": "custom:present",
+			"pos": [
+				1.0499999999999998,
+				1.6,
+				-14.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 0
+			},
+			"group": 0
+		},
+		{
+			"uid": 18,
+			"type": "custom:pillar",
+			"pos": [
+				5.5,
+				2.4,
+				-19.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"size": {
+					"v3": [
+						4.5,
+						10.4,
+						4.5
+					]
+				},
+				"surface": 3,
+				"snow_cap": true,
+				"ice": false
+			},
+			"group": 0
+		},
+		{
+			"uid": 19,
+			"type": "custom:present",
+			"pos": [
+				4.449999999999999,
+				2.4,
+				-19.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 0
+			},
+			"group": 0
+		},
+		{
+			"uid": 20,
+			"type": "custom:present",
+			"pos": [
+				5.15,
+				2.4,
+				-19.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 0
+			},
+			"group": 0
+		},
+		{
+			"uid": 21,
+			"type": "custom:present",
+			"pos": [
+				5.85,
+				2.4,
+				-19.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 0
+			},
+			"group": 0
+		},
+		{
+			"uid": 22,
+			"type": "custom:present",
+			"pos": [
+				6.550000000000001,
+				2.4,
+				-19.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 0
+			},
+			"group": 0
+		},
+		{
+			"uid": 23,
+			"type": "custom:pillar",
+			"pos": [
+				11.0,
+				3.2,
+				-19.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"size": {
+					"v3": [
+						4.5,
+						11.2,
+						4.5
+					]
+				},
+				"surface": 3,
+				"snow_cap": true,
+				"ice": false
+			},
+			"group": 0
+		},
+		{
+			"uid": 24,
+			"type": "custom:present",
+			"pos": [
+				9.95,
+				3.2,
+				-19.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 0
+			},
+			"group": 0
+		},
+		{
+			"uid": 25,
+			"type": "custom:present",
+			"pos": [
+				10.65,
+				3.2,
+				-19.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 0
+			},
+			"group": 0
+		},
+		{
+			"uid": 26,
+			"type": "custom:present",
+			"pos": [
+				11.35,
+				3.2,
+				-19.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 0
+			},
+			"group": 0
+		},
+		{
+			"uid": 27,
+			"type": "custom:present",
+			"pos": [
+				12.05,
+				3.2,
+				-19.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 0
+			},
+			"group": 0
+		},
+		{
+			"uid": 28,
+			"type": "custom:pillar",
+			"pos": [
+				16.5,
+				3.2,
+				-24.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"size": {
+					"v3": [
+						4.5,
+						11.2,
+						4.5
+					]
+				},
+				"surface": 3,
+				"snow_cap": true,
+				"ice": false
+			},
+			"group": 0
+		},
+		{
+			"uid": 29,
+			"type": "custom:present",
+			"pos": [
+				15.45,
+				3.2,
+				-24.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 0
+			},
+			"group": 0
+		},
+		{
+			"uid": 30,
+			"type": "custom:present",
+			"pos": [
+				16.15,
+				3.2,
+				-24.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 0
+			},
+			"group": 0
+		},
+		{
+			"uid": 31,
+			"type": "custom:present",
+			"pos": [
+				16.849999999999998,
+				3.2,
+				-24.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 0
+			},
+			"group": 0
+		},
+		{
+			"uid": 32,
+			"type": "custom:present",
+			"pos": [
+				17.549999999999997,
+				3.2,
+				-24.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 0
+			},
+			"group": 0
+		},
+		{
+			"uid": 33,
+			"type": "custom:pillar",
+			"pos": [
+				11.0,
+				5.2,
+				-21.2
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"size": {
+					"v3": [
+						1.2,
+						13.2,
+						1.2
+					]
+				},
+				"surface": 2,
+				"snow_cap": true,
+				"ice": false
+			},
+			"group": 0
+		},
+		{
+			"uid": 34,
+			"type": "custom:present",
+			"pos": [
+				11.0,
+				5.2,
+				-21.2
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 2
+			},
+			"group": 0
+		},
+		{
+			"uid": 35,
+			"type": "custom:floor",
+			"pos": [
+				16.5,
+				3.2,
+				-33.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"size": {
+					"v3": [
+						12.0,
+						1.0,
+						12.0
+					]
+				},
+				"surface": 0,
+				"snow_cap": false,
+				"ice": false
+			},
+			"group": 0
+		},
+		{
+			"uid": 36,
+			"type": "custom:present",
+			"pos": [
+				12.75,
+				3.2,
+				-28.5
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 0
+			},
+			"group": 0
+		},
+		{
+			"uid": 37,
+			"type": "custom:present",
+			"pos": [
+				14.25,
+				3.2,
+				-28.5
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 0
+			},
+			"group": 0
+		},
+		{
+			"uid": 38,
+			"type": "custom:present",
+			"pos": [
+				15.75,
+				3.2,
+				-28.5
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 0
+			},
+			"group": 0
+		},
+		{
+			"uid": 39,
+			"type": "custom:present",
+			"pos": [
+				17.25,
+				3.2,
+				-28.5
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 0
+			},
+			"group": 0
+		},
+		{
+			"uid": 40,
+			"type": "custom:present",
+			"pos": [
+				18.75,
+				3.2,
+				-28.5
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 0
+			},
+			"group": 0
+		},
+		{
+			"uid": 41,
+			"type": "custom:present",
+			"pos": [
+				20.25,
+				3.2,
+				-28.5
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 0
+			},
+			"group": 0
+		},
+		{
+			"uid": 42,
+			"type": "custom:present",
+			"pos": [
+				12.75,
+				3.2,
+				-37.5
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 0
+			},
+			"group": 0
+		},
+		{
+			"uid": 43,
+			"type": "custom:present",
+			"pos": [
+				14.25,
+				3.2,
+				-37.5
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 0
+			},
+			"group": 0
+		},
+		{
+			"uid": 44,
+			"type": "custom:present",
+			"pos": [
+				15.75,
+				3.2,
+				-37.5
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 0
+			},
+			"group": 0
+		},
+		{
+			"uid": 45,
+			"type": "custom:present",
+			"pos": [
+				17.25,
+				3.2,
+				-37.5
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 0
+			},
+			"group": 0
+		},
+		{
+			"uid": 46,
+			"type": "custom:present",
+			"pos": [
+				18.75,
+				3.2,
+				-37.5
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 0
+			},
+			"group": 0
+		},
+		{
+			"uid": 47,
+			"type": "custom:present",
+			"pos": [
+				20.25,
+				3.2,
+				-37.5
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 0
+			},
+			"group": 0
+		},
+		{
+			"uid": 48,
+			"type": "custom:present",
+			"pos": [
+				12.0,
+				3.2,
+				-31.666666666666668
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 1
+			},
+			"group": 0
+		},
+		{
+			"uid": 49,
+			"type": "custom:present",
+			"pos": [
+				12.0,
+				3.2,
+				-33.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 1
+			},
+			"group": 0
+		},
+		{
+			"uid": 50,
+			"type": "custom:present",
+			"pos": [
+				12.0,
+				3.2,
+				-34.333333333333336
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 1
+			},
+			"group": 0
+		},
+		{
+			"uid": 51,
+			"type": "custom:present",
+			"pos": [
+				21.0,
+				3.2,
+				-31.666666666666668
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 1
+			},
+			"group": 0
+		},
+		{
+			"uid": 52,
+			"type": "custom:present",
+			"pos": [
+				21.0,
+				3.2,
+				-33.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 1
+			},
+			"group": 0
+		},
+		{
+			"uid": 53,
+			"type": "custom:present",
+			"pos": [
+				21.0,
+				3.2,
+				-34.333333333333336
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 1
+			},
+			"group": 0
+		},
+		{
+			"uid": 54,
+			"type": "sc1:TROLL",
+			"pos": [
+				16.5,
+				3.2,
+				-33.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 55,
+			"type": "sc1:TROLL BIG",
+			"pos": [
+				18.0,
+				3.2,
+				-36.0
+			],
+			"yaw": 90.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 56,
+			"type": "custom:lamp",
+			"pos": [
+				11.0,
+				3.2,
+				-38.5
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 57,
+			"type": "custom:lamp",
+			"pos": [
+				22.0,
+				3.2,
+				-38.5
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 58,
+			"type": "custom:house",
+			"pos": [
+				26.5,
+				3.2,
+				-33.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"size": {
+					"v3": [
+						6.0,
+						8.0,
+						7.0
+					]
+				}
+			},
+			"group": 0
+		},
+		{
+			"uid": 59,
+			"type": "sc1:RABE ELEVATOR",
+			"pos": [
+				6.0,
+				7.0,
+				-33.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"offset": {
+					"v3": [
+						0.0,
+						0.0,
+						-16.0
+					]
+				}
+			},
+			"group": 0
+		},
+		{
+			"uid": 60,
+			"type": "custom:bridge",
+			"pos": [
+				16.5,
+				3.2,
+				-43.5
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"size": {
+					"v3": [
+						2.5,
+						0.3,
+						9.0
+					]
+				},
+				"surface": 4,
+				"snow_cap": false,
+				"ice": false
+			},
+			"group": 0
+		},
+		{
+			"uid": 61,
+			"type": "custom:present",
+			"pos": [
+				16.5,
+				3.5,
+				-40.7
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 0
+			},
+			"group": 0
+		},
+		{
+			"uid": 62,
+			"type": "custom:present",
+			"pos": [
+				16.5,
+				3.5,
+				-42.1
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 0
+			},
+			"group": 0
+		},
+		{
+			"uid": 63,
+			"type": "custom:present",
+			"pos": [
+				16.5,
+				3.5,
+				-43.5
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 0
+			},
+			"group": 0
+		},
+		{
+			"uid": 64,
+			"type": "custom:present",
+			"pos": [
+				16.5,
+				3.5,
+				-44.9
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 0
+			},
+			"group": 0
+		},
+		{
+			"uid": 65,
+			"type": "custom:present",
+			"pos": [
+				16.5,
+				3.5,
+				-46.3
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 0
+			},
+			"group": 0
+		},
+		{
+			"uid": 66,
+			"type": "custom:floor",
+			"pos": [
+				16.5,
+				3.2,
+				-51.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"size": {
+					"v3": [
+						6.0,
+						1.0,
+						6.0
+					]
+				},
+				"surface": 0,
+				"snow_cap": false,
+				"ice": false
+			},
+			"group": 0
+		},
+		{
+			"uid": 67,
+			"type": "custom:present",
+			"pos": [
+				15.166666666666666,
+				3.2,
+				-49.5
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 1
+			},
+			"group": 0
+		},
+		{
+			"uid": 68,
+			"type": "custom:present",
+			"pos": [
+				16.5,
+				3.2,
+				-49.5
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 1
+			},
+			"group": 0
+		},
+		{
+			"uid": 69,
+			"type": "custom:present",
+			"pos": [
+				17.833333333333332,
+				3.2,
+				-49.5
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 1
+			},
+			"group": 0
+		},
+		{
+			"uid": 70,
+			"type": "custom:mover",
+			"pos": [
+				16.5,
+				3.2,
+				-56.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"size": {
+					"v3": [
+						3.0,
+						0.5,
+						3.0
+					]
+				},
+				"offset": {
+					"v3": [
+						0.0,
+						3.2,
+						-7.0
+					]
+				},
+				"speed": 2.5,
+				"mode": 0
+			},
+			"group": 0
+		},
+		{
+			"uid": 71,
+			"type": "custom:pillar",
+			"pos": [
+				16.5,
+				6.4,
+				-69.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"size": {
+					"v3": [
+						8.0,
+						1.0,
+						8.0
+					]
+				},
+				"surface": 2,
+				"snow_cap": true,
+				"ice": false
+			},
+			"group": 0
+		},
+		{
+			"uid": 72,
+			"type": "custom:present",
+			"pos": [
+				14.1,
+				6.4,
+				-66.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 0
+			},
+			"group": 0
+		},
+		{
+			"uid": 73,
+			"type": "custom:present",
+			"pos": [
+				15.3,
+				6.4,
+				-66.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 0
+			},
+			"group": 0
+		},
+		{
+			"uid": 74,
+			"type": "custom:present",
+			"pos": [
+				16.5,
+				6.4,
+				-66.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 0
+			},
+			"group": 0
+		},
+		{
+			"uid": 75,
+			"type": "custom:present",
+			"pos": [
+				17.7,
+				6.4,
+				-66.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 0
+			},
+			"group": 0
+		},
+		{
+			"uid": 76,
+			"type": "custom:present",
+			"pos": [
+				18.9,
+				6.4,
+				-66.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 0
+			},
+			"group": 0
+		},
+		{
+			"uid": 77,
+			"type": "custom:present",
+			"pos": [
+				14.1,
+				6.4,
+				-72.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 0
+			},
+			"group": 0
+		},
+		{
+			"uid": 78,
+			"type": "custom:present",
+			"pos": [
+				15.3,
+				6.4,
+				-72.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 0
+			},
+			"group": 0
+		},
+		{
+			"uid": 79,
+			"type": "custom:present",
+			"pos": [
+				16.5,
+				6.4,
+				-72.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 0
+			},
+			"group": 0
+		},
+		{
+			"uid": 80,
+			"type": "custom:present",
+			"pos": [
+				17.7,
+				6.4,
+				-72.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 0
+			},
+			"group": 0
+		},
+		{
+			"uid": 81,
+			"type": "custom:present",
+			"pos": [
+				18.9,
+				6.4,
+				-72.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 0
+			},
+			"group": 0
+		},
+		{
+			"uid": 82,
+			"type": "custom:present",
+			"pos": [
+				13.5,
+				6.4,
+				-68.5
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 0
+			},
+			"group": 0
+		},
+		{
+			"uid": 83,
+			"type": "custom:present",
+			"pos": [
+				13.5,
+				6.4,
+				-69.5
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 0
+			},
+			"group": 0
+		},
+		{
+			"uid": 84,
+			"type": "custom:exit",
+			"pos": [
+				17.5,
+				6.4,
+				-70.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 85,
+			"type": "custom:checkpoint",
+			"pos": [
+				16.5,
+				3.2,
+				-52.5
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 86,
+			"type": "custom:floor",
+			"pos": [
+				4.0,
+				3.2,
+				-33.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"size": {
+					"v3": [
+						6.0,
+						1.0,
+						6.0
+					]
+				},
+				"surface": 0,
+				"snow_cap": false,
+				"ice": false
+			},
+			"group": 0
+		},
+		{
+			"uid": 87,
+			"type": "custom:bridge",
+			"pos": [
+				8.75,
+				3.2,
+				-33.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"size": {
+					"v3": [
+						3.5,
+						0.3,
+						2.0
+					]
+				},
+				"surface": 4,
+				"snow_cap": false,
+				"ice": false
+			},
+			"group": 0
+		},
+		{
+			"uid": 88,
+			"type": "custom:present",
+			"pos": [
+				2.5,
+				3.2,
+				-31.5
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 1
+			},
+			"group": 0
+		},
+		{
+			"uid": 89,
+			"type": "custom:present",
+			"pos": [
+				3.5,
+				3.2,
+				-31.5
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 1
+			},
+			"group": 0
+		},
+		{
+			"uid": 90,
+			"type": "custom:present",
+			"pos": [
+				4.5,
+				3.2,
+				-31.5
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 1
+			},
+			"group": 0
+		},
+		{
+			"uid": 91,
+			"type": "custom:present",
+			"pos": [
+				5.5,
+				3.2,
+				-31.5
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 1
+			},
+			"group": 0
+		},
+		{
+			"uid": 92,
+			"type": "custom:present",
+			"pos": [
+				2.5,
+				3.2,
+				-34.5
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 1
+			},
+			"group": 0
+		},
+		{
+			"uid": 93,
+			"type": "custom:present",
+			"pos": [
+				3.5,
+				3.2,
+				-34.5
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 1
+			},
+			"group": 0
+		},
+		{
+			"uid": 94,
+			"type": "custom:present",
+			"pos": [
+				4.5,
+				3.2,
+				-34.5
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 1
+			},
+			"group": 0
+		},
+		{
+			"uid": 95,
+			"type": "custom:present",
+			"pos": [
+				5.5,
+				3.2,
+				-34.5
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 1
+			},
+			"group": 0
+		},
+		{
+			"uid": 96,
+			"type": "custom:jumper",
+			"pos": [
+				4.0,
+				3.2,
+				-33.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 97,
+			"type": "custom:pillar",
+			"pos": [
+				4.0,
+				10.0,
+				-38.5
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"size": {
+					"v3": [
+						3.0,
+						18.0,
+						3.0
+					]
+				},
+				"surface": 2,
+				"snow_cap": true,
+				"ice": false
+			},
+			"group": 0
+		},
+		{
+			"uid": 98,
+			"type": "custom:present",
+			"pos": [
+				3.2,
+				10.0,
+				-39.3
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 2
+			},
+			"group": 0
+		},
+		{
+			"uid": 99,
+			"type": "custom:present",
+			"pos": [
+				4.8,
+				10.0,
+				-39.3
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 2
+			},
+			"group": 0
+		},
+		{
+			"uid": 100,
+			"type": "custom:present",
+			"pos": [
+				3.2,
+				10.0,
+				-37.7
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 2
+			},
+			"group": 0
+		},
+		{
+			"uid": 101,
+			"type": "custom:present",
+			"pos": [
+				4.8,
+				10.0,
+				-37.7
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 2
+			},
+			"group": 0
+		},
+		{
+			"uid": 102,
+			"type": "custom:pillar",
+			"pos": [
+				-5.0,
+				0.8,
+				-8.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"size": {
+					"v3": [
+						4.5,
+						8.8,
+						4.5
+					]
+				},
+				"surface": 3,
+				"snow_cap": true,
+				"ice": false
+			},
+			"group": 0
+		},
+		{
+			"uid": 103,
+			"type": "custom:present",
+			"pos": [
+				-5.666666666666667,
+				0.8,
+				-8.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 1
+			},
+			"group": 0
+		},
+		{
+			"uid": 104,
+			"type": "custom:present",
+			"pos": [
+				-5.0,
+				0.8,
+				-8.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 1
+			},
+			"group": 0
+		},
+		{
+			"uid": 105,
+			"type": "custom:present",
+			"pos": [
+				-4.333333333333333,
+				0.8,
+				-8.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 1
+			},
+			"group": 0
+		},
+		{
+			"uid": 106,
+			"type": "custom:present",
+			"pos": [
+				-5.0,
+				0.8,
+				-9.5
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 2
+			},
+			"group": 0
+		},
+		{
+			"uid": 107,
+			"type": "custom:pillar",
+			"pos": [
+				-5.0,
+				1.6,
+				-14.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"size": {
+					"v3": [
+						4.5,
+						9.6,
+						4.5
+					]
+				},
+				"surface": 3,
+				"snow_cap": true,
+				"ice": false
+			},
+			"group": 0
+		},
+		{
+			"uid": 108,
+			"type": "custom:present",
+			"pos": [
+				-5.666666666666667,
+				1.6,
+				-14.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 1
+			},
+			"group": 0
+		},
+		{
+			"uid": 109,
+			"type": "custom:present",
+			"pos": [
+				-5.0,
+				1.6,
+				-14.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 1
+			},
+			"group": 0
+		},
+		{
+			"uid": 110,
+			"type": "custom:present",
+			"pos": [
+				-4.333333333333333,
+				1.6,
+				-14.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 1
+			},
+			"group": 0
+		},
+		{
+			"uid": 111,
+			"type": "custom:present",
+			"pos": [
+				-5.0,
+				1.6,
+				-15.5
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 2
+			},
+			"group": 0
+		},
+		{
+			"uid": 112,
+			"type": "custom:present",
+			"pos": [
+				-4.75,
+				1.6,
+				-12.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 0
+			},
+			"group": 0
+		},
+		{
+			"uid": 113,
+			"type": "custom:present",
+			"pos": [
+				-5.25,
+				1.6,
+				-12.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 0
+			},
+			"group": 0
+		},
+		{
+			"uid": 114,
+			"type": "custom:present",
+			"pos": [
+				14.5,
+				3.2,
+				-52.5
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 1
+			},
+			"group": 0
+		},
+		{
+			"uid": 115,
+			"type": "custom:present",
+			"pos": [
+				18.5,
+				3.2,
+				-52.5
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 1
+			},
+			"group": 0
+		},
+		{
+			"uid": 116,
+			"type": "custom:present",
+			"pos": [
+				16.5,
+				3.2,
+				-52.5
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 1
+			},
+			"group": 0
+		},
+		{
+			"uid": 117,
+			"type": "custom:present",
+			"pos": [
+				19.5,
+				6.4,
+				-68.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 2
+			},
+			"group": 0
+		},
+		{
+			"uid": 118,
+			"type": "custom:present",
+			"pos": [
+				-1.3333333333333335,
+				0.0,
+				-2.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 0
+			},
+			"group": 0
+		},
+		{
+			"uid": 119,
+			"type": "custom:present",
+			"pos": [
+				0.0,
+				0.0,
+				-2.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 0
+			},
+			"group": 0
+		},
+		{
+			"uid": 120,
+			"type": "custom:present",
+			"pos": [
+				1.3333333333333335,
+				0.0,
+				-2.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 0
+			},
+			"group": 0
+		},
+		{
+			"uid": 121,
+			"type": "custom:present",
+			"pos": [
+				13.5,
+				3.2,
+				-33.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 0
+			},
+			"group": 0
+		},
+		{
+			"uid": 122,
+			"type": "custom:present",
+			"pos": [
+				14.5,
+				3.2,
+				-33.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 0
+			},
+			"group": 0
+		},
+		{
+			"uid": 123,
+			"type": "custom:present",
+			"pos": [
+				14.0,
+				6.4,
+				-69.25
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 1
+			},
+			"group": 0
+		},
+		{
+			"uid": 124,
+			"type": "custom:present",
+			"pos": [
+				14.0,
+				6.4,
+				-69.75
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 1
+			},
+			"group": 0
+		},
+		{
+			"uid": 125,
+			"type": "custom:present",
+			"pos": [
+				14.0,
+				6.4,
+				-70.25
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 1
+			},
+			"group": 0
+		},
+		{
+			"uid": 126,
+			"type": "custom:present",
+			"pos": [
+				14.0,
+				6.4,
+				-70.75
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 1
+			},
+			"group": 0
+		},
+		{
+			"uid": 127,
+			"type": "custom:present",
+			"pos": [
+				13.75,
+				6.4,
+				-73.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 2
+			},
+			"group": 0
+		},
+		{
+			"uid": 128,
+			"type": "custom:present",
+			"pos": [
+				14.25,
+				6.4,
+				-73.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {
+				"tier": 2
+			},
+			"group": 0
+		}
+	]
+}

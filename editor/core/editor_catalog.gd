@@ -88,7 +88,8 @@ func _add_project_entries() -> void:
 		{"size": Vector3(3, 0.5, 6), "surface": 4, "snow_cap": false, "ice": false, "incline": 20.0})
 	_add("custom:ice", "Placa de gelo", "Obstáculos", "Projeto", block_fields, {"size": Vector3(6, 0.5, 6), "surface": 7, "snow_cap": false, "ice": true})
 	_add("custom:fire", "Fogueira", "Armadilhas", "Projeto", [f_vec("size", "Tamanho")], {"size": Vector3(2, 0.5, 2)})
-	_add("custom:present", "Presente", "Presentes", "Projeto", [], {})
+	_add("custom:present", "Presente", "Presentes", "Projeto",
+		[f_enum("tier", "Tipo", PackedStringArray(["Roxo (10 × fase)", "Amarelo (40 × fase)", "Colorido (90 × fase)"]))], {"tier": 0})
 	_add("custom:extralife", "Vida extra", "Colecionáveis", "Projeto", [], {})
 	_add("custom:checkpoint", "Ponto de salvamento", "Checkpoints", "Projeto", [], {})
 	_add("custom:exit", "Saída da fase", "Objetos interativos", "Projeto", [], {})
