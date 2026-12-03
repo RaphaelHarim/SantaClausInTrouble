@@ -5,7 +5,7 @@ extends RefCounted
 ## configurou o xmas.xpk). Cada entrada descreve as propriedades editáveis.
 
 const CATEGORIES: PackedStringArray = [
-	"Plataformas", "Chão", "Paredes", "Pontes", "Rampas", "Obstáculos", "Armadilhas",
+	"Plataformas prontas", "Plataformas", "Chão", "Paredes", "Pontes", "Rampas", "Obstáculos", "Armadilhas",
 	"Inimigos (SC1)", "Inimigos (SC2)", "Colecionáveis", "Presentes", "Checkpoints",
 	"Objetos interativos", "Decorações",
 ]
@@ -21,6 +21,8 @@ class Entry:
 	var source := ""                 ## "Projeto", "SC1", "SC2"
 	var fields: Array[Dictionary] = []  ## {key, label, type, min, max, step, options}
 	var defaults := {}
+	## "Plataformas prontas": as peças a criar juntas (PlatformPrefabs).
+	var prefab: PlatformPrefabs.Prefab
 
 var entries: Array[Entry] = []
 var _by_id := {}
@@ -29,10 +31,14 @@ var _by_id := {}
 static func build(assets: Dictionary) -> EditorCatalog:
 	var c := EditorCatalog.new()
 	c._add_project_entries()
-	if assets.has("sc1"):
-		c._add_original_entries(assets["sc1"], "sc1", "SC1")
-	if assets.has("sc2"):
-		c._add_original_entries(assets["sc2"], "sc2", "SC2")
+	for g: String in ["sc1", "sc2"]:
+		if assets.has(g):
+			c._add_original_entries(assets[g], g, g.to_upper())
+	for g: String in ["sc1", "sc2"]:
+		if assets.has(g):
+			for pf in PlatformPrefabs.extract_all(assets[g]):
+				c._add(pf.id, pf.name, "Plataformas prontas", g.to_upper())
+				c.get_entry(pf.id).prefab = pf
 	return c
 
 

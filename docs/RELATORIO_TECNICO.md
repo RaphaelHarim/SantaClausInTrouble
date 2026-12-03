@@ -843,3 +843,25 @@ telhados da vila e fortaleza. Cada uma tem 60 presentes roxos, 30 amarelos e
 - Conferido no motor do jogo: todos os presentes, a saída, os trampolins e os
   inimigos de chão ficam sobre chão firme. Os únicos objetos sem chão embaixo
   são os corvos, que voam. Teste: `tests/integration/test_example_levels.gd`.
+
+## Editor: plataformas prontas das fases originais e miniaturas 3D
+
+- **Plataformas prontas** (primeira categoria da biblioteca): ao abrir o editor,
+  `PlatformPrefabs` lê as fases da campanha de cada jogo disponível e recorta
+  cada plataforma montada. Uma plataforma é um grupo de peças de chão, plataforma
+  ou parede encostadas (folga de 0,35 m, por união-busca das caixas). Grupos de
+  2 ou mais peças viram um item, por exemplo "Fase 3 — plataforma 2 (14 peças,
+  18×12 m)". Repetidos são descartados.
+  - Com o SC1 completo: **168** plataformas; com a demo do SC2: 39.
+  - A leitura leva ~2 s na primeira abertura e fica em cache.
+- Colocar uma plataforma pronta cria todas as peças originais (`sc1:Rectform …`),
+  já **agrupadas** e selecionadas, com o topo na altura do cursor. Dá para
+  mover, girar, desagrupar e editar peça por peça.
+- **Miniaturas 3D** na biblioteca (`EditorThumbnails`): um SubViewport escondido
+  desenha cada item uma vez, sob demanda (só a categoria aberta), com câmera
+  isométrica. Funciona para peças originais, plataformas prontas, inimigos e
+  blocos do projeto. Nada é gravado em disco, e no modo sem GPU (testes) não
+  desenha nada.
+- Nada das fases é copiado para o projeto: tudo é lido da cópia do jogo do
+  jogador quando o editor abre.
+- Testes: `tests/integration/test_platform_prefabs.gd`.
