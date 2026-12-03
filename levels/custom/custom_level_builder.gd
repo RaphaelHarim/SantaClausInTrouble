@@ -44,6 +44,11 @@ static func build(data: CustomLevel, assets: Dictionary, preview: bool = false, 
 			tiers[(node as OriginalPickup).tier] += 1
 
 	var sc1: OriginalAssets = assets.get("sc1")
+	# "sc2": céu, luz, sons e música do SC2 (fases da comunidade); sem o SC2, cai no SC1.
+	if data.environment == "sc2" and assets.has("sc2"):
+		sc1 = assets["sc2"]
+	elif data.environment == "sc2" and sc1 == null:
+		sc1 = assets.get("sc2")
 	var use_sc1 := sc1 != null and data.environment != "project"
 	if use_sc1:
 		OriginalLevelBuilder.add_sky(level, sc1)

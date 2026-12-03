@@ -16,7 +16,7 @@ var name := "Nova fase"
 var description := ""
 var author := ""
 var difficulty := 1          ## CampaignRules.Difficulty
-var environment := "auto"    ## auto | sc1 | project
+var environment := "auto"    ## auto | sc1 | sc2 | project
 var music := true
 var time_limit := 420.0
 var require_all_presents := false
@@ -130,7 +130,7 @@ static func from_dict(d: Dictionary) -> CustomLevel:
 	l.description = str(d.get("description", "")).left(1000)
 	l.author = str(d.get("author", "")).left(80)
 	l.difficulty = clampi(int(d.get("difficulty", 1)), 0, 3)
-	l.environment = str(d.get("environment", "auto")) if str(d.get("environment", "auto")) in ["auto", "sc1", "project"] else "auto"
+	l.environment = str(d.get("environment", "auto")) if str(d.get("environment", "auto")) in ["auto", "sc1", "sc2", "project"] else "auto"
 	l.music = bool(d.get("music", true))
 	l.time_limit = clampf(float(d.get("time_limit", 420.0)), 30.0, 3600.0)
 	l.require_all_presents = bool(d.get("require_all_presents", false))

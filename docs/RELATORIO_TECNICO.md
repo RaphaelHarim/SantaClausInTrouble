@@ -865,3 +865,40 @@ telhados da vila e fortaleza. Cada uma tem 60 presentes roxos, 30 amarelos e
 - Nada das fases é copiado para o projeto: tudo é lido da cópia do jogo do
   jogador quando o editor abre.
 - Testes: `tests/integration/test_platform_prefabs.gd`.
+
+## Campanha "SC2 da comunidade"
+
+Sem cópia legítima do "...again!" completo, a segunda aventura cresce com fases
+**novas, de desenho próprio**, feitas só com as peças da **demo oficial e
+gratuita** do SC2. Os 357 elementos do SC2 (inimigos, ladrilhos, cogumelos,
+árvores, engrenagens, casas…) têm o modelo dentro da demo; só faltam as fases.
+
+| Fase | Mundo | Destaques |
+|---|---|---|
+| 1 — Bosque Encantado | floresta | clareiras de grama, pontes de tronco, copas de árvore, trampolim até a copa gigante |
+| 2 — Trilha dos Troncos | floresta alta | copas em escada, plataforma móvel, ursos-polares |
+| 3 — Lago de Gelo | gelo | placas de gelo em zigue-zague, estalactites, pinguins, yeti |
+| 4 — Cogumelos Gelados | cogumelos | cogumelos de gelo como escada, bonecos de neve, cogumelo gigante |
+| 5 — Vila Nevada | vila | praças calçadas, casas, lampiões, elevador até o telhado |
+| 6 — Fábrica de Brinquedos | máquinas | engrenagens e hélice girando, plataformas móveis sobre o vazio |
+
+- **Auto-encaixe dos ladrilhos** (`tools/sc2tiles.py`): o chão do SC2 é feito de
+  ladrilhos de 3 × 3 m com variações de borda (meio, borda, canto, reta, curva,
+  T, cruz, ponta, isolado). As tabelas de rotação foram levantadas **das
+  próprias fases da demo**: para cada peça e rotação, quais vizinhos estão
+  ocupados. Existem para neve, grama, calçamento e troncos. O gerador desenha
+  áreas e caminhos em grade e escolhe a peça e a rotação certas.
+- **Verificador de alcance** no gerador: a partir do início, simula pulo (≤ 1,6 m),
+  vãos, quedas, trampolins (≤ 7 m) e plataformas móveis. A saída e os 100
+  presentes de cada fase precisam ser alcançáveis, senão o gerador falha.
+- **Conferido no motor**, com os arquivos reais da demo: todos os presentes, as
+  saídas e os savepoints têm chão de verdade embaixo. Os presentes dos
+  cogumelos grandes ficam no miolo do chapéu, que é abaulado.
+- **Campanha**: depois das fases da demo vêm as 6 da comunidade, na "Segunda
+  aventura" (2 + 6 = 8 fases) e em "As duas aventuras" (10 + 2 + 6 = 18). O
+  tempo de cada fase vale como o do Normal e escala com a dificuldade.
+- **Editor**: as 6 fases são copiadas para "Fases personalizadas" (substituem os
+  4 exemplos de blocos simples). O cenário novo "SC2 (céu, sons e música)" está
+  disponível para qualquer fase.
+- Os `.sclvl` guardam só nomes de elementos e posições; os modelos vêm da demo
+  do jogador.

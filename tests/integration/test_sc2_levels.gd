@@ -242,10 +242,15 @@ func test_build_sc2_level() -> void:
 	assert_eq(a.get_sound_path(22), "sfx\\goblin01.wav", "tabela sfx.txt")
 	# Campanha unificada: fases do SC1 e depois as do SC2, numa partida só.
 	var sc1 := {GameData.Game.SC1: a, GameData.Game.SC2: a}
-	var both := Main.build_campaign_steps(GameData.CAMPAIGN_BOTH, sc1)
+	var both := Main.build_campaign_steps(GameData.CAMPAIGN_BOTH, sc1, "res://nao_existe")
 	assert_eq(both, [[GameData.Game.SC1, "levels\\000.lvl"], [GameData.Game.SC2, "levels\\000.lvl"]], "SC1 e depois SC2")
 	assert_eq(Main.build_campaign_steps(GameData.CAMPAIGN_BOTH, {GameData.Game.SC1: a}), [], "precisa dos dois jogos")
-	assert_eq(Main.build_campaign_steps(GameData.Game.SC2, {GameData.Game.SC2: a}).size(), 1, "campanha de um jogo só")
+	assert_eq(Main.build_campaign_steps(GameData.Game.SC2, {GameData.Game.SC2: a}, "res://nao_existe").size(), 1, "campanha de um jogo só")
+	# Fases da comunidade entram depois das do SC2 (e só com o SC2).
+	var with_c := Main.build_campaign_steps(GameData.Game.SC2, {GameData.Game.SC2: a})
+	assert_eq(with_c.size(), 1 + Main.community_levels().size(), "SC2 + comunidade")
+	assert_true(String(with_c[1][1]).begins_with("res://levels/community/"), "comunidade depois da demo")
+	assert_eq(Main.build_campaign_steps(GameData.Game.SC1, {GameData.Game.SC1: a}).size(), 1, "SC1 sem comunidade")
 	var level := OriginalLevelBuilder.build(a, "levels\\000.lvl")
 	assert_true(level != null, "montada")
 	for w in a.warnings:

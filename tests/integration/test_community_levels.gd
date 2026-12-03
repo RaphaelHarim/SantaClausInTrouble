@@ -1,47 +1,47 @@
 extends TestCase
-## Fases de exemplo do editor (tools/make_example_levels.py).
+## Fases "SC2 da comunidade" (tools/make_community_levels.py): campanha e
+## exemplos editáveis.
 
 
-func test_examples_are_valid() -> void:
-	var files := DirAccess.get_files_at("res://levels/examples")
-	var n := 0
+func test_community_levels_are_valid() -> void:
+	var files := Main.community_levels()
+	assert_eq(files.size(), 6, "seis fases")
 	for f in files:
-		if f.get_extension() != "sclvl":
-			continue
-		n += 1
-		var l := CustomLevel.from_json(FileAccess.get_file_as_string("res://levels/examples/" + f))
+		var l := CustomLevel.from_json(FileAccess.get_file_as_string(f))
 		assert_true(l != null, "%s: %s" % [f, CustomLevel.last_error])
 		if l == null:
 			continue
 		var tiers := [0, 0, 0]
 		var exits := 0
 		for o in l.objects:
-			if o["type"] == "custom:present":
-				tiers[int(o["props"].get("tier", 0))] += 1
-			elif o["type"] == "custom:exit":
+			var t: String = o["type"]
+			if t.begins_with("sc2:PRESENT "):
+				tiers["ABC".find(t.right(1))] += 1
+			elif t == "sc2:Plattform EXIT":
 				exits += 1
 		assert_eq(tiers, [60, 30, 10], "%s: 60 roxos, 30 amarelos, 10 coloridos" % l.name)
 		assert_eq(exits, 1, "%s: uma saída" % l.name)
-		assert_eq(l.required_games(), PackedStringArray(["sc1"]), "%s: inimigos do SC1" % l.name)
-	assert_eq(n, 4, "quatro exemplos")
+		assert_eq(l.required_games(), PackedStringArray(["sc2"]), "%s: só peças do SC2" % l.name)
+		assert_eq(l.environment, "sc2", "%s: céu e sons do SC2" % l.name)
 
 
 func test_install_examples_once() -> void:
 	var dir := LevelStore.directory
 	var rec := LevelStore.examples_record
+	var total := Main.community_levels().size()
 	LevelStore.directory = "user://test_examples_levels"
 	LevelStore.examples_record = "user://test_examples_installed.cfg"
 	DirAccess.remove_absolute(LevelStore.examples_record)
 	LevelStore.ensure_dir()
 	for f in DirAccess.get_files_at(LevelStore.directory):
 		DirAccess.remove_absolute(LevelStore.directory.path_join(f))
-	assert_eq(LevelStore.install_examples(), 4, "instala os quatro")
-	assert_eq(LevelStore.list().size(), 4)
+	assert_eq(LevelStore.install_examples(), total, "instala todas")
+	assert_eq(LevelStore.list().size(), total)
 	assert_eq(LevelStore.install_examples(), 0, "não duplica")
 	var first := LevelStore.list()[0]
 	LevelStore.delete(first.path)
-	assert_eq(LevelStore.install_examples(), 0, "apagado pelo jogador não volta")
-	assert_eq(LevelStore.list().size(), 3)
+	assert_eq(LevelStore.install_examples(), 0, "apagada pelo jogador não volta")
+	assert_eq(LevelStore.list().size(), total - 1)
 	for f in DirAccess.get_files_at(LevelStore.directory):
 		DirAccess.remove_absolute(LevelStore.directory.path_join(f))
 	DirAccess.remove_absolute(LevelStore.directory)
