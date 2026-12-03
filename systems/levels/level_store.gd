@@ -23,8 +23,9 @@ static func ensure_dir() -> void:
 	DirAccess.make_dir_recursive_absolute(directory)
 
 
-## Fases de exemplo que vêm com o jogo (tools/make_example_levels.py).
-static var examples_dir := "res://levels/examples"
+## Fases que vêm com o jogo ("SC2 da comunidade", tools/make_community_levels.py):
+## jogáveis na campanha e copiadas para "Fases personalizadas" para editar.
+static var examples_dir := "res://levels/community"
 ## Registro dos exemplos já instalados: apagados pelo jogador não voltam.
 static var examples_record := "user://examples_installed.cfg"
 

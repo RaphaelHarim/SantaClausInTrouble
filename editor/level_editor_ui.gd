@@ -423,10 +423,11 @@ func _level_settings() -> void:
 	diff.item_selected.connect(func(i: int) -> void: editor.set_level_value("difficulty", i))
 	_row("Dificuldade", diff)
 	var env := OptionButton.new()
-	for e in ["Automático", "Noite do SC1 (céu original)", "Vila do projeto"]:
+	for e in ["Automático", "Noite do SC1 (céu original)", "Vila do projeto", "SC2 (céu, sons e música)"]:
 		env.add_item(e)
-	env.selected = ["auto", "sc1", "project"].find(l.environment)
-	env.item_selected.connect(func(i: int) -> void: editor.set_level_value("environment", ["auto", "sc1", "project"][i]))
+	var envs := ["auto", "sc1", "project", "sc2"]
+	env.selected = envs.find(l.environment)
+	env.item_selected.connect(func(i: int) -> void: editor.set_level_value("environment", envs[i]))
 	_row("Cenário", env)
 	var music := CheckBox.new()
 	music.button_pressed = l.music

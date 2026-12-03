@@ -1,0 +1,2495 @@
+{
+	"format": "sclvl",
+	"version": 1,
+	"id": "sc2c-04-cogumelos",
+	"name": "SC2 da comunidade 4 — Cogumelos Gelados",
+	"description": "Cogumelos de gelo gigantes servem de escada até o céu. Bonecos de neve saltam pelas clareiras e o yeti arremessa bolas de neve lá de cima.",
+	"author": "SC2 da comunidade",
+	"difficulty": 1,
+	"environment": "sc2",
+	"music": true,
+	"time_limit": 720.0,
+	"require_all_presents": false,
+	"spawn": {
+		"pos": [
+			0.0,
+			1.0,
+			0.0
+		],
+		"yaw": 0.0
+	},
+	"next_uid": 191,
+	"next_group": 1,
+	"objects": [
+		{
+			"uid": 1,
+			"type": "sc2:Snow_Length_B",
+			"pos": [
+				3.0,
+				3.8,
+				-90.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 2,
+			"type": "sc2:Snow_Length_A",
+			"pos": [
+				3.0,
+				3.8,
+				-87.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 3,
+			"type": "sc2:Snow_Length_B",
+			"pos": [
+				3.0,
+				3.8,
+				-84.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 4,
+			"type": "sc2:Snow_Length_A",
+			"pos": [
+				3.0,
+				3.8,
+				-81.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 5,
+			"type": "sc2:Snow_Length_B",
+			"pos": [
+				3.0,
+				3.8,
+				-78.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 6,
+			"type": "sc2:Snow_Length_A",
+			"pos": [
+				3.0,
+				3.8,
+				-75.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 7,
+			"type": "sc2:Snow_Length_A",
+			"pos": [
+				0.0,
+				3.8,
+				-60.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 8,
+			"type": "sc2:Snow_Length_B",
+			"pos": [
+				0.0,
+				3.8,
+				-57.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 9,
+			"type": "sc2:Snow_Length_A",
+			"pos": [
+				0.0,
+				3.8,
+				-54.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 10,
+			"type": "sc2:Snow_Length_B",
+			"pos": [
+				0.0,
+				3.8,
+				-51.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 11,
+			"type": "sc2:Snow_Length_A",
+			"pos": [
+				0.0,
+				3.8,
+				-48.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 12,
+			"type": "sc2:Snow_Length_B",
+			"pos": [
+				0.0,
+				3.8,
+				-45.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 13,
+			"type": "sc2:Snow_Length_A",
+			"pos": [
+				0.0,
+				3.8,
+				-42.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 14,
+			"type": "sc2:Snow_Length_B",
+			"pos": [
+				0.0,
+				3.8,
+				-39.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 15,
+			"type": "sc2:Snow_Length_A",
+			"pos": [
+				0.0,
+				3.8,
+				-36.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 16,
+			"type": "sc2:Snow_Length_B",
+			"pos": [
+				0.0,
+				3.8,
+				-33.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 17,
+			"type": "sc2:Snow_Full_Corner_A",
+			"pos": [
+				6.0,
+				3.8,
+				-93.0
+			],
+			"yaw": -180.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 18,
+			"type": "sc2:Snow_Full_T",
+			"pos": [
+				6.0,
+				3.8,
+				-96.0
+			],
+			"yaw": -180.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 19,
+			"type": "sc2:Snow_Full_Corner_A",
+			"pos": [
+				6.0,
+				3.8,
+				-99.0
+			],
+			"yaw": -90.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 20,
+			"type": "sc2:Snow_Full_T",
+			"pos": [
+				3.0,
+				3.8,
+				-93.0
+			],
+			"yaw": -270.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 21,
+			"type": "sc2:Snow_Full_B",
+			"pos": [
+				3.0,
+				3.8,
+				-96.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 22,
+			"type": "sc2:Snow_Full_T",
+			"pos": [
+				3.0,
+				3.8,
+				-99.0
+			],
+			"yaw": -90.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 23,
+			"type": "sc2:Snow_Full_T",
+			"pos": [
+				0.0,
+				3.8,
+				-93.0
+			],
+			"yaw": -270.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 24,
+			"type": "sc2:Snow_Full_A",
+			"pos": [
+				0.0,
+				3.8,
+				-96.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 25,
+			"type": "sc2:Snow_Full_T",
+			"pos": [
+				0.0,
+				3.8,
+				-99.0
+			],
+			"yaw": -90.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 26,
+			"type": "sc2:Snow_Full_Corner_A",
+			"pos": [
+				-3.0,
+				3.8,
+				-93.0
+			],
+			"yaw": -270.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 27,
+			"type": "sc2:Snow_Full_T",
+			"pos": [
+				-3.0,
+				3.8,
+				-96.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 28,
+			"type": "sc2:Snow_Full_Corner_A",
+			"pos": [
+				-3.0,
+				3.8,
+				-99.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 29,
+			"type": "sc2:Snow_Full_Corner_A",
+			"pos": [
+				6.0,
+				3.8,
+				-63.0
+			],
+			"yaw": -180.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 30,
+			"type": "sc2:Snow_Full_T",
+			"pos": [
+				6.0,
+				3.8,
+				-66.0
+			],
+			"yaw": -180.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 31,
+			"type": "sc2:Snow_Full_T",
+			"pos": [
+				6.0,
+				3.8,
+				-69.0
+			],
+			"yaw": -180.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 32,
+			"type": "sc2:Snow_Full_Corner_A",
+			"pos": [
+				6.0,
+				3.8,
+				-72.0
+			],
+			"yaw": -90.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 33,
+			"type": "sc2:Snow_Full_T",
+			"pos": [
+				3.0,
+				3.8,
+				-63.0
+			],
+			"yaw": -270.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 34,
+			"type": "sc2:Snow_Full_B",
+			"pos": [
+				3.0,
+				3.8,
+				-66.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 35,
+			"type": "sc2:Snow_Full_A",
+			"pos": [
+				3.0,
+				3.8,
+				-69.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 36,
+			"type": "sc2:Snow_Full_T",
+			"pos": [
+				3.0,
+				3.8,
+				-72.0
+			],
+			"yaw": -90.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 37,
+			"type": "sc2:Snow_Full_T",
+			"pos": [
+				0.0,
+				3.8,
+				-63.0
+			],
+			"yaw": -270.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 38,
+			"type": "sc2:Snow_Full_A",
+			"pos": [
+				0.0,
+				3.8,
+				-66.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 39,
+			"type": "sc2:Snow_Full_B",
+			"pos": [
+				0.0,
+				3.8,
+				-69.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 40,
+			"type": "sc2:Snow_Full_T",
+			"pos": [
+				0.0,
+				3.8,
+				-72.0
+			],
+			"yaw": -90.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 41,
+			"type": "sc2:Snow_Full_T",
+			"pos": [
+				-3.0,
+				3.8,
+				-63.0
+			],
+			"yaw": -270.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 42,
+			"type": "sc2:Snow_Full_B",
+			"pos": [
+				-3.0,
+				3.8,
+				-66.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 43,
+			"type": "sc2:Snow_Full_A",
+			"pos": [
+				-3.0,
+				3.8,
+				-69.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 44,
+			"type": "sc2:Snow_Full_T",
+			"pos": [
+				-3.0,
+				3.8,
+				-72.0
+			],
+			"yaw": -90.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 45,
+			"type": "sc2:Snow_Full_Corner_A",
+			"pos": [
+				-6.0,
+				3.8,
+				-63.0
+			],
+			"yaw": -270.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 46,
+			"type": "sc2:Snow_Full_T",
+			"pos": [
+				-6.0,
+				3.8,
+				-66.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 47,
+			"type": "sc2:Snow_Full_T",
+			"pos": [
+				-6.0,
+				3.8,
+				-69.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 48,
+			"type": "sc2:Snow_Full_Corner_A",
+			"pos": [
+				-6.0,
+				3.8,
+				-72.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 49,
+			"type": "sc2:Snow_Full_Corner_A",
+			"pos": [
+				3.0,
+				3.8,
+				-21.0
+			],
+			"yaw": -180.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 50,
+			"type": "sc2:Snow_Full_T",
+			"pos": [
+				3.0,
+				3.8,
+				-24.0
+			],
+			"yaw": -180.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 51,
+			"type": "sc2:Snow_Full_T",
+			"pos": [
+				3.0,
+				3.8,
+				-27.0
+			],
+			"yaw": -180.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 52,
+			"type": "sc2:Snow_Full_Corner_A",
+			"pos": [
+				3.0,
+				3.8,
+				-30.0
+			],
+			"yaw": -90.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 53,
+			"type": "sc2:Snow_Full_T",
+			"pos": [
+				0.0,
+				3.8,
+				-21.0
+			],
+			"yaw": -270.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 54,
+			"type": "sc2:Snow_Full_A",
+			"pos": [
+				0.0,
+				3.8,
+				-24.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 55,
+			"type": "sc2:Snow_Full_B",
+			"pos": [
+				0.0,
+				3.8,
+				-27.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 56,
+			"type": "sc2:Snow_Full_T",
+			"pos": [
+				0.0,
+				3.8,
+				-30.0
+			],
+			"yaw": -90.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 57,
+			"type": "sc2:Snow_Full_T",
+			"pos": [
+				-3.0,
+				3.8,
+				-21.0
+			],
+			"yaw": -270.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 58,
+			"type": "sc2:Snow_Full_B",
+			"pos": [
+				-3.0,
+				3.8,
+				-24.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 59,
+			"type": "sc2:Snow_Full_A",
+			"pos": [
+				-3.0,
+				3.8,
+				-27.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 60,
+			"type": "sc2:Snow_Full_T",
+			"pos": [
+				-3.0,
+				3.8,
+				-30.0
+			],
+			"yaw": -90.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 61,
+			"type": "sc2:Snow_Full_Corner_A",
+			"pos": [
+				-6.0,
+				3.8,
+				-21.0
+			],
+			"yaw": -270.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 62,
+			"type": "sc2:Snow_Full_T",
+			"pos": [
+				-6.0,
+				3.8,
+				-24.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 63,
+			"type": "sc2:Snow_Full_T",
+			"pos": [
+				-6.0,
+				3.8,
+				-27.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 64,
+			"type": "sc2:Snow_Full_Corner_A",
+			"pos": [
+				-6.0,
+				3.8,
+				-30.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 65,
+			"type": "sc2:Snow_Full_Corner_A",
+			"pos": [
+				6.0,
+				0,
+				3.0
+			],
+			"yaw": -180.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 66,
+			"type": "sc2:Snow_Full_T",
+			"pos": [
+				6.0,
+				0,
+				0.0
+			],
+			"yaw": -180.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 67,
+			"type": "sc2:Snow_Full_Corner_A",
+			"pos": [
+				6.0,
+				0,
+				-3.0
+			],
+			"yaw": -90.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 68,
+			"type": "sc2:Snow_Full_T",
+			"pos": [
+				3.0,
+				0,
+				3.0
+			],
+			"yaw": -270.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 69,
+			"type": "sc2:Snow_Full_B",
+			"pos": [
+				3.0,
+				0,
+				0.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 70,
+			"type": "sc2:Snow_Full_T",
+			"pos": [
+				3.0,
+				0,
+				-3.0
+			],
+			"yaw": -90.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 71,
+			"type": "sc2:Snow_Full_T",
+			"pos": [
+				0.0,
+				0,
+				3.0
+			],
+			"yaw": -270.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 72,
+			"type": "sc2:Snow_Full_A",
+			"pos": [
+				0.0,
+				0,
+				0.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 73,
+			"type": "sc2:Snow_Full_T",
+			"pos": [
+				0.0,
+				0,
+				-3.0
+			],
+			"yaw": -90.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 74,
+			"type": "sc2:Snow_Full_Corner_A",
+			"pos": [
+				-3.0,
+				0,
+				3.0
+			],
+			"yaw": -270.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 75,
+			"type": "sc2:Snow_Full_T",
+			"pos": [
+				-3.0,
+				0,
+				0.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 76,
+			"type": "sc2:Snow_Full_Corner_A",
+			"pos": [
+				-3.0,
+				0,
+				-3.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 77,
+			"type": "sc2:PRESENT A",
+			"pos": [
+				-1.9,
+				0.35,
+				-2.4
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 78,
+			"type": "sc2:PRESENT A",
+			"pos": [
+				1.5,
+				0.35,
+				-2.4
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 79,
+			"type": "sc2:PRESENT A",
+			"pos": [
+				4.9,
+				0.35,
+				-2.4
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 80,
+			"type": "sc2:PRESENT A",
+			"pos": [
+				-1.9,
+				0.35,
+				0.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 81,
+			"type": "sc2:PRESENT A",
+			"pos": [
+				1.5,
+				0.35,
+				-1.8
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 82,
+			"type": "sc2:PRESENT A",
+			"pos": [
+				4.9,
+				0.35,
+				0.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 83,
+			"type": "sc2:PRESENT A",
+			"pos": [
+				-1.9,
+				0.35,
+				2.4
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 84,
+			"type": "sc2:PRESENT A",
+			"pos": [
+				1.5,
+				0.35,
+				2.4
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 85,
+			"type": "sc2:Mushroom_Ice A",
+			"pos": [
+				2.0,
+				-1.7,
+				-7.3
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 86,
+			"type": "sc2:Mushroom_Ice A",
+			"pos": [
+				2.0,
+				-0.4,
+				-11.8
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 87,
+			"type": "sc2:Mushroom_Ice B",
+			"pos": [
+				2.0,
+				-1.0,
+				-16.8
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 88,
+			"type": "sc2:PRESENT A",
+			"pos": [
+				1.682,
+				1.88,
+				-7.618
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 89,
+			"type": "sc2:PRESENT A",
+			"pos": [
+				2.318,
+				1.88,
+				-7.618
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 90,
+			"type": "sc2:PRESENT A",
+			"pos": [
+				1.682,
+				1.88,
+				-6.982
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 91,
+			"type": "sc2:PRESENT A",
+			"pos": [
+				1.682,
+				3.18,
+				-12.118
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 92,
+			"type": "sc2:PRESENT A",
+			"pos": [
+				2.318,
+				3.18,
+				-12.118
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 93,
+			"type": "sc2:PRESENT A",
+			"pos": [
+				1.682,
+				3.18,
+				-11.482
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 94,
+			"type": "sc2:PRESENT A",
+			"pos": [
+				1.282,
+				4.19,
+				-17.757
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 95,
+			"type": "sc2:PRESENT A",
+			"pos": [
+				2.718,
+				4.19,
+				-17.757
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 96,
+			"type": "sc2:PRESENT A",
+			"pos": [
+				1.282,
+				4.19,
+				-16.8
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 97,
+			"type": "sc2:PRESENT A",
+			"pos": [
+				2.718,
+				4.19,
+				-16.8
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 98,
+			"type": "sc2:PRESENT A",
+			"pos": [
+				1.282,
+				4.19,
+				-15.843
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 99,
+			"type": "sc2:PRESENT A",
+			"pos": [
+				-4.9,
+				4.15,
+				-29.325
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 100,
+			"type": "sc2:PRESENT A",
+			"pos": [
+				-1.5,
+				4.15,
+				-29.325
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 101,
+			"type": "sc2:PRESENT A",
+			"pos": [
+				1.9,
+				4.15,
+				-29.325
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 102,
+			"type": "sc2:PRESENT A",
+			"pos": [
+				-4.9,
+				4.15,
+				-26.775
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 103,
+			"type": "sc2:PRESENT A",
+			"pos": [
+				-1.5,
+				4.15,
+				-26.775
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 104,
+			"type": "sc2:PRESENT A",
+			"pos": [
+				1.9,
+				4.15,
+				-26.775
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 105,
+			"type": "sc2:PRESENT A",
+			"pos": [
+				-4.9,
+				4.15,
+				-24.225
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 106,
+			"type": "sc2:PRESENT A",
+			"pos": [
+				-1.5,
+				4.15,
+				-24.225
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 107,
+			"type": "sc2:PRESENT A",
+			"pos": [
+				1.9,
+				4.15,
+				-24.225
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 108,
+			"type": "sc2:PRESENT A",
+			"pos": [
+				-4.9,
+				4.15,
+				-21.675
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 109,
+			"type": "sc2:SNOWMAN_QUICK",
+			"pos": [
+				0.0,
+				3.8,
+				-29.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 110,
+			"type": "sc2:SAVEPOINT",
+			"pos": [
+				-3.0,
+				3.8,
+				-30.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 111,
+			"type": "sc2:Mushroom_Ice B",
+			"pos": [
+				-10.0,
+				0.2,
+				-30.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 112,
+			"type": "sc2:Mushroom_Ice C",
+			"pos": [
+				-16.5,
+				-0.2,
+				-36.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 113,
+			"type": "sc2:PRESENT B",
+			"pos": [
+				-10.718,
+				5.39,
+				-30.718
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 114,
+			"type": "sc2:PRESENT B",
+			"pos": [
+				-9.282,
+				5.39,
+				-30.718
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 115,
+			"type": "sc2:PRESENT B",
+			"pos": [
+				-10.718,
+				5.39,
+				-29.282
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 116,
+			"type": "sc2:PRESENT B",
+			"pos": [
+				-9.282,
+				5.39,
+				-29.282
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 117,
+			"type": "sc2:PRESENT B",
+			"pos": [
+				-16.875,
+				6.61,
+				-36.499
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 118,
+			"type": "sc2:PRESENT B",
+			"pos": [
+				-16.126,
+				6.61,
+				-36.499
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 119,
+			"type": "sc2:PRESENT B",
+			"pos": [
+				-16.875,
+				6.61,
+				-36.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 120,
+			"type": "sc2:PRESENT B",
+			"pos": [
+				-16.126,
+				6.61,
+				-36.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 121,
+			"type": "sc2:PRESENT B",
+			"pos": [
+				-16.875,
+				6.61,
+				-35.501
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 122,
+			"type": "sc2:PRESENT B",
+			"pos": [
+				-16.126,
+				6.61,
+				-35.501
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 123,
+			"type": "sc2:JETI",
+			"pos": [
+				-16.5,
+				6.3,
+				-36.5
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 124,
+			"type": "sc2:PRESENT A",
+			"pos": [
+				0.0,
+				4.15,
+				-57.78
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 125,
+			"type": "sc2:PRESENT A",
+			"pos": [
+				0.0,
+				4.15,
+				-52.14
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 126,
+			"type": "sc2:PRESENT A",
+			"pos": [
+				0.0,
+				4.15,
+				-46.5
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 127,
+			"type": "sc2:PRESENT A",
+			"pos": [
+				0.0,
+				4.15,
+				-40.86
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 128,
+			"type": "sc2:PRESENT A",
+			"pos": [
+				0.0,
+				4.15,
+				-35.22
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 129,
+			"type": "sc2:PRESENT A",
+			"pos": [
+				-4.95,
+				4.15,
+				-70.9
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 130,
+			"type": "sc2:PRESENT A",
+			"pos": [
+				-1.65,
+				4.15,
+				-70.9
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 131,
+			"type": "sc2:PRESENT A",
+			"pos": [
+				1.65,
+				4.15,
+				-70.9
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 132,
+			"type": "sc2:PRESENT A",
+			"pos": [
+				4.95,
+				4.15,
+				-70.9
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 133,
+			"type": "sc2:PRESENT A",
+			"pos": [
+				-4.95,
+				4.15,
+				-67.5
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 134,
+			"type": "sc2:PRESENT A",
+			"pos": [
+				-1.65,
+				4.15,
+				-67.5
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 135,
+			"type": "sc2:PRESENT A",
+			"pos": [
+				1.65,
+				4.15,
+				-67.5
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 136,
+			"type": "sc2:PRESENT A",
+			"pos": [
+				4.95,
+				4.15,
+				-67.5
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 137,
+			"type": "sc2:PRESENT A",
+			"pos": [
+				-4.95,
+				4.15,
+				-64.1
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 138,
+			"type": "sc2:PRESENT A",
+			"pos": [
+				-1.65,
+				4.15,
+				-64.1
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 139,
+			"type": "sc2:SNOWMAN",
+			"pos": [
+				3.0,
+				3.8,
+				-66.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 140,
+			"type": "sc2:Mushroom_Ice B",
+			"pos": [
+				11.0,
+				0.0,
+				-66.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 141,
+			"type": "sc2:Mushroom_Ice C",
+			"pos": [
+				18.0,
+				-0.1,
+				-71.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 142,
+			"type": "sc2:PRESENT B",
+			"pos": [
+				10.282,
+				5.19,
+				-66.718
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 143,
+			"type": "sc2:PRESENT B",
+			"pos": [
+				11.718,
+				5.19,
+				-66.718
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 144,
+			"type": "sc2:PRESENT B",
+			"pos": [
+				10.282,
+				5.19,
+				-65.282
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 145,
+			"type": "sc2:PRESENT B",
+			"pos": [
+				11.718,
+				5.19,
+				-65.282
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 146,
+			"type": "sc2:PRESENT B",
+			"pos": [
+				17.625,
+				6.71,
+				-71.499
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 147,
+			"type": "sc2:PRESENT B",
+			"pos": [
+				18.374,
+				6.71,
+				-71.499
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 148,
+			"type": "sc2:PRESENT B",
+			"pos": [
+				17.625,
+				6.71,
+				-71.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 149,
+			"type": "sc2:PRESENT B",
+			"pos": [
+				18.374,
+				6.71,
+				-71.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 150,
+			"type": "sc2:PRESENT B",
+			"pos": [
+				17.625,
+				6.71,
+				-70.501
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 151,
+			"type": "sc2:PRESENT B",
+			"pos": [
+				18.374,
+				6.71,
+				-70.501
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 152,
+			"type": "sc2:JUMPER_Small",
+			"pos": [
+				-3.0,
+				3.8,
+				-70.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 153,
+			"type": "sc2:Mushroom_Ice D",
+			"pos": [
+				-12.0,
+				0.3,
+				-76.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 154,
+			"type": "sc2:PRESENT C",
+			"pos": [
+				-13.168,
+				11.08,
+				-77.168
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 155,
+			"type": "sc2:PRESENT C",
+			"pos": [
+				-12.0,
+				11.08,
+				-77.168
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 156,
+			"type": "sc2:PRESENT C",
+			"pos": [
+				-10.832,
+				11.08,
+				-77.168
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 157,
+			"type": "sc2:PRESENT C",
+			"pos": [
+				-13.168,
+				11.08,
+				-76.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 158,
+			"type": "sc2:PRESENT C",
+			"pos": [
+				-12.0,
+				11.08,
+				-76.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 159,
+			"type": "sc2:PRESENT C",
+			"pos": [
+				-10.832,
+				11.08,
+				-76.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 160,
+			"type": "sc2:PRESENT C",
+			"pos": [
+				-13.168,
+				11.08,
+				-74.832
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 161,
+			"type": "sc2:PRESENT C",
+			"pos": [
+				-12.0,
+				11.08,
+				-74.832
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 162,
+			"type": "sc2:PRESENT C",
+			"pos": [
+				5.9,
+				4.15,
+				-62.3
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 163,
+			"type": "sc2:PRESENT C",
+			"pos": [
+				5.9,
+				4.15,
+				-62.7
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 164,
+			"type": "sc2:PRESENT A",
+			"pos": [
+				3.0,
+				4.15,
+				-88.575
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 165,
+			"type": "sc2:PRESENT A",
+			"pos": [
+				3.0,
+				4.15,
+				-84.525
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 166,
+			"type": "sc2:PRESENT A",
+			"pos": [
+				3.0,
+				4.15,
+				-80.475
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 167,
+			"type": "sc2:PRESENT A",
+			"pos": [
+				3.0,
+				4.15,
+				-76.425
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 168,
+			"type": "sc2:PRESENT B",
+			"pos": [
+				-1.9,
+				4.15,
+				-97.8
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 169,
+			"type": "sc2:PRESENT B",
+			"pos": [
+				1.5,
+				4.15,
+				-97.8
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 170,
+			"type": "sc2:PRESENT B",
+			"pos": [
+				4.9,
+				4.15,
+				-97.8
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 171,
+			"type": "sc2:PRESENT B",
+			"pos": [
+				-1.9,
+				4.15,
+				-94.2
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 172,
+			"type": "sc2:PRESENT B",
+			"pos": [
+				1.5,
+				4.15,
+				-94.2
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 173,
+			"type": "sc2:PRESENT B",
+			"pos": [
+				4.9,
+				4.15,
+				-94.2
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 174,
+			"type": "sc2:Plattform EXIT",
+			"pos": [
+				6.0,
+				3.8,
+				-96.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 175,
+			"type": "sc2:PRESENT A",
+			"pos": [
+				-1.2,
+				0.35,
+				-1.95
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 176,
+			"type": "sc2:PRESENT A",
+			"pos": [
+				4.2,
+				0.35,
+				-1.95
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 177,
+			"type": "sc2:PRESENT A",
+			"pos": [
+				-1.2,
+				0.35,
+				1.95
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 178,
+			"type": "sc2:PRESENT A",
+			"pos": [
+				-4.2,
+				4.15,
+				-28.2
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 179,
+			"type": "sc2:PRESENT A",
+			"pos": [
+				1.2,
+				4.15,
+				-28.2
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 180,
+			"type": "sc2:PRESENT A",
+			"pos": [
+				-4.2,
+				4.15,
+				-22.8
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 181,
+			"type": "sc2:PRESENT A",
+			"pos": [
+				-3.45,
+				4.15,
+				-70.2
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 182,
+			"type": "sc2:PRESENT A",
+			"pos": [
+				3.45,
+				4.15,
+				-70.2
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 183,
+			"type": "sc2:PRESENT A",
+			"pos": [
+				-3.45,
+				4.15,
+				-64.8
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 184,
+			"type": "sc2:PRESENT A",
+			"pos": [
+				-1.2,
+				4.15,
+				-97.95
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 185,
+			"type": "sc2:PRESENT A",
+			"pos": [
+				4.2,
+				4.15,
+				-97.95
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 186,
+			"type": "sc2:PRESENT A",
+			"pos": [
+				-1.2,
+				4.15,
+				-94.05
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 187,
+			"type": "sc2:PRESENT B",
+			"pos": [
+				-1.5,
+				4.15,
+				-28.2
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 188,
+			"type": "sc2:PRESENT B",
+			"pos": [
+				-1.5,
+				4.15,
+				-22.8
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 189,
+			"type": "sc2:PRESENT B",
+			"pos": [
+				0.0,
+				4.15,
+				-67.5
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		},
+		{
+			"uid": 190,
+			"type": "sc2:PRESENT B",
+			"pos": [
+				1.5,
+				4.15,
+				-96.0
+			],
+			"yaw": 0.0,
+			"scale": 1.0,
+			"props": {},
+			"group": 0
+		}
+	]
+}

@@ -215,8 +215,13 @@ func campaign_steps_for(campaign: int) -> Array:
 	return build_campaign_steps(campaign, by_game)
 
 
+## Fases da campanha "SC2 da comunidade" (feitas com as peças da demo do SC2).
+const COMMUNITY_DIR := "res://levels/community"
+
+
 ## [param assets_by_game]: Game -> OriginalAssets. Vazio se faltar um jogo.
-static func build_campaign_steps(campaign: int, assets_by_game: Dictionary) -> Array:
+## Depois das fases do SC2 vêm as da comunidade ([SC2, "res://…sclvl"]).
+static func build_campaign_steps(campaign: int, assets_by_game: Dictionary, community_dir: String = COMMUNITY_DIR) -> Array:
 	var games := [GameData.Game.SC1, GameData.Game.SC2] if campaign == GameData.CAMPAIGN_BOTH else [campaign]
 	var out := []
 	for g: int in games:
@@ -224,6 +229,18 @@ static func build_campaign_steps(campaign: int, assets_by_game: Dictionary) -> A
 			return []
 		for f in campaign_level_list(assets_by_game[g]):
 			out.append([g, f])
+		if g == GameData.Game.SC2:
+			for f in community_levels(community_dir):
+				out.append([g, f])
+	return out
+
+
+static func community_levels(dir: String = COMMUNITY_DIR) -> PackedStringArray:
+	var out: PackedStringArray = []
+	for f in DirAccess.get_files_at(dir):
+		if f.get_extension() == "sclvl":
+			out.append(dir.path_join(f))
+	out.sort()
 	return out
 
 
@@ -240,7 +257,30 @@ func start_campaign(game: int, difficulty: int) -> void:
 
 func _play_campaign_level() -> void:
 	var step: Array = campaign_steps[campaign_rules.level_index]
-	await start_original_level(step[0], step[1], campaign_rules)
+	if String(step[1]).begins_with("res://"):
+		await start_community_level(step[1], campaign_rules)
+	else:
+		await start_original_level(step[0], step[1], campaign_rules)
+
+
+## Fase da comunidade (.sclvl do projeto) jogada dentro de uma campanha.
+func start_community_level(path: String, rules: CampaignRules) -> void:
+	var data := CustomLevel.from_json(FileAccess.get_file_as_string(path))
+	if data == null:
+		push_warning("Fase da comunidade ilegível: %s" % path)
+		return
+	var level := CustomLevelBuilder.build(data, available_assets(), false, rules.difficulty)
+	# O tempo da fase vale como o do Normal; as outras dificuldades escalam.
+	level.set_meta(&"time_limit", data.time_limit)
+	await _begin_session(_configure_custom_campaign.bind(level, rules, path),
+		start_community_level.bind(path, rules))
+
+
+func _configure_custom_campaign(s: GameSession, level: Level, r: CampaignRules, path: String) -> void:
+	s.level_instance = level
+	s.rules = r
+	s.level_completed.connect(_on_level_completed.bind(GameData.Game.SC2, path, r))
+	s.game_over.connect(_on_game_over.bind(r))
 
 
 ## Fase de uma cena do projeto (protótipo).
